@@ -144,3 +144,33 @@
 @media (prefers-reduced-motion: reduce) {
     .logo-anim { display: none; }
 }
+
+/* Barra de progreso del video de misión (components/innovartec-video.blade.php). */
+.innov-range {
+    appearance: none;
+    height: 8px;
+    border-radius: 40px;
+    cursor: pointer;
+    background: linear-gradient(to right, var(--color-innov-tagline) var(--progress, 0%), rgba(255, 255, 255, 0.4) var(--progress, 0%));
+}
+
+.innov-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--color-innov-tagline);
+}
+
+.innov-range::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-innov-tagline);
+}
+
+.innov-range:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
+}
