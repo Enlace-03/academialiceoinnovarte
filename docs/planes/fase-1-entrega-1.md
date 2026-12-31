@@ -139,7 +139,7 @@ Mover a este escritorio lo que hoy calcula `MyProjects` para "Próxima entrega" 
 
 **Docente (bloque B)**
 1. Portada de docentes (sin controles si no hay video) y mensaje.
-2. Sistema de evaluación: Rúbricas creadas, Crear rúbrica, Evaluar estudiantes. Grupos: ciclos con sus
+2. Sistema de evaluación: Rúbricas creadas, Crear rúbrica ("Evaluar estudiantes" espera a su pantalla: la de Estudiantes en /academia solo modera fotos). Grupos: ciclos con sus
    grados. Foros: hilos de sus proyectos. Chat: conversaciones de sus proyectos.
 3. Mientras no exista la pantalla nueva, cada enlace va a su equivalente en `/academia`. Solo mostrarlo
    si la Policy lo permite (Grupos de `/academia` sí lo abre cualquier personal; el de `/admin` no).

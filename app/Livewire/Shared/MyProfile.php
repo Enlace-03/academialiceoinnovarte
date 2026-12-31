@@ -97,8 +97,8 @@ class MyProfile extends Component
             [
                 'newPassword.confirmed' => 'Las contraseñas no coinciden.',
                 'newPassword.min' => 'Usa al menos 8 caracteres.',
-                'newPassword.letters' => 'Incluye al menos una letra.',
-                'newPassword.numbers' => 'Incluye al menos un número.',
+                'newPassword.password.letters' => 'Incluye al menos una letra.',
+                'newPassword.password.numbers' => 'Incluye al menos un número.',
                 'required' => 'Este campo es obligatorio.',
             ],
         );

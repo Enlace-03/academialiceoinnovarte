@@ -118,6 +118,25 @@ class MyProfileTest extends TestCase
         }
     }
 
+    public function test_the_account_menu_offers_the_photo_only_to_who_can_change_it(): void
+    {
+        $photoUrl = route('profile.show', ['ventana' => 'foto']);
+
+        $this->actingAs($this->student(3))->get(route('profile.show'))->assertSee($photoUrl);
+        $this->actingAs($this->student(1))->get(route('profile.show'))->assertOk()->assertDontSee($photoUrl);
+    }
+
+    public function test_password_rules_are_explained_in_spanish(): void
+    {
+        $user = User::factory()->create()->assignRole('parent');
+        $component = Livewire::actingAs($user)->test(MyProfile::class)->call('open', 'clave')->set('currentPassword', 'password');
+
+        foreach (['solamenteletras' => 'Incluye al menos un número.', '1234567890' => 'Incluye al menos una letra.'] as $password => $message) {
+            $component->set('newPassword', (string) $password)->set('newPassword_confirmation', (string) $password)
+                ->call('changePassword')->assertSee($message);
+        }
+    }
+
     public function test_a_non_image_is_rejected(): void
     {
         $user = User::factory()->create()->assignRole('teacher');

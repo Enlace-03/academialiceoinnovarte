@@ -40,7 +40,9 @@
                         <p class="border-b border-innov-line px-4 py-2 text-sm font-extrabold">{{ $user->name }}</p>
                         <a href="{{ route('profile.show') }}" wire:navigate class="{{ $menuItem }}">Mi perfil</a>
                         @unless ($delivered)
-                            <a href="{{ route('profile.show', ['ventana' => 'foto']) }}" wire:navigate class="{{ $menuItem }}">Cambiar foto</a>
+                            @can('updateOwnPhoto', $user)
+                                <a href="{{ route('profile.show', ['ventana' => 'foto']) }}" wire:navigate class="{{ $menuItem }}">Cambiar foto</a>
+                            @endcan
                             <a href="{{ route('profile.show', ['ventana' => 'clave']) }}" wire:navigate class="{{ $menuItem }}">Cambiar contraseña</a>
                         @endunless
                         @if ($user->isStaff())
@@ -61,7 +63,7 @@
 
             <div x-show="menu" x-cloak class="fixed inset-0 z-40 bg-[#2c2c2c8c] lg:hidden" x-on:click.self="menu = false" x-on:keydown.escape.window="menu = false">
                 <aside x-trap.noscroll="menu" class="h-full w-72 max-w-[85vw] overflow-y-auto bg-innov-bg">
-                    <button type="button" x-on:click="menu = false" aria-label="Cerrar menú" class="block w-full px-4 pt-3 text-right text-2xl">&times;</button>
+                    <button type="button" x-on:click="menu = false" aria-label="Cerrar menú" class="mt-3 mr-3 ml-auto block rounded-md px-2 text-2xl leading-none">&times;</button>
                     <x-portal.sidebar :sections="$sections" />
                 </aside>
             </div>
@@ -86,7 +88,7 @@
         </div>
 
         <template x-if="logout">
-            <x-portal.modal title="¿Quieres cerrar sesión?" close="logout = false">
+            <x-portal.modal :title="$delivered ? '¿Quieres terminar la clase?' : '¿Quieres cerrar sesión?'" close="logout = false">
                 <p class="font-medium">{{ $delivered ? 'Se terminará la clase en este equipo.' : 'Para volver a entrar tendrás que escribir tu correo y contraseña.' }}</p>
                 <form method="POST" action="{{ route('logout') }}" class="flex flex-wrap justify-end gap-3">
                     @csrf

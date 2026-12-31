@@ -3,6 +3,7 @@
 use App\Filament\Academic\Pages\GroupChatModeration;
 use App\Filament\Academic\Pages\PrivateChats;
 use App\Filament\Academic\Resources\Groups\GroupResource;
+use App\Filament\Academic\Resources\Projects\ProjectResource;
 use App\Filament\Academic\Resources\Rubrics\RubricResource;
 
 /*
@@ -42,7 +43,12 @@ return [
                 ['label' => 'Galería', 'icon' => 'book', 'route' => 'portal.gallery'],
             ]],
         ],
-        'teacher' => $staffSections,
+        'teacher' => [
+            ...$staffSections,
+            ['title' => 'Recursos pedagógicos', 'items' => [
+                ['label' => 'ABP', 'icon' => 'trophy', 'resource' => ProjectResource::class],
+            ]],
+        ],
         'director' => $staffSections,
     ],
 

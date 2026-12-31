@@ -69,7 +69,7 @@
         <x-portal.modal title="Cambiar foto" close="$wire.close()">
             {{-- Acercar y mover se hace en el navegador: se sube solo el recorte cuadrado. --}}
             <div class="flex flex-col items-center gap-[18px]" x-data="{
-                    image: null, zoom: 1, x: 0, y: 0, drag: null, busy: false,
+                    image: null, zoom: 1, x: 0, y: 0, drag: null, busy: false, failed: false,
                     load(file) {
                         if (! file || ! file.type.startsWith('image/')) return
                         const img = new Image()
@@ -94,9 +94,10 @@
                         this.drag = { x: e.clientX, y: e.clientY }; this.draw()
                     },
                     save() {
-                        this.busy = true
+                        this.busy = true; this.failed = false
                         this.$refs.canvas.toBlob(blob => $wire.upload('photo', new File([blob], 'foto.jpg', { type: 'image/jpeg' }),
-                            () => $wire.savePhoto(), () => this.busy = false), 'image/jpeg', 0.9)
+                            () => $wire.savePhoto().finally(() => this.busy = false),
+                            () => { this.busy = false; this.failed = true }), 'image/jpeg', 0.9)
                     },
                 }">
                 <p class="font-extrabold" x-show="image">Así se verá tu foto</p>
@@ -117,6 +118,7 @@
                     <input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" x-on:change="load($event.target.files[0])">
                 </label>
 
+                <p x-show="failed" x-cloak role="alert" class="text-sm text-red-600">No se pudo subir la foto. Revisa tu conexión e inténtalo de nuevo.</p>
                 @error('photo')
                     <p class="text-sm text-red-600">{{ $message }}</p>
                 @enderror

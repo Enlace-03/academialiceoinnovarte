@@ -9,7 +9,6 @@ use App\Filament\Academic\Pages\PrivateChats;
 use App\Filament\Academic\Resources\Groups\GroupResource;
 use App\Filament\Academic\Resources\Projects\ProjectResource;
 use App\Filament\Academic\Resources\Rubrics\RubricResource;
-use App\Filament\Academic\Resources\Students\StudentResource;
 use App\Models\User;
 use App\Modules\Community\Models\ForumThread;
 use App\Modules\Community\Models\PrivateChatThread;
@@ -65,7 +64,6 @@ class TeacherDashboard extends Component
             'links' => array_filter([
                 'Rúbricas creadas' => $navigation->academicUrl(RubricResource::class),
                 'Crear rúbrica' => RubricResource::canCreate() ? $navigation->academicUrl(RubricResource::class, 'create') : null,
-                'Evaluar estudiantes' => $navigation->academicUrl(StudentResource::class),
             ]),
             'teachers' => $director
                 ? User::role('teacher')->where('is_active', true)->orderBy('name')->limit(3)->get()
