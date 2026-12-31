@@ -41,6 +41,7 @@ Route::get('/login', Login::class)->middleware('guest')->name('login');
 // Bienvenida (Figma "Plataforma Innovartec"): solo invitados; con sesión
 // activa el guard 'guest' redirige al portal.
 Route::view('/bienvenida', 'welcome')->middleware('guest')->name('welcome');
+Route::view('/bienvenida/mision-y-vision', 'welcome-mission')->middleware('guest')->name('welcome.mission');
 
 /**
  * Mismo botón, mismo endpoint, para cierre normal (cuenta propia) y para
