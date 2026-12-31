@@ -4,17 +4,15 @@ declare(strict_types=1);
 
 namespace App\Livewire\Student;
 
-use App\Modules\Project\Actions\ResolvePendingEvidencesForStudentAction;
 use App\Modules\Project\Models\Project;
-use App\Modules\Tracking\Actions\AggregateThinkingFieldProgressAction;
 use App\Modules\Tracking\Models\StudentProgress;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
 /**
- * Home real del estudiante (desde el hito de dashboard enriquecido, es el
- * destino directo de PortalHome -- ver ese componente): lista los proyectos
+ * Listado de proyectos del estudiante (la próxima entrega y el avance por
+ * campo viven en el escritorio, StudentDashboard): lista los proyectos
  * del ciclo del estudiante (User::canAccessProject) un proyecto es del
  * ciclo, no de un grupo puntual, así que todos los grados de ese ciclo lo
  * comparten. Sin grado asignado, lista vacía (fail-closed, igual que
@@ -75,12 +73,6 @@ class MyProjects extends Component
             ->keyBy('project_id');
     }
 
-    public function pendingEvidences(): \Illuminate\Support\Collection
-    {
-        return app(ResolvePendingEvidencesForStudentAction::class)
-            ->execute(auth()->user(), now(), now()->addDays(7));
-    }
-
     public function render()
     {
         $projects = $this->projects();
@@ -88,8 +80,6 @@ class MyProjects extends Component
         return view('livewire.student.my-projects', [
             'projects' => $projects,
             'progressByProject' => $this->progressByProject($projects),
-            'pendingEvidences' => $this->pendingEvidences(),
-            'thinkingFieldProgress' => app(AggregateThinkingFieldProgressAction::class)->execute(auth()->user()),
         ]);
     }
 }

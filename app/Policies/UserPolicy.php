@@ -111,6 +111,29 @@ class UserPolicy
         return $user->isStaff() || $user->isGuardianOf($student);
     }
 
+    /**
+     * Cambiar la foto propia. Los estudiantes de ciclos 1 y 2 no pueden (la
+     * gestiona su acudiente) y un bloqueo por moderación también les aplica.
+     */
+    public function updateOwnPhoto(User $user, User $target): bool
+    {
+        if (! $user->is($target)) {
+            return false;
+        }
+
+        if (! $user->hasRole('student')) {
+            return true;
+        }
+
+        return ($user->schoolGrade?->cycle?->order ?? 0) >= 3 && ! $user->photo_upload_blocked;
+    }
+
+    /** Foto de cabecera y perfil: la propia o la de cualquiera si es personal. */
+    public function viewProfilePhoto(User $user, User $target): bool
+    {
+        return $user->is($target) || $user->isStaff();
+    }
+
     private function isEligibleGuardianForPhoto(User $user, User $student): bool
     {
         $cycleOrder = $student->schoolGrade?->cycle?->order;

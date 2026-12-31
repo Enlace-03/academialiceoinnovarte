@@ -142,7 +142,7 @@ Mover a este escritorio lo que hoy calcula `MyProjects` para "Próxima entrega" 
 2. Sistema de evaluación: Rúbricas creadas, Crear rúbrica, Evaluar estudiantes. Grupos: ciclos con sus
    grados. Foros: hilos de sus proyectos. Chat: conversaciones de sus proyectos.
 3. Mientras no exista la pantalla nueva, cada enlace va a su equivalente en `/academia`. Solo mostrarlo
-   si la Policy lo permite: hoy un docente **no** puede abrir Grupos (`institution.groups.manage`).
+   si la Policy lo permite (Grupos de `/academia` sí lo abre cualquier personal; el de `/admin` no).
 
 **Directivo (bloque B)**
 1. Mensaje. 2. Docentes: 3 cuentas activas con rol `teacher`. Grupos. Foros. Chat en solo lectura.

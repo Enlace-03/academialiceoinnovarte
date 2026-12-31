@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Identity;
 
+use App\Livewire\Parent\ParentDashboard;
 use App\Livewire\Shared\PortalHome;
 use App\Models\User;
 use App\Modules\Identity\Actions\RemoveStudentPhotoAction;
@@ -225,7 +226,7 @@ class StudentPhotoUploadTest extends TestCase
         // el que ya está $this->photoUploads[$id] en un request real para
         // cuando uploadPhoto() corre, sin re-probar el transporte de subida
         // de Livewire (no es lo que este test verifica).
-        $component = Livewire::actingAs($guardian)->test(PortalHome::class);
+        $component = Livewire::actingAs($guardian)->test(ParentDashboard::class);
         $component->instance()->photoUploads[$student->id] = $file;
 
         $component->call('uploadPhoto', $student->id)

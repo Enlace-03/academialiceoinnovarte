@@ -7,6 +7,7 @@ use App\Livewire\Parent\ChildProjectShow;
 use App\Livewire\Parent\ChildThinkingFields;
 use App\Livewire\Shared\Gallery;
 use App\Livewire\Shared\Login;
+use App\Livewire\Shared\MyProfile;
 use App\Livewire\Shared\PortalHome;
 use App\Livewire\Student\EvidenceShow;
 use App\Livewire\Student\ForumThreadShow;
@@ -204,6 +205,20 @@ Route::get('/estudiantes/{student:uuid}/foto', function (User $student) {
 
     return Storage::disk($student->photo_disk)->response($student->photo_path);
 })->middleware(['auth', 'expire-delivered-session', SandboxPrivateFileResponse::class])->name('students.photo.show');
+
+/**
+ * Mi perfil (todos los roles). La foto propia va en disco privado, como la de
+ * estudiantes, con su propia Policy.
+ */
+Route::get('/perfil', MyProfile::class)->middleware(['auth', 'expire-delivered-session'])->name('profile.show');
+
+Route::get('/perfil/foto/{user:uuid}', function (User $user) {
+    Gate::authorize('viewProfilePhoto', $user);
+
+    abort_unless($user->hasPhoto(), 404);
+
+    return Storage::disk($user->photo_disk)->response($user->photo_path);
+})->middleware(['auth', 'expire-delivered-session', SandboxPrivateFileResponse::class])->name('profile.photo');
 
 /**
  * Portal de estudiante (Hito 3b-1). role:student, no parent — el padre se

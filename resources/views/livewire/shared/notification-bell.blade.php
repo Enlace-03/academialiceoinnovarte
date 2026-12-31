@@ -1,48 +1,38 @@
 <div class="relative" wire:poll.30s>
-    <button wire:click="toggle" class="relative text-gray-600 hover:text-emerald-700" aria-label="Notificaciones">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
-        </svg>
+    <button type="button" wire:click="toggle" class="relative block rounded-md p-1 text-innov-purple focus-visible:outline-2 focus-visible:outline-innov-purple"
+        aria-label="Notificaciones{{ $unreadCount > 0 ? ', '.$unreadCount.' sin leer' : '' }}">
+        <x-portal.icon name="bell" class="size-8 lg:size-10" />
         @if ($unreadCount > 0)
-            <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] leading-none rounded-full h-4 w-4 flex items-center justify-center">
+            <span class="absolute -top-1 -right-1 flex size-6 items-center justify-center rounded-full border-2 border-white bg-[#d44344] text-[13px] leading-none font-extrabold text-white" aria-hidden="true">
                 {{ $unreadCount > 9 ? '9+' : $unreadCount }}
             </span>
         @endif
     </button>
 
     @if ($open)
-        <div class="absolute right-0 mt-2 w-80 bg-white border border-gray-200 rounded shadow-lg z-10">
-            <div class="px-3 py-2 border-b border-gray-100 space-y-2">
-                <div class="flex items-center justify-between">
-                    <span class="text-sm font-medium">Notificaciones</span>
-                    @if ($unreadCount > 0)
-                        <button wire:click="markAllAsRead" class="text-xs text-emerald-700 hover:underline">Marcar todas como leídas</button>
-                    @endif
+        <x-portal.modal title="Notificaciones" icon="bell" close="$wire.set('open', false)">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap gap-1.5 text-sm font-extrabold">
+                    @php
+                        $filters = ['all' => 'Todas', 'unread' => 'No leídas'];
+                        if (! auth()->user()->isStaff()) {
+                            $filters += ['forum' => 'Foros', 'chat' => 'Chat', 'dates' => 'Fechas'];
+                        }
+                    @endphp
+                    @foreach ($filters as $key => $label)
+                        <button type="button" wire:click="setFilter('{{ $key }}')" aria-pressed="{{ $filter === $key ? 'true' : 'false' }}"
+                            @class(['rounded-[20px] px-3 py-0.5', 'bg-innov-purple text-white' => $filter === $key, 'bg-innov-bg text-innov-purple' => $filter !== $key])>{{ $label }}</button>
+                    @endforeach
                 </div>
-
-                <div class="flex items-center gap-1 text-xs">
-                    <button
-                        wire:click="setFilter('all')"
-                        @class(['px-2 py-0.5 rounded-full', 'bg-emerald-100 text-emerald-700 font-medium' => $filter === 'all', 'text-gray-500 hover:bg-gray-100' => $filter !== 'all'])
-                    >
-                        Todas
-                    </button>
-                    <button
-                        wire:click="setFilter('unread')"
-                        @class(['px-2 py-0.5 rounded-full', 'bg-emerald-100 text-emerald-700 font-medium' => $filter === 'unread', 'text-gray-500 hover:bg-gray-100' => $filter !== 'unread'])
-                    >
-                        No leídas
-                    </button>
-                </div>
+                @if ($unreadCount > 0)
+                    <button type="button" wire:click="markAllAsRead" class="text-sm font-extrabold text-innov-purple hover:underline">Marcar como leídas</button>
+                @endif
             </div>
 
-            <div class="max-h-96 overflow-y-auto divide-y divide-gray-100">
+            <div class="max-h-[50vh] divide-y divide-innov-line overflow-y-auto">
                 @forelse ($notifications as $notification)
-                    <div class="flex items-start gap-1 {{ $notification->read_at ? 'text-gray-500' : 'text-gray-900 bg-emerald-50' }} hover:bg-gray-50">
-                        <button
-                            wire:click="visit('{{ $notification->id }}')"
-                            class="flex-1 text-left px-3 py-2 text-sm"
-                        >
+                    <div wire:key="n-{{ $notification->id }}" class="flex items-start gap-1 {{ $notification->read_at ? 'text-innov-muted' : 'bg-innov-bg' }}">
+                        <button type="button" wire:click="visit('{{ $notification->id }}')" class="min-w-0 flex-1 px-3 py-2 text-left text-sm">
                             @php $data = $notification->data; @endphp
                             @switch($data['type'] ?? null)
                                 @case('submission_deadline_reminder')
@@ -58,33 +48,29 @@
                                     {{ $data['author_name'] }} te escribió en el {{ $data['thread_type'] === 'individual' ? 'chat privado' : 'chat de equipo' }} de "{{ $data['project_title'] }}".
                                     @break
                                 @default
-                                    Tienes una notificación nueva.
+                                    @if (($data['format'] ?? null) === 'filament')
+                                        <span class="block font-extrabold">{{ $data['title'] ?? 'Aviso' }}</span>
+                                        {{ strip_tags((string) ($data['body'] ?? '')) }}
+                                    @else
+                                        Tienes una notificación nueva.
+                                    @endif
                             @endswitch
 
-                            <div class="text-[11px] text-gray-400 mt-0.5">{{ $notification->created_at->diffForHumans() }}</div>
+                            <div class="mt-0.5 text-xs text-innov-muted">{{ $notification->created_at->locale('es')->diffForHumans() }}</div>
                         </button>
 
-                        <button
-                            wire:click="archive('{{ $notification->id }}')"
-                            class="px-2 py-2 text-gray-300 hover:text-gray-600 text-xs shrink-0"
-                            title="Archivar"
-                            aria-label="Archivar notificación"
-                        >
-                            &times;
-                        </button>
+                        <button type="button" wire:click="archive('{{ $notification->id }}')" class="shrink-0 px-2 py-2 text-innov-muted hover:text-innov-ink" title="Archivar" aria-label="Archivar notificación">&times;</button>
                     </div>
                 @empty
-                    <p class="px-3 py-4 text-sm text-gray-400 text-center">
+                    <p class="px-3 py-4 text-center text-sm text-innov-muted">
                         {{ $filter === 'unread' ? 'No tienes notificaciones sin leer.' : 'Sin notificaciones todavía.' }}
                     </p>
                 @endforelse
 
                 @if ($hasMore)
-                    <button wire:click="loadMore" class="w-full px-3 py-2 text-xs text-emerald-700 hover:bg-gray-50 text-center">
-                        Cargar más
-                    </button>
+                    <button type="button" wire:click="loadMore" class="w-full px-3 py-2 text-center text-sm font-extrabold text-innov-purple hover:bg-innov-bg">Cargar más</button>
                 @endif
             </div>
-        </div>
+        </x-portal.modal>
     @endif
 </div>

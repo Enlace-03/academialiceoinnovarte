@@ -141,32 +141,32 @@ class PortalHomeTest extends TestCase
             ->assertDontSee('bg-emerald-500 h-2.5 rounded-full', false);
     }
 
-    /**
-     * El caso que motivó este redirect: personal que entra por /login
-     * compartido (o cae acá por un bookmark viejo, o sesión ya abierta) no
-     * tiene nada útil en este placeholder -- se manda directo al panel.
-     */
-    public function test_staff_visiting_home_is_redirected_to_academia(): void
+    public function test_teacher_and_director_stay_on_their_own_desktop(): void
     {
-        $teacher = User::factory()->create()->assignRole('teacher');
+        $cycle = Cycle::factory()->create(['order' => 1]);
+        SchoolGrade::factory()->create(['cycle_id' => $cycle->id, 'level' => 7]);
 
-        $this->actingAs($teacher)
+        foreach (['teacher' => 'DOCENTES', 'rector' => 'EQUIPO DIRECTIVO', 'coordinator' => 'EQUIPO DIRECTIVO'] as $role => $title) {
+            $user = User::factory()->create()->assignRole($role);
+
+            $this->actingAs($user)->get(route('portal.home'))->assertOk()->assertSee($title)->assertSee($cycle->name);
+        }
+    }
+
+    public function test_staff_without_a_desktop_is_redirected_to_academia(): void
+    {
+        $secretary = User::factory()->create()->assignRole('secretary');
+
+        $this->actingAs($secretary)
             ->get(route('portal.home'))
             ->assertRedirect(Filament::getPanel('academic')->getUrl());
     }
 
-    /**
-     * Hito de dashboard enriquecido: MyProjects pasó a ser el home real del
-     * estudiante -- PortalHome ya no muestra nada para este rol, redirige de
-     * inmediato, mismo patrón defensivo que ya usa isStaff() para staff.
-     */
-    public function test_student_visiting_home_is_redirected_to_my_projects(): void
+    public function test_student_visiting_home_sees_the_student_desktop(): void
     {
         $student = User::factory()->create()->assignRole('student');
 
-        $this->actingAs($student)
-            ->get(route('portal.home'))
-            ->assertRedirect(route('student.projects.index'));
+        $this->actingAs($student)->get(route('portal.home'))->assertOk()->assertSee('ESTUDIANTES');
     }
 
     public function test_parent_visiting_home_sees_portal_home_normally(): void
