@@ -17,7 +17,7 @@ export default defineConfig({
                     weights: [400, 500, 600, 700, 800],
                     styles: ['normal', 'italic'],
                 }),
-                bunny('Fredoka', {
+                bunny('Fredoka One', {
                     weights: [400],
                 }),
             ],

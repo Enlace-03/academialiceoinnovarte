@@ -1,55 +1,53 @@
 {{--
-    Bienvenida (Figma "Plataforma Innovartec", frame "Inicio" 8:3). Vista
+    Bienvenida, página "Modelo pedagógico" (Figma frame "Inicio" 8:3). Vista
     Blade pura sin lógica: solo la ven invitados (ruta 'welcome', middleware
-    guest). Los botones "Modelo pedagógico" y "Nuestro propósito" y los
-    íconos de redes quedan sin destino hasta que exista el contenido.
+    guest). El logo conserva la animación en cascada propia (ver app.css).
 --}}
 @php
     $img = fn (string $file) => asset('images/innovartec/'.$file);
 
-    $socials = array_filter(config('innovartec.socials'), fn (array $social) => filled($social['url']));
+    $features = [
+        ['text' => 'Entorno seguro', 'text2' => 'y confiable', 'icon' => 'icon-seguro.svg'],
+        ['text' => 'Contenido educativo', 'text2' => 'de calidad', 'icon' => 'icon-educacion.svg'],
+        ['text' => 'Herramientas', 'text2' => 'que inspiran', 'icon' => 'icon-estrella.svg'],
+    ];
 @endphp
 
-<x-layouts.guest title="Bienvenida — InnovArTec" body-class="bg-innov-bg">
-    <div class="mx-auto relative flex min-h-dvh w-full max-w-7xl flex-col px-6 py-6 sm:px-12 lg:px-20 xl:h-dvh overflow-x-clip xl:overflow-hidden">
-        <header class="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between xl:absolute xl:inset-x-20 xl:top-6 xl:z-10">
-            <nav class="flex flex-col gap-5 sm:flex-row xl:flex-col" aria-label="Información del colegio">
-                <button type="button" class="flex h-[86px] w-[260px] items-center justify-center gap-2.5 rounded-[20px] bg-innov-lilac p-2.5 text-left opacity-70 drop-shadow-[4px_4px_2px_rgba(0,0,0,0.25)]">
-                    <img src="{{ $img('icon-modelo.svg') }}" alt="" class="h-[49px] w-[42px] shrink-0">
-                    <span class="text-[23px] font-bold leading-5 text-innov-purple">Modelo<br>pedagógico</span>
-                    <img src="{{ $img('icon-chevron-modelo.svg') }}" alt="" class="ml-auto h-[30px] w-[29px] shrink-0">
-                </button>
+<x-layouts.guest title="Modelo pedagógico — InnovArTec" body-class="bg-innov-bg">
+    {{-- overflow-x-clip: el destello del logo sobresale de su caja. --}}
+    <div class="overflow-x-clip">
+        <div class="mx-auto w-[calc(100%-3rem)] max-w-[1280px] pb-20">
+            <x-innovartec-public-header active="model" />
 
-                <button type="button" class="flex h-[86px] w-[260px] items-center justify-center gap-2.5 rounded-[20px] bg-innov-orange-soft p-2.5 text-left drop-shadow-[4px_4px_2px_rgba(0,0,0,0.25)]">
-                    <img src="{{ $img('icon-proposito.svg') }}" alt="" class="size-[51px] shrink-0">
-                    <span class="text-[23px] font-bold leading-5 text-innov-orange">Nuestro<br>propósito</span>
-                    <img src="{{ $img('icon-chevron-proposito.svg') }}" alt="" class="ml-auto h-[30px] w-[29px] shrink-0">
-                </button>
-            </nav>
+            <main class="mt-6 flex flex-col items-center">
+                <div class="relative aspect-[500/481] w-full max-w-[500px]">
+                    <x-innovartec-logo class="absolute inset-0 size-full" />
+                    <img src="{{ $img('logo-completo.png') }}" alt="InnovArTec" class="logo-final absolute inset-0 size-full object-contain">
+                    <div class="logo-flash pointer-events-none absolute -inset-[8%]" aria-hidden="true"></div>
+                </div>
 
-            <ul class="flex gap-1.5 sm:pt-5" aria-label="Redes del colegio">
-                @foreach ($socials as $social)
-                    <li>
-                        <a href="{{ $social['url'] }}" aria-label="{{ $social['label'] }}" target="_blank" rel="noopener noreferrer" class="group block">
-                            <img src="{{ $img($social['icon']) }}" alt="" class="size-[38px] transition duration-200 group-hover:scale-90 group-hover:brightness-75 group-focus-visible:scale-90 group-focus-visible:brightness-75">
-                        </a>
-                    </li>
-                @endforeach
-            </ul>
-        </header>
+                <h1 class="mt-4 max-w-[900px] text-center text-[26px] font-extrabold italic leading-[34px] text-innov-purple sm:text-4xl sm:leading-[44px]">
+                    “El arte de soñar y crear para transformar”
+                </h1>
 
-        <main class="flex min-h-0 flex-1 flex-col items-center justify-center gap-[3vh] py-4">
-            {{-- El SVG hace la entrada en cascada y al final se funde con el PNG original,
-                 que conserva los degradados y detalles finos (ver app.css, .logo-anim). --}}
-            <div class="relative min-h-[260px] w-full max-w-[676px] flex-1 xl:min-h-0 2xl:max-w-[860px] min-[1900px]:max-w-[1100px]">
-                <x-innovartec-logo class="absolute inset-0 size-full" />
-                <img src="{{ $img('logo-completo.png') }}" alt="InnovArTec" class="logo-final absolute inset-0 size-full object-contain">
-                <div class="logo-flash pointer-events-none absolute -inset-[8%]" aria-hidden="true"></div>
-            </div>
+                <div class="mt-5 max-w-[900px] space-y-5 text-center text-lg leading-7 sm:text-2xl sm:leading-9">
+                    <p>El arte en la escuela <strong>abre caminos para aprender, imaginar y transformar.</strong> Integra pensamiento, emoción y acción, convirtiendo el conocimiento en experiencias de creación y descubrimiento.</p>
+                    <p>Una educación que reconoce <strong>el arte forma estudiantes creativos, críticos y capaces de transformar su entorno,</strong> conectando ciencia, cultura, lenguaje y vida.</p>
+                </div>
 
-            <a href="{{ route('login') }}" class="flex h-[71px] w-full max-w-[538px] shrink-0 items-center justify-center rounded-[20px] bg-innov-green p-2.5 text-[28px] font-extrabold text-white transition hover:bg-[#6fa11a] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-innov-green">
-                Iniciar sesión
-            </a>
-        </main>
+                <img src="{{ $img('ilustracion-arte.webp') }}" width="1672" height="941"
+                    alt="Niñas, niños y docentes creando arte juntos. El arte de soñar y crear para transformar."
+                    class="mt-14 aspect-[1280/721] h-auto w-full rounded-[20px] object-cover sm:rounded-[40px]">
+
+                <ul class="mt-12 grid w-full gap-4 sm:grid-cols-3 lg:gap-10">
+                    @foreach ($features as $feature)
+                        <li class="flex min-h-[92px] items-center justify-center gap-2 rounded-[10px] bg-white p-2.5 drop-shadow-[4px_4px_2px_rgba(0,0,0,0.25)] lg:gap-4">
+                            <img src="{{ $img($feature['icon']) }}" alt="" class="size-[35px] shrink-0">
+                            <span class="text-base font-bold leading-[26px] text-innov-purple lg:text-xl">{{ $feature['text'] }}<br>{{ $feature['text2'] }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+            </main>
+        </div>
     </div>
 </x-layouts.guest>

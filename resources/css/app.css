@@ -9,7 +9,7 @@
 
     /* Marca InnovArTec (Figma "Plataforma Innovartec"): bienvenida y login. */
     --font-body: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
-    --font-display: var(--font-fredoka), var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+    --font-display: var(--font-fredoka-one), var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
 
     --color-innov-bg: #f7f0ff;
     --color-innov-cream: #fffbf4;
@@ -27,6 +27,16 @@
     --color-innov-yellow-soft: #fff2ca;
     --color-innov-blue: #0291fc;
     --color-innov-blue-soft: #d9f4ff;
+
+    /* Inicio público fase 1 (misión, roles y botón de inicio de sesión). */
+    --color-innov-green-strong: #659a14;
+    --color-innov-orange-strong: #dd7a00;
+    --color-innov-panel: #f9f3ff;
+    --color-innov-blue-ink: #0369b8;
+    --color-innov-yellow-ink: #8f6200;
+    --color-innov-green-ink: #4d7a08;
+    --color-innov-teal-soft: #d3f4f2;
+    --color-innov-teal-ink: #0f766e;
 }
 
 @layer base {
@@ -133,4 +143,34 @@
 /* Sin animación (reduced-motion) el PNG es el logo; el SVG solo existe para la entrada. */
 @media (prefers-reduced-motion: reduce) {
     .logo-anim { display: none; }
+}
+
+/* Barra de progreso del video de misión (components/innovartec-video.blade.php). */
+.innov-range {
+    appearance: none;
+    height: 8px;
+    border-radius: 40px;
+    cursor: pointer;
+    background: linear-gradient(to right, var(--color-innov-tagline) var(--progress, 0%), rgba(255, 255, 255, 0.4) var(--progress, 0%));
+}
+
+.innov-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--color-innov-tagline);
+}
+
+.innov-range::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-innov-tagline);
+}
+
+.innov-range:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
 }
