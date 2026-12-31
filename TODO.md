@@ -386,6 +386,14 @@ En ambos casos, la propia documentación de la regla ya lo advierte (`GroupRequi
 
 **Cuándo retomarlo:** en el primer deploy real a cPanel. La topología de proxy ahí puede ser distinta (otra IP de loopback, un proxy inverso real delante con IP propia, o directamente ningún proxy intermedio) -- confirmar contra cPanel real antes de asumir que `127.0.0.1` sigue siendo el valor correcto, o que hace falta `trustProxies` en absoluto.
 
+## 36. Acceso con nombre de usuario además del correo (inicio, fase 1)
+
+**Estado:** no iniciado, aplazado por Diego el 2026-12-31 para no retrasar el rediseño del inicio.
+
+**Contexto:** el diseño del login en Figma dice "Escribe tu usuario", pero `users` no tiene ningún campo de usuario: `App\Livewire\Shared\Login` valida `email` y solo autentica por correo. Por eso el campo dice "Escribe tu correo".
+
+**Cuándo retomarlo:** si se quiere que los estudiantes entren sin correo. Falta decidir cómo se genera el usuario y quién lo asigna, y si aplica también a `/admin` y `/academia`, que tienen su propio login de Filament. Requiere una columna única en `users`, su campo en `/admin`, y revisar el límite de intentos de `Login`, que hoy usa la pareja correo+IP.
+
 ---
 
 ## Notas de infraestructura (resueltas)
