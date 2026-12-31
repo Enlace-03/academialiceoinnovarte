@@ -83,6 +83,15 @@ class PublicWelcomeTest extends TestCase
             ->assertSee('poster="'.asset('images/innovartec/video-mision-portada.webp').'"', false);
     }
 
+    public function test_the_login_page_greets_and_links_back_to_the_welcome_page(): void
+    {
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSeeText('¡Qué alegría verte!')
+            ->assertSee('placeholder="Escribe tu correo"', false)
+            ->assertSee('href="'.route('welcome').'"', false);
+    }
+
     public function test_without_a_mission_video_only_the_poster_is_shown(): void
     {
         config(['innovartec.mission_video' => null]);
