@@ -10,7 +10,8 @@ description: Cargar esta skill cuando haya dudas sobre decisiones de arquitectur
 | Decisión | Elegido | Descartado | Razón |
 |---|---|---|---|
 | Base de datos | MySQL 9.1 | PostgreSQL | Restricción del hosting cPanel |
-| UI admin/académico | Filament 4 | Nova, custom | Dev único — Filament da el 70% gratis |
+| UI admin | Filament 4 | Nova, custom | Dev único — Filament da el 70% gratis |
+| UI directivos y docentes | Livewire 3 + Blade (desde 2026-12-31) | Seguir en Filament | Decisión de Diego: a la medida de Figma, con la misma base visual que los demás roles. `/academia` (Filament) sigue hasta que cada pantalla tenga reemplazo; no crear pantallas nuevas ahí. Ver `docs/planes/fase-1-roles.md` |
 | UI estudiante/padre | Livewire 3 + Blade | Filament, Vue | UI diferente a admin-like, más amigable |
 | Colas | Database driver | Redis, Horizon | Sin Redis en hosting |
 | Cache | Database driver | Redis, Memcached | Sin Redis en hosting |

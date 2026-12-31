@@ -16,7 +16,8 @@ NO es un LMS tradicional — el concepto central es **Proyecto ABP**, no curso/l
 | Panel | Ruta | Roles | Tecnología |
 |---|---|---|---|
 | Admin | `/admin` | admin | Filament — azul |
-| Académico | `/academia` | rector, teacher | Filament — verde |
+| Directivos y docentes | `/` (en construcción, fase 1) | rector, coordinator, teacher | Livewire + Blade, diseño de Figma — ver `docs/planes/fase-1-roles.md` |
+| Académico | `/academia` | rector, teacher | Filament — verde. Se mantiene hasta que cada pantalla tenga reemplazo en `/` |
 | Estudiante | `/` | student | Livewire + Blade |
 | Padre | `/` (compartido con estudiante; drill-down propio en `/hijos/...`) | parent | Livewire + Blade |
 
