@@ -1,5 +1,5 @@
 {{--
-    Reemplazo de la barra 0-100% para ciclos 1-2 (Exploratorio, Conceptual) --
+    Reemplazo de la barra 0-100% para ciclos 1-2 (Proyectivo, Contextual) --
     nunca conviven en la misma pantalla, ver User::isInEarlyCycle(). Nunca
     usado del lado de /academia (docente/personal siempre ve la barra
     numérica, sin excepción) -- este componente vive en resources/views/

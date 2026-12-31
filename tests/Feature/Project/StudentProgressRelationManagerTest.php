@@ -81,7 +81,7 @@ class StudentProgressRelationManagerTest extends TestCase
     /**
      * Hito de estrellas: /academia se queda con la barra numérica en TODOS
      * los casos, sin excepción -- ni siquiera para un estudiante de ciclo 1
-     * (Exploratorio). thinkingFieldProgressAction() nunca pasa useStars,
+     * (Proyectivo). thinkingFieldProgressAction() nunca pasa useStars,
      * así que <x-thinking-field-progress> cae en su default (false) --
      * confirmado acá con datos reales de un estudiante de ciclo temprano,
      * no solo por lectura del código.

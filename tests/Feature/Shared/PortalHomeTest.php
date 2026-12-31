@@ -84,7 +84,7 @@ class PortalHomeTest extends TestCase
     {
         $guardian = User::factory()->create()->assignRole('parent');
 
-        // order=3 (Contextual, ciclo tardío) explícito -- este test verifica
+        // order=3 (Conceptual, ciclo tardío) explícito -- este test verifica
         // la barra numérica de siempre; el reemplazo por estrellas en
         // ciclos 1-2 tiene su propia cobertura dedicada (ver Hito de
         // estrellas). Sin fijarlo, Cycle::factory() cae en un order
@@ -111,7 +111,7 @@ class PortalHomeTest extends TestCase
     }
 
     /**
-     * Hito de estrellas: un hijo de ciclo 1-2 (Exploratorio, Conceptual) se
+     * Hito de estrellas: un hijo de ciclo 1-2 (Proyectivo, Contextual) se
      * ve con <x-progress-stars>, nunca la barra ni el "{{ pct }}%" al mismo
      * tiempo -- User::isInEarlyCycle() evaluado sobre el HIJO, no sobre el
      * acudiente.
