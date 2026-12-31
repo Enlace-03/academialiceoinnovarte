@@ -14,14 +14,14 @@
     @if ($src)
         x-data="{
             playing: false, muted: false, time: 0, duration: 0,
-            toggle() { const v = this.$refs.video; v.paused ? v.play() : v.pause() },
+            toggle() { const v = this.$refs.video; v.paused ? v.play().catch(() => {}) : v.pause() },
             mute() { this.$refs.video.muted = ! this.$refs.video.muted },
             seek(percent) { if (this.duration) this.$refs.video.currentTime = percent / 100 * this.duration },
             progress() { return this.duration ? this.time / this.duration * 100 : 0 },
             clock() { const s = Math.floor(this.time); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') },
             fullscreen() {
                 if (document.fullscreenElement) return document.exitFullscreen()
-                if (this.$root.requestFullscreen) return this.$root.requestFullscreen()
+                if (this.$root.requestFullscreen) return this.$root.requestFullscreen().catch(() => {})
                 this.$refs.video.webkitEnterFullscreen?.()
             },
         }"

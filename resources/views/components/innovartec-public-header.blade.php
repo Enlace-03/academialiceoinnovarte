@@ -25,7 +25,7 @@
     </ul>
 
     <nav class="order-3 w-full lg:order-2 lg:ml-14 lg:w-auto" aria-label="Información del colegio">
-        <ul class="flex flex-wrap gap-x-6 gap-y-3 text-lg sm:gap-x-11 sm:text-xl">
+        <ul class="flex flex-wrap gap-x-5 gap-y-3 text-base sm:gap-x-11 sm:text-xl">
             @foreach ($links as $key => $link)
                 <li>
                     <a href="{{ $link['href'] }}" @if ($active === $key) aria-current="page" @endif
