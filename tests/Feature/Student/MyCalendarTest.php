@@ -5,6 +5,7 @@ namespace Tests\Feature\Student;
 use App\Livewire\Student\MyCalendar;
 use App\Models\User;
 use App\Modules\Assessment\Models\Submission;
+use App\Modules\Community\Models\SchoolEvent;
 use App\Modules\Institution\Models\Cycle;
 use App\Modules\Institution\Models\SchoolGrade;
 use App\Modules\Project\Models\ExpectedEvidence;
@@ -130,6 +131,27 @@ class MyCalendarTest extends TestCase
             ->assertSee($url, false)
             ->call('closeDay')
             ->assertDontSee('Tareas de este día');
+    }
+
+    public function test_school_events_appear_in_the_grid_the_list_and_the_day_window(): void
+    {
+        [$student, $project] = $this->studentWithProject();
+        $this->activity($student, $project, 'Maqueta', '2026-03-20');
+        $event = SchoolEvent::factory()->on('2026-03-20', '2026-03-21')->create(['title' => 'Feria']);
+        SchoolEvent::factory()->on('2026-03-23')->create(['title' => 'Solo docentes', 'for_students' => false]);
+
+        Livewire::actingAs($student)->test(MyCalendar::class)
+            ->assertSee(['20 de marzo: 1 próxima y 1 fecha especial', '21 de marzo: 1 fecha especial', 'Fechas especiales de marzo', 'Feria'])
+            ->assertDontSee('Solo docentes')
+            ->call('selectDate', '2026-03-20')
+            ->assertSee(['Tareas de este día', 'Fechas especiales', 'Maqueta'])
+            ->call('openEvent', $event->uuid)
+            ->assertSee('Participan')
+            ->assertDontSee(['Tareas de este día', 'Eliminar evento']);
+
+        Livewire::actingAs($student)->withQueryParams(['evento' => $event->uuid])->test(MyCalendar::class)
+            ->assertSet('month', 3)
+            ->assertSee('Participan');
     }
 
     public function test_changing_month_and_year_shows_only_that_month(): void
