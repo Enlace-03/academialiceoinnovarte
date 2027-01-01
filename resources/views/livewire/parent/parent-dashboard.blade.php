@@ -14,8 +14,8 @@
         <x-portal.child-selector :children="$children" :child="$child" />
 
         <div class="grid gap-5 md:grid-cols-2">
-            <x-portal.card title="Calendario" icon="calendar">
-                <x-portal.mini-calendar :dates="$monthDates" />
+            <x-portal.card title="Calendario" icon="calendar" :href="route('portal.calendar')">
+                <x-portal.mini-calendar :marks="$monthMarks" />
             </x-portal.card>
 
             <x-portal.card title="Perfil del estudiante" wire:key="perfil-{{ $child->id }}">

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Livewire\Student;
 
+use App\Modules\Community\Actions\ResolveMonthEventMarksAction;
 use App\Modules\Community\Models\ChatMessage;
 use App\Modules\Community\Models\ForumThread;
 use App\Modules\Community\Models\PrivateChatThread;
@@ -35,7 +36,11 @@ class StudentDashboard extends Component
         return view('livewire.student.student-dashboard', [
             'student' => $student,
             'next' => $upcoming->first(),
-            'monthDates' => $month->map(fn (array $entry) => $entry['due_date']->toDateString())->all(),
+            'monthMarks' => collect($month)->reduce(function (array $marks, array $entry): array {
+                $marks[$entry['due_date']->toDateString()]['entrega'] = ['class' => 'bg-innov-orange', 'text' => 'tiene entrega'];
+
+                return $marks;
+            }, app(ResolveMonthEventMarksAction::class)->execute($student, 'student')),
             'projects' => $projects->take(2)->map(fn (Project $project) => [
                 'project' => $project,
                 'progress' => StudentProgress::where('student_id', $student->id)->where('project_id', $project->id)

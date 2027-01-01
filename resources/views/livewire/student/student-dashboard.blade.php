@@ -30,7 +30,7 @@
 
     <div class="grid gap-5 md:grid-cols-2">
         <x-portal.card title="Calendario" icon="calendar" :href="route('portal.calendar')">
-            <x-portal.mini-calendar :dates="$monthDates" />
+            <x-portal.mini-calendar :marks="$monthMarks" />
         </x-portal.card>
 
         <x-portal.card title="Mis proyectos" icon="trophy" :href="route('student.projects.index')">

@@ -4,6 +4,7 @@ namespace Tests\Feature\Shared;
 
 use App\Livewire\Shared\SchoolCalendar;
 use App\Models\User;
+use App\Modules\Community\Actions\ResolveMonthEventMarksAction;
 use App\Modules\Community\Models\SchoolEvent;
 use App\Modules\Institution\Models\Institution;
 use Database\Seeders\RolePermissionSeeder;
@@ -116,6 +117,17 @@ class SchoolCalendarTest extends TestCase
             ->call('selectDate', '2027-01-19')->assertSee('Participan')
             ->call('closeEvent')
             ->call('selectDate', '2027-01-20')->assertSee('Miércoles 20 de enero');
+    }
+
+    public function test_desktops_mark_events_on_the_mini_calendar(): void
+    {
+        SchoolEvent::factory()->on('2027-01-20')->create();
+
+        foreach (['teacher', 'rector', 'student'] as $role) {
+            $this->actingAs($this->user($role))->get(route('portal.home'))->assertOk()->assertSee('tiene evento');
+        }
+
+        $this->assertSame(['2027-01-20'], array_keys(app(ResolveMonthEventMarksAction::class)->execute($this->user('parent'), 'parent')));
     }
 
     public function test_titles_are_escaped(): void

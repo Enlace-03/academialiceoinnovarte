@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire\Parent;
 
 use App\Livewire\Parent\Concerns\SelectsChild;
+use App\Modules\Community\Actions\ResolveMonthEventMarksAction;
 use App\Modules\Project\Actions\ResolvePendingEvidencesForStudentAction;
 use App\Modules\Project\Models\Project;
 use App\Modules\Tracking\Actions\AggregateThinkingFieldProgressAction;
@@ -26,13 +27,12 @@ class ParentDashboard extends Component
 
         $pending = app(ResolvePendingEvidencesForStudentAction::class);
         $upcoming = $pending->execute($child);
-        $month = $pending->execute($child, now()->startOfMonth(), now()->endOfMonth());
 
         return view('livewire.parent.parent-dashboard', [
             'children' => $children,
             'child' => $child,
             'upcoming' => $upcoming,
-            'monthDates' => $month->map(fn (array $entry) => $entry['due_date']->toDateString())->all(),
+            'monthMarks' => app(ResolveMonthEventMarksAction::class)->execute(auth()->user(), 'parent'),
             'projects' => Project::query()
                 ->where('cycle_id', $child->schoolGrade?->cycle_id)
                 ->where('status', 'published')

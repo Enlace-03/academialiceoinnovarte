@@ -10,6 +10,7 @@ use App\Filament\Academic\Resources\Groups\GroupResource;
 use App\Filament\Academic\Resources\Projects\ProjectResource;
 use App\Filament\Academic\Resources\Rubrics\RubricResource;
 use App\Models\User;
+use App\Modules\Community\Actions\ResolveMonthEventMarksAction;
 use App\Modules\Community\Models\ForumThread;
 use App\Modules\Community\Models\PrivateChatThread;
 use App\Modules\Institution\Models\Cycle;
@@ -60,6 +61,7 @@ class TeacherDashboard extends Component
 
         return view('livewire.staff.dashboard', [
             'role' => $this->role,
+            'monthMarks' => app(ResolveMonthEventMarksAction::class)->execute($user, $this->role),
             'video' => config("innovartec.desktop_videos.{$this->role}"),
             'links' => array_filter([
                 'Rúbricas creadas' => $navigation->academicUrl(RubricResource::class),
