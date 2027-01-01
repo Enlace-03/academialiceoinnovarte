@@ -1,5 +1,11 @@
 <?php
 
+use App\Livewire\Community\ForumIndex;
+use App\Livewire\Community\ForumShow;
+use App\Livewire\Community\TableIndex;
+use App\Modules\Community\Models\CommunityAttachment;
+use App\Modules\Community\Models\ForumThread;
+use App\Modules\Community\Models\StaffPostReply;
 use App\Modules\Project\Support\ProjectVisibility;
 use App\Modules\Project\Models\Resource;
 use App\Modules\Project\Models\Project;
@@ -24,7 +30,6 @@ use App\Livewire\Shared\Gallery;
 use App\Livewire\Shared\Login;
 use App\Livewire\Shared\MyProfile;
 use App\Livewire\Shared\PortalHome;
-use App\Livewire\Student\ForumThreadShow;
 use App\Livewire\Student\GroupChat;
 use App\Livewire\Student\MyProjects;
 use App\Livewire\Student\ProjectShow;
@@ -155,6 +160,35 @@ Route::get('/galeria/fotos/{photo:uuid}', function (GalleryPhoto $photo) {
 
     return Storage::disk($photo->file_disk)->response($photo->file_path);
 })->middleware(['auth', 'expire-delivered-session', SandboxPrivateFileResponse::class])->name('gallery.photos.show');
+
+/** Foros y mesas. La ruta de adjuntos va antes que la de un hilo. */
+Route::middleware(['auth', 'expire-delivered-session'])->group(function () {
+    Route::get('/foros', ForumIndex::class)->name('portal.forums');
+
+    Route::get('/foros/adjuntos/{attachment:uuid}', function (CommunityAttachment $attachment) {
+        $owner = $attachment->attachable;
+        abort_if($owner === null || $attachment->file_path === null, 404);
+
+        Gate::authorize('view', match (true) {
+            $owner instanceof StaffPostReply => $owner->post ?? abort(404),
+            default => $owner,
+        });
+
+        if ($owner instanceof StaffPostReply && $owner->is_hidden) {
+            abort(404);
+        }
+
+        $disk = Storage::disk($attachment->file_disk);
+
+        return $attachment->type === 'document'
+            ? $disk->download($attachment->file_path, SafeDownloadName::for($attachment->original_filename))
+            : $disk->response($attachment->file_path);
+    })->middleware(SandboxPrivateFileResponse::class)->name('community.attachments.show');
+
+    Route::get('/foros/{thread:uuid}', ForumShow::class)->name('portal.forums.show');
+    Route::get('/mesas', TableIndex::class)->name('portal.tables');
+    Route::get('/mesas/{thread:uuid}', ForumShow::class)->name('portal.tables.show');
+});
 
 Route::get('/foro/fotos/{photo:uuid}', function (ForumPostPhoto $photo) {
     Gate::authorize('view', $photo->post);
@@ -340,17 +374,16 @@ Route::middleware(['auth', 'expire-delivered-session', 'role:student'])->group(f
     Route::get('/mis-proyectos', MyProjects::class)->name('student.projects.index');
     Route::get('/mis-proyectos/{project:uuid}', ProjectShow::class)->name('student.projects.show');
     /**
-     * withoutScopedBindings(): dos parámetros con :campo explícito en la
-     * misma ruta activan el scoping automático de Laravel (intenta resolver
-     * 'thread' como hijo de 'project' vía una relación adivinada por
-     * convención de nombre — 'threads()', que no existe; el modelo real es
-     * forumThreads()). Se resuelve 'thread' de forma independiente por su
-     * propio uuid; el chequeo de que pertenezca al {project} de la URL se
-     * hace a mano en ForumThreadShow::mount() (404 si no coincide).
+     * Dirección vieja de un foro de proyecto: hay avisos y correos que
+     * enlazan a ella. withoutScopedBindings() porque Project no tiene una
+     * relación 'threads'; que el hilo sea del proyecto se comprueba a mano.
      */
-    Route::get('/mis-proyectos/{project:uuid}/foro/{thread:uuid}', ForumThreadShow::class)
-        ->name('student.forum.show')
-        ->withoutScopedBindings();
+    Route::get('/mis-proyectos/{project:uuid}/foro/{thread:uuid}', function (Project $project, ForumThread $thread) {
+        abort_unless($thread->project_id === $project->id, 404);
+        Gate::authorize('view', $thread);
+
+        return redirect()->route('portal.forums.show', $thread);
+    })->name('student.forum.show')->withoutScopedBindings();
     /**
      * withoutScopedBindings() (Hito 3b-3), mismo motivo que la ruta de foro:
      * ExpectedEvidence no cuelga de Project por una relación de nombre

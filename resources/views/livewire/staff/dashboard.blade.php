@@ -63,12 +63,11 @@
             @endforeach
         </x-portal.card>
 
-        <x-portal.card title="Foros" icon="forum">
+        <x-portal.card title="Foros" icon="forum" :href="route('portal.forums')">
             @forelse ($threads as $thread)
-                @php $url = $projectUrl($thread->project_id); @endphp
-                <a @if ($url) href="{{ $url }}" @endif class="block rounded-lg hover:bg-innov-bg">
+                <a href="{{ route('portal.forums.show', $thread) }}" wire:navigate class="block rounded-lg hover:bg-innov-bg">
                     <span class="block font-extrabold">{{ $thread->title }}</span>
-                    <span class="block text-sm font-medium">{{ $thread->project->title }}</span>
+                    <span class="block text-sm font-medium">{{ \App\Modules\Community\Support\ForumListing::audienceLabel($thread) }}</span>
                 </a>
             @empty
                 <x-portal.empty-state>No hay foros todavía.</x-portal.empty-state>

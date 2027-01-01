@@ -12,6 +12,8 @@ use App\Modules\Assessment\Models\Rubric;
 use App\Models\User;
 use App\Modules\Community\Actions\ResolveMonthEventMarksAction;
 use App\Modules\Community\Models\ForumThread;
+use App\Modules\Community\Support\ForumKinds;
+use App\Modules\Community\Support\ForumListing;
 use App\Modules\Community\Models\PrivateChatThread;
 use App\Modules\Institution\Models\Cycle;
 use App\Modules\Library\Models\LibraryItem;
@@ -38,15 +40,15 @@ class TeacherDashboard extends Component
             ? ProjectResource::getUrl('index', panel: 'academic').'/'.$id
             : null;
 
-        $threads = ForumThread::query()
-            ->unless($director, fn ($q) => $q->whereHas('project', fn ($p) => $p->where('created_by_user_id', $user->id)))
-            ->with('project')
-            ->withMax('posts', 'created_at')
-            ->orderByDesc('posts_max_created_at')
-            ->orderByDesc('created_at')
+        $threads = ForumListing::ordered(ForumThread::query()
+            ->visibleTo($user)
+            ->where('forum_threads.is_hidden', false)
+            ->where('kind', '!=', ForumKinds::TABLE)
+            ->unless($director, fn ($q) => $q->where(fn ($mine) => $mine->where('forum_threads.created_by', $user->id)
+                ->orWhereHas('project', fn ($p) => $p->where('created_by_user_id', $user->id))))
+            ->open())
             ->limit(2)
-            ->get()
-            ->filter(fn (ForumThread $thread) => Gate::allows('view', $thread));
+            ->get();
 
         // Los chats privados pasan por su Policy: un directivo sin permiso no los ve.
         $chats = PrivateChatThread::query()

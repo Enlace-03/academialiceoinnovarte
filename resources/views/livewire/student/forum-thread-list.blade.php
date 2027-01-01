@@ -32,7 +32,7 @@
 
     <div class="mt-4 space-y-2">
         @forelse ($threads as $thread)
-            <a href="{{ route('student.forum.show', ['project' => $project->uuid, 'thread' => $thread->uuid]) }}" wire:navigate
+            <a href="{{ route('portal.forums.show', $thread) }}" wire:navigate
                class="block border border-gray-100 rounded p-3 hover:bg-gray-50">
                 <div class="flex items-center justify-between gap-4">
                     <div>

@@ -30,7 +30,7 @@ class EvidenceShow extends Component
 {
     use WithFileUploads;
 
-    /** KB, antes de comprimir -- mismo límite que ForumThreadShow. */
+    /** KB, antes de comprimir -- mismo límite que ForumShow. */
     private const MAX_PHOTO_KB = 8192;
 
     /**

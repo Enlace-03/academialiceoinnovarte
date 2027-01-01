@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Student;
 
+use App\Livewire\Community\ForumShow;
 use App\Livewire\Student\ForumThreadList;
-use App\Livewire\Student\ForumThreadShow;
 use App\Models\User;
 use App\Modules\Community\Models\ForumPost;
 use App\Modules\Community\Models\ForumThread;
@@ -68,16 +68,16 @@ class StudentForumFlowTest extends TestCase
 
         $this->actingAs($this->student);
 
-        $component = Livewire::test(ForumThreadShow::class, ['project' => $this->project, 'thread' => $thread])
-            ->set('newPostContent', 'Hola a todos')
-            ->call('createPost');
+        $component = Livewire::test(ForumShow::class, ['thread' => $thread])
+            ->set('content', 'Hola a todos')
+            ->call('send');
 
         $post = ForumPost::where('forum_thread_id', $thread->id)->firstOrFail();
         $this->assertSame('Hola a todos', $post->content);
 
         $component->call('startReply', $post->id)
             ->set('replyContent', 'Gracias por compartir')
-            ->call('submitReply');
+            ->call('sendReply');
 
         $this->assertDatabaseHas('forum_posts', [
             'parent_post_id' => $post->id,
@@ -100,10 +100,10 @@ class StudentForumFlowTest extends TestCase
 
         $this->actingAs($this->student);
 
-        Livewire::test(ForumThreadShow::class, ['project' => $this->project, 'thread' => $thread])
-            ->set('replyingToPostId', $existingReply->id)
+        Livewire::test(ForumShow::class, ['thread' => $thread])
+            ->set('replyingTo', $existingReply->id)
             ->set('replyContent', 'Intento inválido')
-            ->call('submitReply')
+            ->call('sendReply')
             ->assertHasErrors('parent_post_id');
 
         $this->assertDatabaseMissing('forum_posts', ['content' => 'Intento inválido']);
@@ -125,10 +125,10 @@ class StudentForumFlowTest extends TestCase
 
         $this->actingAs($this->student);
 
-        Livewire::test(ForumThreadShow::class, ['project' => $this->project, 'thread' => $threadA])
-            ->set('replyingToPostId', $rootPostB->id)
+        Livewire::test(ForumShow::class, ['thread' => $threadA])
+            ->set('replyingTo', $rootPostB->id)
             ->set('replyContent', 'Intento cruzado')
-            ->call('submitReply')
+            ->call('sendReply')
             ->assertHasErrors('parent_post_id');
 
         $this->assertDatabaseMissing('forum_posts', ['content' => 'Intento cruzado']);
@@ -146,21 +146,21 @@ class StudentForumFlowTest extends TestCase
 
         $this->actingAs($this->student);
 
-        $component = Livewire::test(ForumThreadShow::class, ['project' => $this->project, 'thread' => $thread]);
+        $component = Livewire::test(ForumShow::class, ['thread' => $thread]);
 
         for ($i = 1; $i <= 5; $i++) {
-            $component->set('newPostContent', "Post {$i}")->call('createPost');
+            $component->set('content', "Post {$i}")->call('send');
         }
 
         for ($i = 1; $i <= 5; $i++) {
-            $component->set('replyingToPostId', $rootPost->id)
+            $component->set('replyingTo', $rootPost->id)
                 ->set('replyContent', "Reply {$i}")
-                ->call('submitReply');
+                ->call('sendReply');
         }
 
         $this->assertSame(11, ForumPost::where('forum_thread_id', $thread->id)->count());
 
-        $component->set('newPostContent', 'Post 6')->call('createPost')->assertHasErrors('newPostContent');
+        $component->set('content', 'Post 6')->call('send')->assertHasErrors('content');
 
         $this->assertSame(11, ForumPost::where('forum_thread_id', $thread->id)->count());
     }
@@ -181,7 +181,7 @@ class StudentForumFlowTest extends TestCase
     /**
      * Defensa en profundidad: el middleware role:student bloquea ANTES de
      * que se evalúe ForumThreadPolicy -- un teacher/parent recibe 403 aquí
-     * aunque nunca lleguen a montar ForumThreadShow.
+     * aunque nunca lleguen a la pantalla del foro.
      */
     public function test_teacher_cannot_access_forum_show_route_middleware(): void
     {
@@ -221,6 +221,7 @@ class StudentForumFlowTest extends TestCase
         $post->likes()->attach($liker->id);
 
         $response = $this->actingAs($this->student)
+            ->followingRedirects()
             ->get(route('student.forum.show', ['project' => $this->project->uuid, 'thread' => $thread->uuid]));
 
         $response->assertOk();

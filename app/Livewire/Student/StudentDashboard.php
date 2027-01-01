@@ -7,6 +7,8 @@ namespace App\Livewire\Student;
 use App\Modules\Community\Actions\ResolveMonthEventMarksAction;
 use App\Modules\Community\Models\ChatMessage;
 use App\Modules\Community\Models\ForumThread;
+use App\Modules\Community\Support\ForumKinds;
+use App\Modules\Community\Support\ForumListing;
 use App\Modules\Community\Models\PrivateChatThread;
 use App\Modules\Project\Actions\ResolvePendingEvidencesForStudentAction;
 use App\Modules\Project\Models\Project;
@@ -49,13 +51,11 @@ class StudentDashboard extends Component
                 'due' => $upcoming->first(fn (array $entry) => $entry['project']->id === $project->id)['due_date'] ?? null,
             ]),
             'fields' => app(AggregateThinkingFieldProgressAction::class)->execute($student),
-            'threads' => ForumThread::query()
-                ->whereIn('project_id', $projects->pluck('id'))
-                ->where('is_hidden', false)
-                ->with('project')
-                ->withMax('posts', 'created_at')
-                ->orderByDesc('posts_max_created_at')
-                ->orderByDesc('created_at')
+            'threads' => ForumListing::ordered(ForumThread::query()
+                ->visibleTo($student)
+                ->where('forum_threads.is_hidden', false)
+                ->where('kind', '!=', ForumKinds::TABLE)
+                ->open())
                 ->limit(2)
                 ->get(),
             'groupMessage' => $student->group_id === null ? null : ChatMessage::query()

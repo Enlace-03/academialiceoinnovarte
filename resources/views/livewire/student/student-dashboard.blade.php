@@ -67,14 +67,14 @@
     @endif
 
     <div class="grid gap-5 md:grid-cols-2">
-        <x-portal.card title="Foros" icon="forum">
+        <x-portal.card title="Foros" icon="forum" :href="route('portal.forums')">
             @forelse ($threads as $thread)
-                <a href="{{ route('student.forum.show', ['project' => $thread->project, 'thread' => $thread]) }}" wire:navigate class="block rounded-lg hover:bg-innov-bg">
+                <a href="{{ route('portal.forums.show', $thread) }}" wire:navigate class="block rounded-lg hover:bg-innov-bg">
                     <span class="block font-extrabold">{{ $thread->title }}</span>
-                    <span class="block text-sm font-medium">{{ $thread->project->title }}</span>
+                    <span class="block text-sm font-medium">{{ \App\Modules\Community\Support\ForumListing::audienceLabel($thread) }}</span>
                 </a>
             @empty
-                <x-portal.empty-state>Aún no hay foros en tus proyectos.</x-portal.empty-state>
+                <x-portal.empty-state>Aún no hay foros para ti.</x-portal.empty-state>
             @endforelse
         </x-portal.card>
 

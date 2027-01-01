@@ -23,7 +23,7 @@ use Livewire\Component;
  * wire:poll en la vista simula "en vivo" sin broadcasting (el proyecto no
  * tiene Redis/Echo — ver CLAUDE.md).
  *
- * Defensa en profundidad (mismo patrón que ForumThreadShow::mount() con el
+ * Defensa en profundidad (mismo patrón que ForumShow::mount() con el
  * chequeo de {project}/{thread}): mount() valida hasRole('student') por sí
  * mismo, ANTES de confiar en auth()->user()->group. Sin este chequeo, el
  * componente depende de dos capas externas para no exponer el chat de un

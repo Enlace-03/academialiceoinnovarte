@@ -20,7 +20,7 @@ use Illuminate\Validation\ValidationException;
  * Fotos adjuntas: sin autorización propia (rechazado explícitamente en el
  * pedido) -- adjuntar es parte de crear el post, gobernado por el mismo
  * ForumPostPolicy::create() de siempre. MAX_PHOTOS_PER_POST es la autoridad
- * real (no solo la validación de UI en ForumThreadShow) porque es una regla
+ * real (no solo la validación de UI en ForumShow) porque es una regla
  * de negocio, no de presentación. El tamaño máximo por archivo SÍ vive solo
  * en la validación de Livewire (frontera de entrada del usuario) -- no hay
  * nada de negocio en "cuántos KB admite un input file".

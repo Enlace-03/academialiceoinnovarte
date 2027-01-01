@@ -50,7 +50,7 @@ class ForumThreadList extends Component
             'phase_id' => $this->newThreadPhaseId,
         ], $this->project);
 
-        $this->redirectRoute('student.forum.show', ['project' => $this->project->uuid, 'thread' => $thread->uuid], navigate: true);
+        $this->redirectRoute('portal.forums.show', $thread, navigate: true);
     }
 
     public function render()
