@@ -378,6 +378,8 @@ En ambos casos, la propia documentación de la regla ya lo advierte (`GroupRequi
 
 **Cuándo retomarlo:** filtro por proyecto es una mejora de UI menor cuando el volumen de proyectos simultáneos por estudiante lo justifique. Eventos institucionales requiere diseñar una entidad nueva primero (¿tabla `institutional_events`? ¿alcance por ciclo/grado o global? ¿quién la administra -- rector, cualquier docente?) -- no es una extensión trivial de lo que ya existe, es una pieza de dominio nueva.
 
+**Actualización (fase 1, entrega 3):** los eventos institucionales ya existen (`school_events`, calendario en `/calendario`). Queda pendiente solo el filtro por proyecto.
+
 ## 35. `trustProxies(at: ['127.0.0.1'])` en `bootstrap/app.php`: afinado para Cloudflare Quick Tunnel local, revisar en el primer deploy real
 
 **Estado:** implementado para el Hito de demo con Cloudflare Tunnel (túnel temporal para que Isa y Rafa probaran la plataforma sin deploy real) -- activo, no es código muerto, pero su valor concreto (`127.0.0.1`) responde a esa topología puntual, no a producción.
@@ -393,6 +395,14 @@ En ambos casos, la propia documentación de la regla ya lo advierte (`GroupRequi
 **Contexto:** el diseño del login en Figma dice "Escribe tu usuario", pero `users` no tiene ningún campo de usuario: `App\Livewire\Shared\Login` valida `email` y solo autentica por correo. Por eso el campo dice "Escribe tu correo".
 
 **Cuándo retomarlo:** si se quiere que los estudiantes entren sin correo. Falta decidir cómo se genera el usuario y quién lo asigna, y si aplica también a `/admin` y `/academia`, que tienen su propio login de Filament. Requiere una columna única en `users`, su campo en `/admin`, y revisar el límite de intentos de `Login`, que hoy usa la pareja correo+IP.
+
+## 37. Fechas de entregas en UTC: de noche "hoy" ya es mañana
+
+**Estado:** no iniciado. El calendario escolar usa la hora de Colombia (`config('innovartec.timezone')`, `SchoolEvent::today()`), pero el resto de la app sigue en UTC (`config/app.php`).
+
+**Contexto:** desde las 7 p. m. en Colombia, `today()` y `now()` ya dan el día siguiente: una entrega puede verse como vencida o "Vence hoy" unas horas antes, y los recordatorios de entrega cuentan con ese desfase.
+
+**Cuándo retomarlo:** antes del primer deploy real. Cambiar `app.timezone` afecta todas las fechas guardadas con hora; hay que revisarlo con cuidado.
 
 ---
 
