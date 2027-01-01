@@ -254,6 +254,10 @@
             <p class="rounded-[10px] border border-innov-purple bg-innov-purple-soft px-4 py-3 font-medium">Calificas en Sistema de evaluación. El estudiante y su familia ven el nivel que asignes.</p>
         </section>
 
+        @if ($project && \App\Filament\Academic\Resources\Projects\ProjectResource::canAccess())
+            <a href="{{ route('filament.academic.resources.projects.edit', $project) }}" class="inline-flex min-h-11 w-fit items-center text-sm font-extrabold text-innov-muted hover:underline">Gestión avanzada</a>
+        @endif
+
         <div class="flex flex-wrap justify-end gap-3">
             <x-portal.button variant="secondary" size="md" x-on:click="dirty ? leaving = true : Livewire.navigate('{{ route('portal.projects') }}')" class="max-sm:min-h-11">Cancelar</x-portal.button>
             <x-portal.button type="submit" size="md" wire:loading.attr="disabled" wire:target="save, cover, uploads" class="max-sm:min-h-11">{{ $uuid ? 'Guardar cambios' : 'Crear proyecto' }}</x-portal.button>

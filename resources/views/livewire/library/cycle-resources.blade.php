@@ -15,7 +15,7 @@
         @if ($projectLinks !== [])
             <div class="flex flex-wrap gap-3">
                 @foreach ($projectLinks as $label => $url)
-                    <x-portal.button :href="$url" :navigate="false" size="md" class="max-sm:min-h-11">{{ $label }}</x-portal.button>
+                    <x-portal.button :href="$url" size="md" class="max-sm:min-h-11">{{ $label }}</x-portal.button>
                 @endforeach
             </div>
         @endif

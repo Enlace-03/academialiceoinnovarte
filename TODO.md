@@ -431,3 +431,12 @@ En ambos casos, la propia documentación de la regla ya lo advierte (`GroupRequi
 **Contexto:** `teacher_grade_assignments` guarda el año. El 1 de enero el directorio, "Director de grupo" y "Docente asignado" quedan vacíos hasta que rectoría edite cada docente. Los grupos (`groups.year`) tienen el mismo efecto al crear estudiantes: sin grupo del año, quedan sin grupo.
 
 **Cuándo retomarlo:** antes del primer cambio de año en producción. Opciones: copiar las asignaciones del año anterior con un comando que rectoría confirme, o una pantalla de apertura de año.
+
+## Entrega 6 (proyectos, rúbricas y evaluación en el portal) — pendientes
+
+- `/academia` sigue siendo necesario para: guías y recursos por fase, participación en foro, actividades alternativas,
+  proyectos que no caben en el formulario simple ("Gestión avanzada"), cronograma por estudiante, equipos, y la devolución
+  de una entrega con adjunto.
+- Las fechas límite dependen del cron `schedule:run` (ver #22): sin él no salen los avisos de cierre ni los recordatorios.
+- La organización de un ABP ("libre" o "fases") se elige hoy en el formulario; cuando el colegio decida, dejar una sola
+  opción en `config/project.php` (`structures`).

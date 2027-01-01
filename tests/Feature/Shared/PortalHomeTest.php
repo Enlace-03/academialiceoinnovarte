@@ -36,8 +36,10 @@ class PortalHomeTest extends TestCase
         $guardian = User::factory()->create()->assignRole('parent');
         $child = User::factory()->create(['name' => 'Estudiante Ejemplo'])->assignRole('student');
         $guardian->children()->attach($child->id, ['relationship' => 'padre']);
+        $grade = SchoolGrade::factory()->create(['cycle_id' => Cycle::factory()->create()->id]);
+        $child->update(['school_grade_id' => $grade->id]);
 
-        $project = Project::factory()->create();
+        $project = Project::factory()->create(['cycle_id' => $grade->cycle_id]);
         $phase = $project->phases()->first();
         $evidence = ExpectedEvidence::factory()->create(['phase_id' => $phase->id, 'description' => 'Ensayo final']);
         StudentPhaseSchedule::factory()->create([

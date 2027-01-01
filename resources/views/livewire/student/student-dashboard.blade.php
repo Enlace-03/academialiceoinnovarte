@@ -36,7 +36,7 @@
         <x-portal.card title="Mis proyectos" icon="trophy" :href="route('student.projects.index')">
             @forelse ($projects as $entry)
                 <a href="{{ route('student.projects.show', $entry['project']->uuid) }}" wire:navigate class="flex items-center gap-3.5 rounded-lg hover:bg-innov-bg">
-                    <x-portal.project-cover :project="$project" class="h-24 w-[76px] rounded-lg" />
+                    <x-portal.project-cover :project="$entry['project']" class="h-24 w-[76px] rounded-lg" />
                     <span class="flex min-w-0 flex-1 flex-col gap-1.5">
                         <span class="font-extrabold">{{ $entry['project']->title }}</span>
                         @if ($entry['project']->createdBy)

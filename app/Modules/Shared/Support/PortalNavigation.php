@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\Shared\Support;
 
 use App\Models\User;
+use App\Modules\Project\Models\Project;
+use App\Modules\Project\Support\ProjectTypes;
 use Illuminate\Support\Facades\Route;
 
 /** Resuelve el menú del portal (config/portal.php) para un usuario. */
@@ -52,6 +54,23 @@ final class PortalNavigation
             : $class::getUrl(panel: 'academic');
     }
 
+    private function onProjectsOfType(?string $type): bool
+    {
+        if ($type === null || ! request()->routeIs('portal.projects*')) {
+            return false;
+        }
+
+        $project = request()->route('project');
+
+        if ($project instanceof Project) {
+            return $project->type === $type;
+        }
+
+        $asked = request()->query('tipo') ?: request()->query('ver');
+
+        return (array_key_exists((string) $asked, ProjectTypes::ALL) ? $asked : 'abp') === $type;
+    }
+
     private function resolve(array $item): ?array
     {
         if (isset($item['resource'])) {
@@ -71,7 +90,8 @@ final class PortalNavigation
             'label' => $item['label'],
             'icon' => $item['icon'],
             'url' => route($item['route'], $params),
-            'active' => $current && request()->routeIs(...($item['active'] ?? [$item['route']])),
+            'active' => ($current && request()->routeIs(...($item['active'] ?? [$item['route']])))
+                || $this->onProjectsOfType($item['project_type'] ?? null),
             'navigate' => true,
         ];
     }

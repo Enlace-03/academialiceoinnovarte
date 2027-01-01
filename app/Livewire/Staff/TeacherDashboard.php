@@ -8,7 +8,7 @@ use App\Modules\Identity\Models\DataAuthorization;
 use App\Filament\Academic\Pages\GroupChatModeration;
 use App\Filament\Academic\Pages\PrivateChats;
 use App\Filament\Academic\Resources\Projects\ProjectResource;
-use App\Filament\Academic\Resources\Rubrics\RubricResource;
+use App\Modules\Assessment\Models\Rubric;
 use App\Models\User;
 use App\Modules\Community\Actions\ResolveMonthEventMarksAction;
 use App\Modules\Community\Models\ForumThread;
@@ -67,8 +67,9 @@ class TeacherDashboard extends Component
             'monthMarks' => app(ResolveMonthEventMarksAction::class)->execute($user, $this->role),
             'video' => config("innovartec.desktop_videos.{$this->role}"),
             'links' => array_filter([
-                'Rúbricas creadas' => $navigation->academicUrl(RubricResource::class),
-                'Crear rúbrica' => RubricResource::canCreate() ? $navigation->academicUrl(RubricResource::class, 'create') : null,
+                'Rúbricas creadas' => $user->can('viewAny', Rubric::class) ? route('portal.rubrics') : null,
+                'Crear rúbrica' => $user->can('create', Rubric::class) ? route('portal.rubrics.create') : null,
+                'Evaluar estudiantes' => $user->can('submissions.evaluate') ? route('portal.evaluate') : null,
             ]),
             'teachers' => $director
                 ? User::role('teacher')->where('is_active', true)->orderBy('name')->limit(3)->get()

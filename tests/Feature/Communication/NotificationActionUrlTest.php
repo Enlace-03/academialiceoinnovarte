@@ -157,7 +157,7 @@ class NotificationActionUrlTest extends TestCase
         $this->assertSame(route('portal.home'), $notification->toArray($guardian)['action_url']);
     }
 
-    public function test_new_submission_notification_links_the_teacher_to_the_project_edit_page(): void
+    public function test_new_submission_notification_links_the_teacher_to_the_grading_screen(): void
     {
         $teacher = User::factory()->create()->assignRole('teacher');
         $project = Project::factory()->create(['created_by_user_id' => $teacher->id]);
@@ -167,9 +167,9 @@ class NotificationActionUrlTest extends TestCase
 
         Notification::fake();
 
-        app(RegisterSubmissionAction::class)->execute($evidence, $student, []);
+        $submission = app(RegisterSubmissionAction::class)->execute($evidence, $student, []);
 
-        $expectedUrl = route('filament.academic.resources.projects.edit', ['record' => $project->id]);
+        $expectedUrl = route('portal.evaluate.show', $submission);
 
         Notification::assertSentTo($teacher, DatabaseNotification::class, function (DatabaseNotification $notification) use ($expectedUrl) {
             return ($notification->data['actions'][0]['url'] ?? null) === $expectedUrl;

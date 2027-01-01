@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace App\Livewire\Library;
 
-use App\Filament\Academic\Resources\Projects\ProjectResource;
+use App\Modules\Project\Models\Project;
 use App\Livewire\Library\Concerns\EditsLibraryItems;
 use App\Modules\Institution\Models\Cycle;
 use App\Modules\Library\Actions\ResolveVisibleResourceSectionsAction;
 use App\Modules\Library\Models\LibraryItem;
 use App\Modules\Library\Support\LibrarySlots;
-use App\Modules\Shared\Support\PortalNavigation;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -37,7 +36,6 @@ class CycleResources extends Component
         $user = auth()->user();
         $section = ResolveVisibleResourceSectionsAction::SECTIONS[$this->page]['section'];
         $items = LibraryItem::query()->visibleTo($user)->where('section', $section)->latest()->latest('id')->with('createdBy.schoolGrade')->get();
-        $navigation = app(PortalNavigation::class);
 
         $cycles = Cycle::query()->with(['schoolGrades' => fn ($q) => $q->orderBy('level')])->orderBy('order')->get()
             ->map(function (Cycle $cycle) use ($section, $items): array {
@@ -61,10 +59,11 @@ class CycleResources extends Component
             'heading' => ResolveVisibleResourceSectionsAction::SECTIONS[$this->page]['label'],
             'cycles' => $cycles,
             'more' => $items->whereNull('slot')->where('status', LibraryItem::PUBLISHED),
-            'projectLinks' => $section === 'abp' ? array_filter([
-                'Proyectos creados' => $navigation->academicUrl(ProjectResource::class),
-                'Crear proyecto' => ProjectResource::canCreate() ? $navigation->academicUrl(ProjectResource::class, 'create') : null,
-            ]) : [],
+            // La sección ('abp', 'taller', 'catedra') es el tipo de proyecto.
+            'projectLinks' => array_filter([
+                'Proyectos creados' => $user->can('viewAny', Project::class) ? route('portal.projects', ['ver' => $section]) : null,
+                'Crear proyecto' => $user->can('create', Project::class) ? route('portal.projects.create', ['tipo' => $section]) : null,
+            ]),
             'toDelete' => $this->itemToDelete(),
             'official' => $this->official,
         ])->layout('layouts.portal', ['maxWidth' => 'max-w-[1010px]']);

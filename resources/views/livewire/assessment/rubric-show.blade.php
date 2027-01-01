@@ -21,6 +21,10 @@
         </div>
     </header>
 
+    @if (\App\Filament\Academic\Resources\Rubrics\RubricResource::canAccess() && auth()->user()->can('update', $rubric))
+        <a href="{{ route('filament.academic.resources.rubrics.edit', $rubric) }}" class="inline-flex min-h-11 w-fit items-center text-sm font-extrabold text-innov-muted hover:underline">Gestión avanzada</a>
+    @endif
+
     @can('submissions.evaluate')
         @if ($activities->isEmpty())
             <section class="flex flex-col items-start gap-3 rounded-[10px] border border-innov-ink bg-white p-5">

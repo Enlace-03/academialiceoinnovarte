@@ -126,7 +126,10 @@ class PortalDesktopTest extends TestCase
 
     private function scheduledEvidence(User $student, string $description, int $days): void
     {
-        $phase = Project::factory()->create()->phases()->first();
+        // Las actividades solo llegan a estudiantes con grado en el ciclo del proyecto.
+        $grade = $student->refresh()->schoolGrade ?? SchoolGrade::factory()->create(['cycle_id' => Cycle::factory()->create()->id]);
+        $student->update(['school_grade_id' => $grade->id]);
+        $phase = Project::factory()->create(['cycle_id' => $grade->cycle_id])->phases()->first();
         ExpectedEvidence::factory()->create(['phase_id' => $phase->id, 'description' => $description]);
         StudentPhaseSchedule::factory()->create([
             'student_id' => $student->id, 'phase_id' => $phase->id, 'end_date' => now()->addDays($days)->toDateString(),

@@ -2,7 +2,6 @@
 
 use App\Filament\Academic\Pages\GroupChatModeration;
 use App\Filament\Academic\Pages\PrivateChats;
-use App\Filament\Academic\Resources\Rubrics\RubricResource;
 
 /*
  * Menú lateral y mensajes de escritorio por rol (Figma, fase 1).
@@ -16,7 +15,8 @@ $library = ['title' => null, 'loose' => true, 'items' => [
 ]];
 
 $document = fn (string $label, string $icon, string $section): array => ['label' => $label, 'icon' => $icon, 'route' => 'portal.documents', 'params' => ['seccion' => $section]];
-$resourceItem = fn (string $label, string $icon, string $section): array => ['label' => $label, 'icon' => $icon, 'route' => 'portal.resources', 'params' => ['seccion' => $section]];
+// 'project_type': el ítem queda activo también en las pantallas de proyectos de su tipo.
+$resourceItem = fn (string $label, string $icon, string $section, string $type): array => ['label' => $label, 'icon' => $icon, 'route' => 'portal.resources', 'params' => ['seccion' => $section], 'project_type' => $type];
 
 $community = fn (array $evaluation): array => ['title' => 'Comunidad', 'items' => [
     ['label' => 'Calendario escolar', 'icon' => 'calendar', 'route' => 'portal.calendar'],
@@ -36,9 +36,9 @@ $documents = ['title' => 'Documentos', 'items' => [
     $document('Pedagógicos', 'book', 'pedagogicos'),
 ]];
 $resources = ['title' => 'Recursos pedagógicos', 'items' => [
-    $resourceItem('ABP', 'flask', 'abp'),
-    $resourceItem('Talleres de tiempo libre', 'wrench', 'talleres'),
-    $resourceItem('Cátedra de desarrollo', 'sprout', 'catedra'),
+    $resourceItem('ABP', 'flask', 'abp', 'abp'),
+    $resourceItem('Talleres de tiempo libre', 'wrench', 'talleres', 'taller'),
+    $resourceItem('Cátedra de desarrollo', 'sprout', 'catedra', 'catedra'),
 ]];
 $gallery = ['label' => 'Galería', 'icon' => 'image', 'route' => 'portal.gallery'];
 
@@ -65,7 +65,7 @@ return [
             $library,
         ],
         'teacher' => [
-            $community(['label' => 'Sistema de evaluación', 'icon' => 'file', 'resource' => RubricResource::class]),
+            $community(['label' => 'Sistema de evaluación', 'icon' => 'file', 'route' => 'portal.assessment', 'active' => ['portal.assessment', 'portal.rubrics*', 'portal.evaluate*']]),
             $institution,
             $chats,
             $documents,
