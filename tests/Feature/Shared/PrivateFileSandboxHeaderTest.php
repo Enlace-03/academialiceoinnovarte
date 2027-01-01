@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Assessment\Models\SubmissionAttachment;
 use App\Modules\Community\Models\ForumPostPhoto;
 use App\Modules\Community\Models\GalleryPhoto;
+use App\Modules\Community\Models\SchoolEvent;
 use Database\Seeders\RoleLevelSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -33,6 +34,17 @@ class PrivateFileSandboxHeaderTest extends TestCase
         Storage::fake('local');
 
         $this->actingAs(User::factory()->create()->assignRole('super_admin'));
+    }
+
+    public function test_school_event_files_are_served_sandboxed(): void
+    {
+        Storage::disk('local')->put('school-events/plan.pdf', '%PDF-1.4');
+        $event = SchoolEvent::factory()->create(['file_type' => 'document', 'file_disk' => 'local', 'file_path' => 'school-events/plan.pdf']);
+
+        $this->assertSandboxed($this->get(route('events.file', $event)));
+
+        $this->actingAs(User::factory()->create()->assignRole('secretary'))
+            ->get(route('events.file', $event))->assertForbidden();
     }
 
     public function test_gallery_photos_are_served_sandboxed(): void

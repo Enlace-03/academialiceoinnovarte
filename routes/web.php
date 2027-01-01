@@ -23,6 +23,7 @@ use App\Modules\Assessment\Models\SubmissionAttachment;
 use App\Modules\Community\Models\ChatMessage;
 use App\Modules\Community\Models\ForumPostPhoto;
 use App\Modules\Community\Models\GalleryPhoto;
+use App\Modules\Community\Models\SchoolEvent;
 use App\Modules\Identity\Actions\EndStudentSessionAction;
 use App\Modules\Identity\Actions\GrantStudentSessionAction;
 use App\Modules\Institution\Models\Group;
@@ -163,6 +164,18 @@ Route::get('/entregas/adjuntos/{attachment:uuid}', function (SubmissionAttachmen
 
     return $disk->response($attachment->file_path);
 })->middleware(['auth', 'expire-delivered-session', SandboxPrivateFileResponse::class])->name('submissions.attachments.show');
+
+/** Foto o documento de un evento del calendario. La foto se muestra; el documento se descarga. */
+Route::get('/calendario/eventos/{event:uuid}/archivo', function (SchoolEvent $event) {
+    Gate::authorize('view', $event);
+    abort_if($event->file_path === null, 404);
+
+    $disk = Storage::disk($event->file_disk);
+
+    return $event->file_type === 'document'
+        ? $disk->download($event->file_path, SafeDownloadName::for($event->original_filename))
+        : $disk->response($event->file_path);
+})->middleware(['auth', 'expire-delivered-session', SandboxPrivateFileResponse::class])->name('events.file');
 
 /**
  * Documento de retroalimentación del docente (EvaluationAttachment), no
