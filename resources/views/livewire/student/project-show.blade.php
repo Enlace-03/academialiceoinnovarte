@@ -31,7 +31,7 @@
                         <x-portal.icon name="date" class="size-[22px] text-innov-purple" />
                         <div>
                             <dt class="text-sm font-medium text-innov-muted">Fecha de cierre</dt>
-                            <dd class="text-base font-extrabold">{{ $summary->closingDate ? $date($summary->closingDate) : 'Sin fecha' }}</dd>
+                            <dd class="text-base font-extrabold">{{ ($closing = $project->closes_on ?? $summary->closingDate) ? $date($closing) : 'Sin fecha' }}</dd>
                         </div>
                     </div>
                     @if ($project->createdBy)

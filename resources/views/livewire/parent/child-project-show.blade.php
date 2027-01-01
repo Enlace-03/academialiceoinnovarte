@@ -12,7 +12,7 @@
             <p class="text-base font-medium">{{ $project->purpose ?: $project->guiding_question }}</p>
             <p class="text-base font-medium">{{ collect([
                 $project->createdBy ? 'Docente: '.$project->createdBy->name : null,
-                $summary->closingDate ? 'Fecha de cierre: '.$date($summary->closingDate) : null,
+                ($closing = $project->closes_on ?? $summary->closingDate) ? 'Fecha de cierre: '.$date($closing) : null,
             ])->filter()->join(' · ') }}</p>
             <div class="flex w-full flex-wrap items-center gap-3">
                 <x-portal.project-progress :student="$child" :percent="$progressSummary['pct']" class="w-full sm:w-[340px]" />
