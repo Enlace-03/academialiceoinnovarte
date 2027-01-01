@@ -22,7 +22,22 @@
             </x-portal.card>
         @endif
 
+        <x-portal.card title="Metas de aprendizaje" icon="trophy" :href="route('portal.goals')">
+            <x-portal.lilac-links columns="" :links="collect(config('library.topics'))->mapWithKeys(fn ($topic, $key) => [$topic['name'] => route('portal.goals', ['campo' => $key])])->all()" />
+        </x-portal.card>
+
         @if ($role === 'director')
+            <x-portal.card title="Sistema de evaluación" icon="file">
+                <div class="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-innov-orange bg-[#fff6e6] px-4 py-2.5">
+                    <span class="min-w-0 flex-1 font-extrabold">Sistema institucional de evaluación</span>
+                    @if ($sie)
+                        <x-portal.button :href="route('portal.evaluation')" class="max-sm:min-h-11">Abrir PDF</x-portal.button>
+                    @else
+                        <x-portal.button :href="route('portal.evaluation')" variant="secondary" class="border-dashed max-sm:min-h-11">Subir PDF</x-portal.button>
+                    @endif
+                </div>
+            </x-portal.card>
+
             <x-portal.card title="Docentes" icon="groups">
                 @forelse ($teachers as $teacher)
                     <div class="flex items-center gap-3">
@@ -68,4 +83,20 @@
             @endforelse
         </x-portal.card>
     </div>
+
+    @if ($role === 'teacher')
+        <div class="grid items-start gap-5 md:grid-cols-3">
+            <x-portal.card title="Documentos" icon="file">
+                <x-portal.lilac-links columns="" :links="['Institucionales' => route('portal.documents', 'institucionales'), 'Pedagógicos' => route('portal.documents', 'pedagogicos')]" />
+            </x-portal.card>
+            <x-portal.card title="Recursos" icon="flask">
+                <x-portal.lilac-links columns="" :links="['ABP' => route('portal.resources', 'abp'), 'Talleres de tiempo libre' => route('portal.resources', 'talleres'), 'Cátedra de desarrollo' => route('portal.resources', 'catedra')]" />
+            </x-portal.card>
+            <x-portal.card title="Biblioteca digital" icon="book" :href="route('portal.library')">
+                <x-portal.lilac-links columns="grid-cols-2" :links="collect(\App\Modules\Library\Support\LibraryPalette::TYPES)->mapWithKeys(fn ($type) => [$type['plural'] => route('portal.library.list', $type['slug'])])->all()" />
+            </x-portal.card>
+        </div>
+    @else
+        <x-portal.library-card />
+    @endif
 </div>

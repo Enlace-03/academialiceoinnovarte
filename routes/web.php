@@ -24,6 +24,15 @@ use App\Modules\Community\Models\ChatMessage;
 use App\Modules\Community\Models\ForumPostPhoto;
 use App\Modules\Community\Models\GalleryPhoto;
 use App\Modules\Community\Models\SchoolEvent;
+use App\Modules\Library\Models\LibraryItem;
+use App\Livewire\Library\LibraryHome;
+use App\Livewire\Library\LibraryItemShow;
+use App\Livewire\Library\LibraryList;
+use App\Livewire\Library\ReviewQueue;
+use App\Livewire\Library\CycleResources;
+use App\Livewire\Library\EvaluationSystem;
+use App\Livewire\Library\LearningGoals;
+use App\Livewire\Library\OfficialDocuments;
 use App\Modules\Identity\Actions\EndStudentSessionAction;
 use App\Modules\Identity\Actions\GrantStudentSessionAction;
 use App\Modules\Institution\Models\Group;
@@ -176,6 +185,35 @@ Route::get('/calendario/eventos/{event:uuid}/archivo', function (SchoolEvent $ev
         ? $disk->download($event->file_path, SafeDownloadName::for($event->original_filename))
         : $disk->response($event->file_path);
 })->middleware(['auth', 'expire-delivered-session', SandboxPrivateFileResponse::class])->name('events.file');
+
+Route::middleware(['auth', 'expire-delivered-session'])->prefix('biblioteca')->group(function () {
+    Route::get('/', LibraryHome::class)->name('portal.library');
+    Route::get('/por-revisar', ReviewQueue::class)->name('portal.library.review');
+    Route::get('/recurso/{item}', LibraryItemShow::class)->name('portal.library.show');
+    Route::get('/{categoria}', LibraryList::class)->whereIn('categoria', ['documentos', 'videos', 'canciones', 'imagenes', 'links'])->name('portal.library.list');
+});
+
+Route::middleware(['auth', 'expire-delivered-session'])->group(function () {
+    Route::get('/documentos/{seccion}', OfficialDocuments::class)->whereIn('seccion', ['institucionales', 'pedagogicos'])->name('portal.documents');
+    Route::get('/recursos/{seccion}', CycleResources::class)->whereIn('seccion', ['abp', 'talleres', 'catedra'])->name('portal.resources');
+    Route::get('/metas', LearningGoals::class)->name('portal.goals');
+    Route::get('/metas/{item}', LibraryItemShow::class)->name('portal.goals.show');
+    Route::get('/sistema-de-evaluacion', EvaluationSystem::class)->name('portal.evaluation');
+});
+
+// Archivo de la biblioteca. response()->file() atiende peticiones por partes (Range):
+// sin eso Safari y iPhone no reproducen ni adelantan las canciones.
+Route::get('/biblioteca/recurso/{item:uuid}/archivo', function (LibraryItem $item) {
+    Gate::authorize('view', $item);
+    abort_if($item->file_path === null || ! Storage::disk('local')->exists($item->file_path), 404);
+
+    $path = Storage::disk('local')->path($item->file_path);
+    $inline = $item->isPdf() || str_starts_with((string) $item->mime_type, 'image/') || str_starts_with((string) $item->mime_type, 'audio/');
+
+    return request()->boolean('descargar') || ! $inline
+        ? response()->download($path, SafeDownloadName::for($item->fileNameFor(auth()->user())), ['Content-Type' => $item->mime_type])
+        : response()->file($path, ['Content-Type' => $item->mime_type]);
+})->middleware(['auth', 'expire-delivered-session', SandboxPrivateFileResponse::class])->name('library.file');
 
 /**
  * Documento de retroalimentación del docente (EvaluationAttachment), no

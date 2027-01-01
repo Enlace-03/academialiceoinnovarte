@@ -3,7 +3,6 @@
 use App\Filament\Academic\Pages\GroupChatModeration;
 use App\Filament\Academic\Pages\PrivateChats;
 use App\Filament\Academic\Resources\Groups\GroupResource;
-use App\Filament\Academic\Resources\Projects\ProjectResource;
 use App\Filament\Academic\Resources\Rubrics\RubricResource;
 
 /*
@@ -13,19 +12,35 @@ use App\Filament\Academic\Resources\Rubrics\RubricResource;
  * mientras no exista la nueva). Si la ruta no existe o la Policy no lo permite,
  * no aparece: cada módulo nuevo se activa al crear su ruta, sin "Próximamente".
  */
-$staffSections = [
-    ['title' => 'Comunidad', 'items' => [
-        ['label' => 'Calendario escolar', 'icon' => 'calendar', 'route' => 'portal.calendar'],
-        ['label' => 'Sistema de evaluación', 'icon' => 'file', 'resource' => RubricResource::class],
-    ]],
-    ['title' => 'Institución', 'items' => [
-        ['label' => 'Grupos', 'icon' => 'groups', 'resource' => GroupResource::class],
-    ]],
-    ['title' => 'Aula Cocreativa', 'items' => [
-        ['label' => 'Chat de grupo', 'icon' => 'chat', 'resource' => GroupChatModeration::class],
-        ['label' => 'Chats privados', 'icon' => 'forum', 'resource' => PrivateChats::class],
-    ]],
-];
+$library = ['title' => null, 'loose' => true, 'items' => [
+    ['label' => 'Biblioteca digital', 'icon' => 'book', 'route' => 'portal.library', 'active' => ['portal.library*']],
+]];
+
+$document = fn (string $label, string $icon, string $section): array => ['label' => $label, 'icon' => $icon, 'route' => 'portal.documents', 'params' => ['seccion' => $section]];
+$resourceItem = fn (string $label, string $icon, string $section): array => ['label' => $label, 'icon' => $icon, 'route' => 'portal.resources', 'params' => ['seccion' => $section]];
+
+$community = fn (array $evaluation): array => ['title' => 'Comunidad', 'items' => [
+    ['label' => 'Calendario escolar', 'icon' => 'calendar', 'route' => 'portal.calendar'],
+    ['label' => 'Metas de aprendizaje', 'icon' => 'trophy', 'route' => 'portal.goals', 'active' => ['portal.goals*']],
+    $evaluation,
+]];
+$institution = ['title' => 'Institución', 'items' => [
+    ['label' => 'Grupos', 'icon' => 'groups', 'resource' => GroupResource::class],
+]];
+$chats = ['title' => 'Aula Cocreativa', 'items' => [
+    ['label' => 'Chat de grupo', 'icon' => 'chat', 'resource' => GroupChatModeration::class],
+    ['label' => 'Chats privados', 'icon' => 'forum', 'resource' => PrivateChats::class],
+]];
+$documents = ['title' => 'Documentos', 'items' => [
+    $document('Institucionales', 'file', 'institucionales'),
+    $document('Pedagógicos', 'book', 'pedagogicos'),
+]];
+$resources = ['title' => 'Recursos pedagógicos', 'items' => [
+    $resourceItem('ABP', 'flask', 'abp'),
+    $resourceItem('Talleres de tiempo libre', 'wrench', 'talleres'),
+    $resourceItem('Cátedra de desarrollo', 'sprout', 'catedra'),
+]];
+$gallery = ['label' => 'Galería', 'icon' => 'image', 'route' => 'portal.gallery'];
 
 return [
     'menus' => [
@@ -36,24 +51,38 @@ return [
             ]],
             ['title' => 'Aula Cocreativa', 'items' => [
                 ['label' => 'Chat', 'icon' => 'chat', 'route' => 'student.chat'],
-                ['label' => 'Galería', 'icon' => 'book', 'route' => 'portal.gallery'],
+                $gallery,
             ]],
+            $library,
         ],
         'parent' => [
             ['title' => null, 'items' => [
                 ['label' => 'Calendario', 'icon' => 'calendar', 'route' => 'portal.calendar'],
                 ['label' => 'Perfil del estudiante', 'icon' => 'user', 'route' => 'parent.profile'],
                 ['label' => 'Proyectos', 'icon' => 'trophy', 'route' => 'parent.projects.index', 'active' => ['parent.projects.*', 'parent.child.*']],
-                ['label' => 'Galería', 'icon' => 'book', 'route' => 'portal.gallery'],
+                $gallery,
             ]],
+            $library,
         ],
         'teacher' => [
-            ...$staffSections,
-            ['title' => 'Recursos pedagógicos', 'items' => [
-                ['label' => 'ABP', 'icon' => 'trophy', 'resource' => ProjectResource::class],
+            $community(['label' => 'Sistema de evaluación', 'icon' => 'file', 'resource' => RubricResource::class]),
+            $institution,
+            $chats,
+            $documents,
+            $resources,
+            $library,
+        ],
+        // Los directivos llevan la biblioteca dentro de "Atelier" (Figma).
+        'director' => [
+            $community(['label' => 'Sistema de evaluación', 'icon' => 'file', 'route' => 'portal.evaluation']),
+            $institution,
+            $chats,
+            $documents,
+            $resources,
+            ['title' => 'Atelier', 'items' => [
+                ['label' => 'Biblioteca digital', 'icon' => 'book', 'route' => 'portal.library', 'active' => ['portal.library*']],
             ]],
         ],
-        'director' => $staffSections,
     ],
 
     // Los párrafos admiten <strong>: es texto fijo de este archivo, nunca de usuarios.

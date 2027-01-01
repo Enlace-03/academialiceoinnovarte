@@ -304,7 +304,7 @@ En ambos casos, la propia documentación de la regla ya lo advierte (`GroupRequi
 
 **Estado:** pendiente — no es un bloqueante técnico, es un pendiente de contenido legal.
 
-**Contexto:** con GalleryPost/GalleryPhoto, las fotos adjuntas en ForumPost, y la foto de perfil del estudiante (`users.photo_path`, subida por el acudiente en ciclos 1-2, hito de moderación de foto), la plataforma ahora almacena y muestra fotografías reales de estudiantes (menores de edad) dentro de `/` y `/academia`. El texto legal definitivo de tratamiento de datos (mismo pendiente ya anotado para la integración de Google Workspace, ver TODO.md #12) debe mencionar explícitamente el uso de imagen/fotografía de los estudiantes en la plataforma — las tres fuentes, no solo galería/foro —, no solo el tratamiento de datos académicos — son categorías de dato distintas y el consentimiento de uno no cubre automáticamente al otro.
+**Contexto:** con GalleryPost/GalleryPhoto, las fotos adjuntas en ForumPost, y la foto de perfil del estudiante (`users.photo_path`, subida por el acudiente en ciclos 1-2, hito de moderación de foto), la plataforma ahora almacena y muestra fotografías reales de estudiantes (menores de edad) dentro de `/` y `/academia`. El texto legal definitivo de tratamiento de datos (mismo pendiente ya anotado para la integración de Google Workspace, ver TODO.md #12) debe mencionar explícitamente el uso de imagen/fotografía de los estudiantes en la plataforma — todas las fuentes, no solo galería/foro (desde la entrega 4 de la fase 1 también la biblioteca digital: imágenes y documentos que suben estudiantes y docentes) —, no solo el tratamiento de datos académicos — son categorías de dato distintas y el consentimiento de uno no cubre automáticamente al otro.
 
 **Cuándo retomarlo:** junto con el texto legal definitivo de tratamiento de datos (mismo hito que #12), antes de que la galería tenga uso real con fotos de estudiantes en producción — no antes de eso, pero tampoco después.
 
@@ -409,3 +409,12 @@ En ambos casos, la propia documentación de la regla ya lo advierte (`GroupRequi
 ## Notas de infraestructura (resueltas)
 
 - **`.env.testing`:** creado con `DB_DATABASE=liceo_innovarte_testing` explícito, para que `--env=testing` invocado manualmente no caiga por fallback a la base de desarrollo (`liceo_innovarte`), como ocurrió por accidente durante trabajo previo.
+
+## 38. Dos listas distintas de "campos de pensamiento" (biblioteca, fase 1)
+
+**Estado:** pendiente de confirmar con Rafa.
+
+**Contexto:** las metas de aprendizaje y la cátedra de Figma usan cuatro temas ("Desarrollo personal y social", "Relación con el ambiente", "Participación y ciudadanía", "Diversidad y cultura") que no coinciden con los `thinking_fields` de la plataforma, con los que se calcula el avance del estudiante. Los de Figma viven aparte en `config/library.php` (`topics`) para no tocar ese cálculo.
+
+**Cuándo retomarlo:** antes de cargar las metas reales. Si la lista correcta es una sola, hay que decidir cuál y ajustar los `slot` de las metas ya subidas.
+

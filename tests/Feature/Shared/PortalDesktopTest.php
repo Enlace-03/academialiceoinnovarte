@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Shared;
 
-use App\Filament\Academic\Resources\Projects\ProjectResource;
 use App\Filament\Admin\Resources\Users\UserResource;
 use App\Livewire\Parent\ParentDashboard;
 use App\Livewire\Student\StudentDashboard;
@@ -61,7 +60,7 @@ class PortalDesktopTest extends TestCase
 
         $this->actingAs($this->user('teacher'))->get(route('portal.home'))
             ->assertSee('Gestión avanzada')
-            ->assertSee(ProjectResource::getUrl('index', panel: 'academic'))
+            ->assertSee(route('portal.resources', 'abp'))
             ->assertSee(route('portal.calendar'));
     }
 

@@ -58,6 +58,8 @@
         </x-portal.card>
     </div>
 
+    <x-portal.library-card />
+
     @if ($fields->isNotEmpty())
         <x-portal.card title="Avance por campo de pensamiento">
             <x-thinking-field-progress portal :fields="$fields" :use-stars="$student->isInEarlyCycle()" />
