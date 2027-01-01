@@ -38,7 +38,7 @@ class ResolveStudentActivitiesAction
         $projects = Project::query()
             ->where('cycle_id', $cycleId)
             ->where('status', 'published')
-            ->when($projects !== null, fn ($query) => $query->whereKey($projects->modelKeys()))
+            ->when($projects !== null, fn ($query) => $query->whereKey($projects->pluck('id')))
             ->with(['createdBy', 'phases.expectedEvidences'])
             ->orderBy('id')
             ->get();

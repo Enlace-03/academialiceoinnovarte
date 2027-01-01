@@ -87,6 +87,7 @@ class EvidenceShowRubricHighlightTest extends TestCase
         $submission = Submission::factory()->create([
             'expected_evidence_id' => $this->evidence->id,
             'student_id' => $this->student->id,
+            'status' => 'evaluated',
         ]);
         $evaluation = Evaluation::factory()->create([
             'submission_id' => $submission->id,
@@ -120,6 +121,7 @@ class EvidenceShowRubricHighlightTest extends TestCase
         $submission = Submission::factory()->create([
             'expected_evidence_id' => $this->evidence->id,
             'student_id' => $this->student->id,
+            'status' => 'evaluated',
         ]);
         $evaluation = Evaluation::factory()->create([
             'submission_id' => $submission->id,
