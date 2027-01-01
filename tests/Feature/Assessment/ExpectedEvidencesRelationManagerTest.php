@@ -112,4 +112,46 @@ class ExpectedEvidencesRelationManagerTest extends TestCase
 
         $this->assertSame(0, Submission::where('expected_evidence_id', $evidence->id)->count());
     }
+
+    public function test_registering_a_submission_never_shows_the_students_draft(): void
+    {
+        $this->seed(RolePermissionSeeder::class);
+        $this->seed(RoleLevelSeeder::class);
+
+        $teacher = User::factory()->create()->assignRole('teacher');
+        $student = User::factory()->create()->assignRole('student');
+        $this->actingAs($teacher);
+        Filament::setCurrentPanel(Filament::getPanel('academic'));
+
+        $project = Project::factory()->create(['created_by_user_id' => $teacher->id]);
+        $evidence = ExpectedEvidence::factory()->for($project->phases()->first())->create();
+        $draft = Submission::factory()->draft()->create([
+            'expected_evidence_id' => $evidence->id,
+            'student_id' => $student->id,
+            'text_content' => 'Texto que solo ve su autor.',
+        ]);
+
+        $manager = Livewire::test(ExpectedEvidencesRelationManager::class, [
+            'ownerRecord' => $project,
+            'pageClass' => EditProject::class,
+        ])->mountTableAction('registerSubmission', $evidence)
+            ->set('mountedActions.0.data.student_id', $student->id)
+            ->assertMountedActionModalSee('Este estudiante tiene un borrador sin entregar.')
+            ->assertMountedActionModalDontSee('Texto que solo ve su autor.');
+
+        $this->assertNull($manager->get('mountedActions.0.data.text_content'));
+
+        // Sin confirmar, el borrador queda intacto.
+        $manager->callMountedTableAction()->assertHasTableActionErrors(['replace_draft']);
+        $this->assertSame('draft', $draft->refresh()->status);
+        $this->assertSame('Texto que solo ve su autor.', $draft->text_content);
+
+        $manager->set('mountedActions.0.data.replace_draft', true)
+            ->set('mountedActions.0.data.text_content', 'Presentado en clase.')
+            ->callMountedTableAction()
+            ->assertHasNoTableActionErrors();
+
+        $this->assertSame('submitted', $draft->refresh()->status);
+        $this->assertSame('Presentado en clase.', $draft->text_content);
+    }
 }

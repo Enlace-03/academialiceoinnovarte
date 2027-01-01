@@ -12,6 +12,7 @@ use App\Modules\Assessment\Models\SubmissionAttachment;
 use App\Modules\Project\Models\ExpectedEvidence;
 use App\Rules\ValidDocumentUpload;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Placeholder;
@@ -98,7 +99,9 @@ class ExpectedEvidencesRelationManager extends RelationManager
                     ->searchable()
                     ->live()
                     ->afterStateUpdated(function (?string $state, Set $set) use ($record): void {
-                        $existing = Submission::where('expected_evidence_id', $record->id)
+                        // Un borrador solo lo ve su autor: no se precarga nada de él.
+                        $set('replace_draft', false);
+                        $existing = $record->deliveredSubmissions()
                             ->where('student_id', $state)
                             ->with('attachments')
                             ->first();
@@ -110,6 +113,13 @@ class ExpectedEvidencesRelationManager extends RelationManager
                             'url' => $attachment->url,
                         ])->all() ?? []);
                     }),
+
+                Checkbox::make('replace_draft')
+                    ->label('Reemplazar el borrador del estudiante')
+                    ->helperText('Este estudiante tiene un borrador sin entregar. Si registras la entrega, su borrador se borra y no se puede recuperar.')
+                    ->visible(fn (Get $get): bool => self::hasDraft($record, $get('student_id')))
+                    ->accepted()
+                    ->validationMessages(['accepted' => 'Marca la casilla para reemplazar el borrador, o cancela.']),
 
                 Textarea::make('text_content')
                     ->label('Contenido (si la evidencia es de texto)')
@@ -198,6 +208,14 @@ class ExpectedEvidencesRelationManager extends RelationManager
                     'attachments' => $attachments,
                 ]);
             });
+    }
+
+    private static function hasDraft(ExpectedEvidence $evidence, mixed $studentId): bool
+    {
+        return filled($studentId) && $evidence->submissions()
+            ->where('student_id', $studentId)
+            ->where('status', 'draft')
+            ->exists();
     }
 
     protected static function evaluateSubmissionsAction(): Action
