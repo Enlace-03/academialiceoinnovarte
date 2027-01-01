@@ -4,13 +4,14 @@
     la lista de adjuntos de la entrega (esos son evidencia del estudiante).
     La ruta autoriza con EvaluationAttachmentPolicy::view().
 --}}
-@props(['attachment' => null])
+{{-- $preview en false para /academia, que no carga el visor del portal. --}}
+@props(['attachment' => null, 'preview' => true])
 
 @if ($attachment)
-    <p class="text-sm mt-2">
+    <div class="mt-2 text-sm">
         <span class="text-gray-500">Documento del docente:</span>
-        <a href="{{ route('evaluations.attachments.show', $attachment) }}" class="text-primary-600 hover:underline" rel="noopener noreferrer">
-            📄 {{ $attachment->original_filename ?? 'Documento' }}
-        </a>
-    </p>
+        <x-portal.file-preview :url="route('evaluations.attachments.show', $attachment)" :name="$attachment->original_filename ?? 'Documento'" :file="$attachment->file_path" :kind="$preview ? null : 'file'" class="font-extrabold text-innov-purple hover:underline">
+            {{ $attachment->original_filename ?? 'Documento' }}
+        </x-portal.file-preview>
+    </div>
 @endif

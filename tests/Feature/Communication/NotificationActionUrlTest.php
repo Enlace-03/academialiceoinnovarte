@@ -85,6 +85,7 @@ class NotificationActionUrlTest extends TestCase
         $evidence = ExpectedEvidence::factory()->create(['phase_id' => $phase->id]);
         $submission = Submission::factory()->create(['expected_evidence_id' => $evidence->id, 'student_id' => $student->id]);
         $criterion = RubricCriterion::factory()->create();
+        $submission->expectedEvidence->update(['rubric_id' => $criterion->rubric_id]);
         $level = RubricLevel::where('key', 'logro_esperado')->firstOrFail();
 
         Notification::fake();
@@ -110,6 +111,7 @@ class NotificationActionUrlTest extends TestCase
         $evidence = ExpectedEvidence::factory()->create(['phase_id' => $phase->id]);
         $submission = Submission::factory()->create(['expected_evidence_id' => $evidence->id, 'student_id' => $student->id]);
         $criterion = RubricCriterion::factory()->create();
+        $submission->expectedEvidence->update(['rubric_id' => $criterion->rubric_id]);
         $level = RubricLevel::where('key', 'logro_esperado')->firstOrFail();
 
         Notification::fake();
@@ -132,7 +134,7 @@ class NotificationActionUrlTest extends TestCase
             'end_date' => now()->addDays(3)->toDateString(),
         ]);
 
-        $notification = new SubmissionDeadlineReminder($schedule, 3);
+        $notification = new SubmissionDeadlineReminder($schedule->phase, $student, $schedule->end_date->toDateString(), 3);
         $expectedUrl = route('student.projects.show', $project->uuid).'#fase-'.$phase->id;
 
         $this->assertSame($expectedUrl, $notification->toArray($student)['action_url']);
@@ -150,12 +152,12 @@ class NotificationActionUrlTest extends TestCase
             'end_date' => now()->addDays(3)->toDateString(),
         ]);
 
-        $notification = new SubmissionDeadlineReminder($schedule, 3);
+        $notification = new SubmissionDeadlineReminder($schedule->phase, $student, $schedule->end_date->toDateString(), 3);
 
         $this->assertSame(route('portal.home'), $notification->toArray($guardian)['action_url']);
     }
 
-    public function test_new_submission_notification_links_the_teacher_to_the_project_edit_page(): void
+    public function test_new_submission_notification_links_the_teacher_to_the_grading_screen(): void
     {
         $teacher = User::factory()->create()->assignRole('teacher');
         $project = Project::factory()->create(['created_by_user_id' => $teacher->id]);
@@ -165,9 +167,9 @@ class NotificationActionUrlTest extends TestCase
 
         Notification::fake();
 
-        app(RegisterSubmissionAction::class)->execute($evidence, $student, []);
+        $submission = app(RegisterSubmissionAction::class)->execute($evidence, $student, []);
 
-        $expectedUrl = route('filament.academic.resources.projects.edit', ['record' => $project->id]);
+        $expectedUrl = route('portal.evaluate.show', $submission);
 
         Notification::assertSentTo($teacher, DatabaseNotification::class, function (DatabaseNotification $notification) use ($expectedUrl) {
             return ($notification->data['actions'][0]['url'] ?? null) === $expectedUrl;

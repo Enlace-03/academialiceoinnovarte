@@ -63,6 +63,7 @@ class DomainEventsTest extends TestCase
         [$teacher, $student, $submission] = $this->makeSubmission();
         $rubric = Rubric::factory()->create();
         $criterion = RubricCriterion::factory()->for($rubric)->create();
+        $submission->expectedEvidence->update(['rubric_id' => $rubric->id]);
         $level = \App\Modules\Assessment\Models\RubricLevel::where('key', 'logro_esperado')->firstOrFail();
 
         $evaluation = app(EvaluateSubmissionAction::class)->execute(

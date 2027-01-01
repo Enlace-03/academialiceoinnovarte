@@ -1,5 +1,10 @@
 <div class="flex flex-col gap-5">
-    <h1 class="text-3xl font-extrabold text-innov-title">Sistema de evaluación</h1>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <h1 class="text-3xl font-extrabold text-innov-title">Sistema de evaluación</h1>
+        @can('viewAny', \App\Modules\Assessment\Models\Rubric::class)
+            <x-portal.button variant="secondary" size="md" :href="route('portal.rubrics')" class="max-sm:min-h-11">Ver rúbricas</x-portal.button>
+        @endcan
+    </div>
     @include('livewire.library.notice')
 
     @if ($item)

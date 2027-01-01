@@ -58,6 +58,7 @@ return [
 
         'Evaluación' => [
             'rubrics.manage'          => 'Gestionar el banco de rúbricas',
+            'rubrics.update.all'      => 'Cambiar rúbricas de otros docentes',
             'submissions.evaluate'    => 'Evaluar entregas con rúbrica',
             'observations.write.own'  => 'Escribir observaciones propias',
             'observations.write.all'  => 'Escribir observaciones de cualquier estudiante',
@@ -136,7 +137,7 @@ return [
             'teacher-assignments.manage',
             'projects.view.all', 'projects.create', 'projects.update.all',
             'phases.manage', 'resources.manage',
-            'rubrics.manage', 'submissions.evaluate',
+            'rubrics.manage', 'rubrics.update.all', 'submissions.evaluate',
             'observations.write.own', 'observations.write.all', 'observations.view.all',
             'dashboard.institutional.view', 'students-at-risk.view.all', 'reports.export',
             'report_cards.view',
@@ -159,7 +160,7 @@ return [
             'institution.groups.manage', 'subjects.view',
             'projects.view.all', 'projects.create', 'projects.update.all',
             'phases.manage', 'resources.manage',
-            'rubrics.manage',
+            'rubrics.manage', 'rubrics.update.all',
             'observations.view.all',
             'dashboard.institutional.view', 'students-at-risk.view.all',
             'report_cards.view',

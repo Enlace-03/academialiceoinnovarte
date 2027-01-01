@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * evaluación, una por tipo (config('assessment.evaluator_types')) — hoy solo
  * 'teacher' está en uso; 'self'/'peer' quedan preparados sin construirse.
  */
-#[Fillable(['submission_id', 'evaluated_by', 'evaluator_type', 'feedback', 'evaluated_at'])]
+#[Fillable(['submission_id', 'evaluated_by', 'evaluator_type', 'feedback', 'evaluated_at', 'overall_level_id', 'observation'])]
 class Evaluation extends Model
 {
     use HasFactory, HasUuids, SoftDeletes;
@@ -54,6 +54,11 @@ class Evaluation extends Model
         return $this->hasOne(EvaluationAttachment::class);
     }
 
+    public function overallLevel(): BelongsTo
+    {
+        return $this->belongsTo(RubricLevel::class, 'overall_level_id');
+    }
+
     public function results(): HasMany
     {
         return $this->hasMany(EvaluationResult::class);
@@ -67,10 +72,18 @@ class Evaluation extends Model
      */
     public function consolidatedLevel(): ?RubricLevel
     {
-        $counts = $this->results()
-            ->selectRaw('rubric_level_id, COUNT(*) as total')
-            ->groupBy('rubric_level_id')
-            ->pluck('total', 'rubric_level_id');
+        // La valoración general que eligió el docente manda sobre el cálculo.
+        if ($this->overall_level_id !== null) {
+            return $this->overallLevel;
+        }
+
+        // Con 'results' ya cargado no consulta (listas de estudiantes).
+        $counts = $this->relationLoaded('results')
+            ? $this->results->countBy('rubric_level_id')
+            : $this->results()
+                ->selectRaw('rubric_level_id, COUNT(*) as total')
+                ->groupBy('rubric_level_id')
+                ->pluck('total', 'rubric_level_id');
 
         if ($counts->isEmpty()) {
             return null;

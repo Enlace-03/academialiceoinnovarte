@@ -4,12 +4,21 @@ namespace Tests\Feature\Project;
 
 use App\Modules\Project\Actions\SetProjectStatusAction;
 use App\Modules\Project\Models\Project;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class SetProjectStatusActionTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Publicar avisa a los estudiantes: los roles deben existir.
+        $this->seed(RolePermissionSeeder::class);
+    }
 
     public function test_publishes_a_draft_project(): void
     {

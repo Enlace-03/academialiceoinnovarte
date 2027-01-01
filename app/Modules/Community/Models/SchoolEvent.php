@@ -6,6 +6,7 @@ namespace App\Modules\Community\Models;
 
 use App\Models\User;
 use App\Modules\Institution\Models\SchoolGrade;
+use App\Modules\Shared\Support\SchoolClock;
 use Carbon\CarbonImmutable;
 use Database\Factories\SchoolEventFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -102,7 +103,7 @@ class SchoolEvent extends Model
     /** Hoy en el colegio. La app corre en UTC: de noche ya sería mañana. */
     public static function today(): CarbonImmutable
     {
-        return CarbonImmutable::now(config('innovartec.timezone'))->startOfDay();
+        return SchoolClock::today();
     }
 
     public function isMultiDay(): bool

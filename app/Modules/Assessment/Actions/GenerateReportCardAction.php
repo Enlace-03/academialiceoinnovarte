@@ -146,7 +146,7 @@ final class GenerateReportCardAction
             ->where('submissions.student_id', $student->id)
             ->where('evaluations.evaluator_type', 'teacher')
             ->where('projects.year', $academicYear)
-            ->select('evaluation_results.rubric_level_id', 'projects.id as project_id')
+            ->selectRaw('COALESCE(evaluations.overall_level_id, evaluation_results.rubric_level_id) as rubric_level_id, projects.id as project_id')
             ->get();
 
         $levelIdsByProject = $rows->groupBy('project_id')->map(fn (Collection $group) => $group->pluck('rubric_level_id'));

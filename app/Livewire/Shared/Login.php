@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire\Shared;
 
 use App\Models\User;
+use App\Modules\Identity\Support\DocumentNumber;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -59,6 +60,11 @@ class Login extends Component
         // Con @ es un correo; sin @, un usuario (los estudiantes pueden no tener correo).
         $this->email = Str::lower(trim($this->email));
         $column = str_contains($this->email, '@') ? 'email' : 'username';
+
+        // Un documento se puede escribir con puntos o espacios.
+        if (preg_match('/^[\d\s.\-]+$/', $this->email)) {
+            $this->email = DocumentNumber::normalize($this->email);
+        }
 
         $throttleKey = $this->throttleKey();
 

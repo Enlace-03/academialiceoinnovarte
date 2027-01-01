@@ -100,6 +100,8 @@ Backlog centralizado de deuda técnica y trabajo diferido conscientemente. Cada 
 
 ## 11. Criterio de desempate de `Evaluation::consolidatedLevel()` (Hito 2)
 
+**Actualización (entrega 6, fase 1):** el docente puede elegir una valoración general (`evaluations.overall_level_id`). Si existe, manda sobre el cálculo por moda: en `consolidatedLevel()`, y en el nivel del proyecto y el boletín cada criterio cuenta con ese nivel (`COALESCE`). Sin elegirla (p. ej. desde `/academia`), todo se calcula como antes.
+
 **Estado:** ✅ decisión de diseño tomada y probada — documentada aquí para que no quede solo en el docblock del método.
 
 **Contexto:** el nivel consolidado de una evaluación (insumo que Tracking va a consumir para progreso/boletín, no expuesto en ningún reporte todavía) se calcula como la **moda** de los niveles de sus `EvaluationResult`. Cuando hay empate entre dos o más niveles con el mismo conteo (ej. 2 criterios en "Logro esperado" y 2 en "Logro destacado"), **gana el nivel más bajo** de los empatados — criterio conservador, no el más favorable al estudiante. Cubierto por `ConsolidatedLevelTest::test_a_tie_is_resolved_by_the_lowest_level`.
@@ -338,6 +340,8 @@ En ambos casos, la propia documentación de la regla ya lo advierte (`GroupRequi
 
 ## 30. Hito de Boletines (parcial/final/retiro) — pendiente, incluye nivel cualitativo agregado por campo de pensamiento
 
+**Actualización (entrega 6, fase 1):** el docente puede elegir una valoración general (`evaluations.overall_level_id`). Si existe, manda sobre el cálculo por moda: en `consolidatedLevel()`, y en el nivel del proyecto y el boletín cada criterio cuenta con ese nivel (`COALESCE`). Sin elegirla (p. ej. desde `/academia`), todo se calcula como antes.
+
 **Estado:** no iniciado — mencionado explícitamente al cerrar el hito de progreso agregado por campo de pensamiento (Hito 4b) para que quede anotado antes de perderse.
 
 **Contexto:** el Hito 4b (`AggregateThinkingFieldProgressAction`) implementó **solo la barra mecánica agregada** por campo de pensamiento (promedio simple de `progress_pct` entre los proyectos activos que tocan cada campo) — deliberadamente **sin** nivel cualitativo agregado por campo, y sin ninguna pantalla interactiva para él. Ese nivel cualitativo agregado es justamente lo que le falta al hito de Boletines: tres variantes (parcial, final, retiro), cada uno debe calcular y mostrar el **nivel cualitativo agregado por campo de pensamiento** — no solo el avance mecánico.
@@ -427,3 +431,12 @@ En ambos casos, la propia documentación de la regla ya lo advierte (`GroupRequi
 **Contexto:** `teacher_grade_assignments` guarda el año. El 1 de enero el directorio, "Director de grupo" y "Docente asignado" quedan vacíos hasta que rectoría edite cada docente. Los grupos (`groups.year`) tienen el mismo efecto al crear estudiantes: sin grupo del año, quedan sin grupo.
 
 **Cuándo retomarlo:** antes del primer cambio de año en producción. Opciones: copiar las asignaciones del año anterior con un comando que rectoría confirme, o una pantalla de apertura de año.
+
+## Entrega 6 (proyectos, rúbricas y evaluación en el portal) — pendientes
+
+- `/academia` sigue siendo necesario para: guías y recursos por fase, participación en foro, actividades alternativas,
+  proyectos que no caben en el formulario simple ("Gestión avanzada"), cronograma por estudiante, equipos, y la devolución
+  de una entrega con adjunto.
+- Las fechas límite dependen del cron `schedule:run` (ver #22): sin él no salen los avisos de cierre ni los recordatorios.
+- La organización de un ABP ("libre" o "fases") se elige hoy en el formulario; cuando el colegio decida, dejar una sola
+  opción en `config/project.php` (`structures`).

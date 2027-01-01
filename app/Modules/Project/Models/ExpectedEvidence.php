@@ -24,7 +24,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * (el estudiante/equipo entrega una, no todas). Si es null, es obligatoria por
  * sí sola, sin alternativa.
  */
-#[Fillable(['phase_id', 'type', 'description', 'is_required', 'alternative_group', 'rubric_id'])]
+#[Fillable(['phase_id', 'type', 'description', 'is_required', 'alternative_group', 'rubric_id', 'accepted_formats', 'due_date'])]
 class ExpectedEvidence extends Model
 {
     use HasFactory, HasUuids, SoftDeletes;
@@ -44,6 +44,8 @@ class ExpectedEvidence extends Model
 
     protected $casts = [
         'is_required' => 'boolean',
+        'accepted_formats' => 'array',
+        'due_date' => 'date',
     ];
 
     protected static function newFactory(): ExpectedEvidenceFactory
@@ -61,9 +63,25 @@ class ExpectedEvidence extends Model
         return $this->belongsTo(Phase::class);
     }
 
+    /** Una rúbrica eliminada sigue sirviendo donde ya se usaba. */
     public function rubric(): BelongsTo
     {
-        return $this->belongsTo(Rubric::class);
+        return $this->belongsTo(Rubric::class)->withTrashed();
+    }
+
+    /** null = todos (como antes de que existieran los formatos). */
+    public const FORMATS = [
+        'texto' => 'Texto',
+        'archivo' => 'Archivo',
+        'foto' => 'Foto',
+        'video' => 'Video',
+        'link' => 'Link',
+    ];
+
+    /** @return list<string> */
+    public function acceptedFormats(): array
+    {
+        return $this->accepted_formats ?: array_keys(self::FORMATS);
     }
 
     public function submissions(): HasMany

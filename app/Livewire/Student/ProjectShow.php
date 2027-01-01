@@ -143,7 +143,7 @@ class ProjectShow extends Component
             'summary' => ProjectActivitySummary::from($activities),
             'progressSummary' => $this->progressSummary(),
             'thinkingFields' => $this->project->thinkingFields,
-            'resourceCards' => ProjectResourceCards::from($phases),
+            'resourceCards' => ProjectResourceCards::from($this->project, $phases),
             'download' => $download,
             'comments' => TeacherComments::from($activities),
             'myTeam' => $this->myTeam(),

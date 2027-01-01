@@ -6,6 +6,7 @@ namespace App\Modules\Identity\Actions;
 
 use App\Models\User;
 use App\Modules\Identity\Events\StudentUpdated;
+use App\Modules\Identity\Support\DocumentNumber;
 use App\Modules\Identity\Models\DataAuthorization;
 use App\Modules\Identity\Models\DataTreatmentConsent;
 use App\Modules\Identity\Support\StudentPlacement;
@@ -17,7 +18,7 @@ use Illuminate\Support\Facades\Gate;
 final class UpdateStudentAction
 {
     /**
-     * @param  array{name: string, gradeId: int, guardianName: string, guardianEmail: string, relationship: string, authorizations: array<string, bool>}  $data
+     * @param  array{name: string, gradeId: int, document: string, guardianName: string, guardianEmail: string, relationship: string, authorizations: array<string, bool>}  $data
      * @return array{guardian: ?User, guardianPassword: ?string}
      */
     public function execute(User $actor, User $student, array $data): array
@@ -26,13 +27,20 @@ final class UpdateStudentAction
 
         $grade = SchoolGrade::query()->where('is_active', true)->findOrFail($data['gradeId']);
 
-        $result = DB::transaction(function () use ($actor, $student, $data, $grade): array {
+        // Vacío solo se admite en quien todavía no tiene documento.
+        $document = trim($data['document']) === '' && $student->document_number === null
+            ? null
+            : DocumentNumber::validFor($data['document'], $student);
+
+        $result = DB::transaction(function () use ($actor, $student, $data, $grade, $document): array {
             $changesCycle = $student->schoolGrade?->cycle_id !== $grade->cycle_id;
 
             $student->update([
                 'name' => trim($data['name']),
                 'school_grade_id' => $grade->id,
-            ] + ($changesCycle ? ['group_id' => StudentPlacement::groupFor($grade)] : []));
+            ] + ($changesCycle ? ['group_id' => StudentPlacement::groupFor($grade)] : [])
+              // El usuario sigue al documento; la contraseña no cambia aquí.
+              + ($document !== null && $document !== $student->document_number ? ['document_number' => $document, 'username' => $document] : []));
 
             $guardian = $student->primaryGuardian();
             $password = null;

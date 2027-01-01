@@ -1,12 +1,12 @@
 {{-- Tarjeta de proyecto, para estudiante y acudiente. El slot es el chip de estado. --}}
 @props(['project', 'student', 'percent', 'href', 'action', 'meta' => null, 'question' => null, 'wide' => false])
 <article {{ $attributes->class('flex flex-col gap-5 rounded-[10px] border border-innov-ink bg-white px-5 py-[18px] sm:flex-row') }}>
-    <img src="{{ asset('images/innovartec/portal/proyecto-portada.webp') }}" alt=""
-        @class(['h-40 w-full shrink-0 rounded-[10px] object-cover', 'sm:h-[150px] sm:w-[250px]' => $wide, 'sm:h-[175px] sm:w-[138px]' => ! $wide])>
+    <x-portal.project-cover :project="$project"
+        :class="'h-40 w-full rounded-[10px] '.($wide ? 'sm:h-[150px] sm:w-[250px]' : 'sm:h-[175px] sm:w-[138px]')" />
 
     <div class="flex min-w-0 flex-1 flex-col gap-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
-            <x-portal.status-chip tone="lilac">ABP</x-portal.status-chip>
+            <x-portal.project-type-chip :type="$project->type" />
             {{ $slot }}
         </div>
         <h2 class="text-xl font-extrabold break-words">{{ $project->title }}</h2>

@@ -5,7 +5,7 @@
     <div role="dialog" aria-modal="true" aria-label="{{ $title }}" x-trap.noscroll="true"
         class="my-auto flex max-h-full w-full {{ $maxWidth }} flex-col gap-[18px] overflow-y-auto rounded-[20px] bg-white px-5 py-[22px] sm:px-7 sm:py-[26px] text-left text-innov-ink shadow-[0_8px_24px_rgba(0,0,0,0.25)]">
         <div class="flex items-center justify-between gap-4">
-            <h2 class="flex items-center gap-2.5 text-2xl font-extrabold">
+            <h2 class="flex min-w-0 items-center gap-2.5 text-2xl font-extrabold [overflow-wrap:anywhere]">
                 @if ($icon)
                     <x-portal.icon :name="$icon" class="size-7 {{ $iconClass }}" />
                 @endif

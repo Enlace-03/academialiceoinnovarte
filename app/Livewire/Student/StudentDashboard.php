@@ -23,7 +23,7 @@ class StudentDashboard extends Component
         abort_unless($student->hasRole('student'), 403);
 
         $projects = Project::query()
-            ->where('cycle_id', $student->schoolGrade?->cycle_id)
+            ->forGrade($student->schoolGrade)
             ->where('status', 'published')
             ->with('createdBy:id,name')
             ->latest()
@@ -31,7 +31,8 @@ class StudentDashboard extends Component
 
         $pending = app(ResolvePendingEvidencesForStudentAction::class);
         $upcoming = $pending->execute($student);
-        $month = $pending->execute($student, now()->startOfMonth(), now()->endOfMonth());
+        $today = \Illuminate\Support\Carbon::parse(\App\Modules\Shared\Support\SchoolClock::today()->toDateString());
+        $month = $pending->execute($student, $today->copy()->startOfMonth(), $today->copy()->endOfMonth());
 
         return view('livewire.student.student-dashboard', [
             'student' => $student,

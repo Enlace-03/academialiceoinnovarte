@@ -12,7 +12,7 @@ use Throwable;
 /** Envía los datos de acceso en el momento (nunca por cola). Devuelve si salió. */
 final class SendAccessCredentialsAction
 {
-    /** @param  array<int, array{name: string, login: string, password: string}>  $accounts */
+    /** @param  array<int, array{name: string, login: string, password: string, mustChange?: bool}>  $accounts */
     public function execute(?User $recipient, array $accounts): bool
     {
         if ($recipient?->email === null || $this->writesToLog()) {

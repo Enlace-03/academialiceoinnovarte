@@ -50,7 +50,7 @@ class ChildFieldProjects extends Component
         }
 
         return Project::query()
-            ->where('cycle_id', $cycleId)
+            ->forGrade($this->child->schoolGrade)
             ->where('status', 'published')
             ->whereHas('thinkingFields', fn ($query) => $query->whereKey($this->field->id))
             ->orderByDesc('year')

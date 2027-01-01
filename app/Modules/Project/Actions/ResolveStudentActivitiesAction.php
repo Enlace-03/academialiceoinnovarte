@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\Project\Actions;
 
 use App\Models\User;
+use App\Modules\Project\Support\ActivityDueDate;
+use App\Modules\Shared\Support\SchoolClock;
 use App\Modules\Assessment\Models\Submission;
 use App\Modules\Project\Models\Project;
 use App\Modules\Project\Models\StudentPhaseSchedule;
@@ -36,7 +38,7 @@ class ResolveStudentActivitiesAction
         }
 
         $projects = Project::query()
-            ->where('cycle_id', $cycleId)
+            ->forGrade($student->schoolGrade)
             ->where('status', 'published')
             ->when($projects !== null, fn ($query) => $query->whereKey($projects->pluck('id')))
             ->with(['createdBy', 'phases.expectedEvidences'])
@@ -66,16 +68,17 @@ class ResolveStudentActivitiesAction
         foreach ($projects as $project) {
             foreach ($project->phases as $phase) {
                 $phase->setRelation('project', $project);
-                $dueDate = $dueDates->get($phase->id);
-
-                if (($from !== null || $to !== null) && ($dueDate === null
-                    || ($from !== null && $dueDate->lt($from->copy()->startOfDay()))
-                    || ($to !== null && $dueDate->gt($to->copy()->startOfDay())))) {
-                    continue;
-                }
 
                 foreach ($phase->expectedEvidences->sortBy('id') as $evidence) {
                     $evidence->setRelation('phase', $phase);
+                    $dueDate = ActivityDueDate::for($evidence, $dueDates->get($phase->id));
+
+                    if (($from !== null || $to !== null) && ($dueDate === null
+                        || ($from !== null && $dueDate->toDateString() < $from->toDateString())
+                        || ($to !== null && $dueDate->toDateString() > $to->toDateString()))) {
+                        continue;
+                    }
+
                     $submission = $submissions->get($evidence->id);
 
                     $activities->push([
@@ -108,8 +111,8 @@ class ResolveStudentActivitiesAction
     {
         return match (true) {
             $dueDate === null => 'undated',
-            $dueDate->lt(today()) => 'overdue',
-            $dueDate->lte(today()->addDay()) => 'immediate',
+            $dueDate->toDateString() < SchoolClock::today()->toDateString() => 'overdue',
+            $dueDate->toDateString() <= SchoolClock::today()->addDay()->toDateString() => 'immediate',
             default => 'upcoming',
         };
     }

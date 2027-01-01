@@ -38,7 +38,7 @@
             @forelse ($projects as $project)
                 @php $due = $upcoming->first(fn ($entry) => $entry['project']->id === $project->id)['due_date'] ?? null; @endphp
                 <a href="{{ route('parent.child.project.show', ['child' => $child, 'project' => $project]) }}" wire:navigate class="flex items-center gap-3.5 rounded-lg hover:bg-innov-bg">
-                    <img src="{{ asset('images/innovartec/portal/proyecto-portada.webp') }}" alt="" class="h-16 w-[76px] shrink-0 rounded-lg object-cover">
+                    <x-portal.project-cover :project="$project" class="h-16 w-[76px] rounded-lg" />
                     <span class="min-w-0">
                         <span class="block font-extrabold">{{ $project->title }}</span>
                         @if ($project->createdBy)

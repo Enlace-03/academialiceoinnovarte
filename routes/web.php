@@ -1,5 +1,17 @@
 <?php
 
+use App\Modules\Project\Support\ProjectVisibility;
+use App\Modules\Project\Models\Resource;
+use App\Modules\Project\Models\Project;
+use App\Livewire\Project\ProjectSubmissions;
+use App\Livewire\Project\ProjectIndex;
+use App\Livewire\Project\ProjectForm;
+use App\Livewire\Assessment\RubricShow;
+use App\Livewire\Assessment\RubricIndex;
+use App\Livewire\Assessment\RubricForm;
+use App\Livewire\Assessment\EvaluateSubmission;
+use App\Livewire\Assessment\EvaluateIndex;
+use App\Livewire\Assessment\AssessmentHome;
 use App\Http\Middleware\SandboxPrivateFileResponse;
 use App\Livewire\Parent\ChildEvidenceShow;
 use App\Livewire\Parent\ChildFieldProjects;
@@ -203,12 +215,45 @@ Route::middleware(['auth', 'expire-delivered-session'])->group(function () {
     Route::get('/metas', LearningGoals::class)->name('portal.goals');
     Route::get('/metas/{item}', LibraryItemShow::class)->name('portal.goals.show');
     Route::get('/sistema-de-evaluacion', EvaluationSystem::class)->name('portal.evaluation');
+    // Rúbricas, evaluación y proyectos del personal: decide la Policy, no el rol.
+    Route::get('/evaluacion', AssessmentHome::class)->name('portal.assessment');
+    Route::get('/evaluacion/rubricas', RubricIndex::class)->name('portal.rubrics');
+    Route::get('/evaluacion/rubricas/crear', RubricForm::class)->name('portal.rubrics.create');
+    Route::get('/evaluacion/rubricas/{rubric:uuid}/editar', RubricForm::class)->name('portal.rubrics.edit');
+    Route::get('/evaluacion/rubricas/{rubric:uuid}', RubricShow::class)->name('portal.rubrics.show');
+    Route::get('/evaluacion/evaluar', EvaluateIndex::class)->name('portal.evaluate');
+    Route::get('/evaluacion/entregas/{submission:uuid}', EvaluateSubmission::class)->name('portal.evaluate.show');
+    Route::get('/proyectos', ProjectIndex::class)->name('portal.projects');
+    Route::get('/proyectos/crear', ProjectForm::class)->name('portal.projects.create');
+    Route::get('/proyectos/{project:uuid}/editar', ProjectForm::class)->name('portal.projects.edit');
+    Route::get('/proyectos/{project:uuid}/entregas', ProjectSubmissions::class)->name('portal.projects.submissions');
     // Directorio (directivos y docentes): la Policy decide quién entra.
     Route::get('/docentes', TeacherDirectory::class)->name('portal.teachers');
     Route::get('/docentes/{user:uuid}', TeacherProfileShow::class)->name('portal.teachers.show');
     Route::get('/grupos', GroupDirectory::class)->name('portal.groups');
     Route::get('/grupos/estudiantes/{user:uuid}', StudentProfileShow::class)->name('portal.students.show');
 });
+
+// Portada y materiales de un proyecto: disco privado.
+Route::get('/proyectos/{project:uuid}/portada', function (Project $project) {
+    abort_unless(ProjectVisibility::allows(auth()->user(), $project), 403);
+    abort_if($project->cover_path === null || ! Storage::disk($project->cover_disk)->exists($project->cover_path), 404);
+
+    return Storage::disk($project->cover_disk)->response($project->cover_path);
+})->middleware(['auth', 'expire-delivered-session', SandboxPrivateFileResponse::class])->name('projects.cover');
+
+Route::get('/proyectos/materiales/{resource:uuid}', function (Resource $resource) {
+    $project = $resource->project ?? $resource->phase?->project;
+    abort_if($project === null, 404);
+    abort_unless(ProjectVisibility::allows(auth()->user(), $project), 403);
+    abort_if(! $resource->hasFile() || ! Storage::disk($resource->file_disk)->exists($resource->file_path), 404);
+
+    $disk = Storage::disk($resource->file_disk);
+
+    return str_starts_with((string) $resource->mime_type, 'image/')
+        ? $disk->response($resource->file_path)
+        : $disk->download($resource->file_path, SafeDownloadName::for($resource->original_filename));
+})->middleware(['auth', 'expire-delivered-session', SandboxPrivateFileResponse::class])->name('projects.material');
 
 // Archivo de la biblioteca. response()->file() atiende peticiones por partes (Range):
 // sin eso Safari y iPhone no reproducen ni adelantan las canciones.

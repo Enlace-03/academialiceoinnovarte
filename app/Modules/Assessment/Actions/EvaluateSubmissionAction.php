@@ -9,6 +9,7 @@ use App\Modules\Assessment\Events\SubmissionEvaluated;
 use App\Modules\Assessment\Models\Evaluation;
 use App\Modules\Assessment\Models\EvaluationAttachment;
 use App\Modules\Assessment\Models\EvaluationResult;
+use App\Modules\Assessment\Models\RubricLevel;
 use App\Modules\Assessment\Models\Submission;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -43,6 +44,9 @@ final class EvaluateSubmissionAction
         ?string $feedback = null,
         string $evaluatorType = 'teacher',
         ?array $feedbackDocument = null,
+        ?int $overallLevelId = null,
+        ?string $observation = null,
+        ?string $seenSubmittedAt = null,
     ): Evaluation {
         // stored_path viene del cliente (Filament): nunca se confía en una
         // ruta fuera del directorio propio de esta función -- evita apuntar
@@ -55,13 +59,23 @@ final class EvaluateSubmissionAction
             ]);
         }
 
+        $this->assertBelongsToRubric($submission, $criteriaResults, $overallLevelId);
+
         $replacedFile = null;
 
-        $evaluation = DB::transaction(function () use ($evaluator, $submission, $criteriaResults, $feedback, $evaluatorType, $feedbackDocument, &$replacedFile) {
+        $evaluation = DB::transaction(function () use ($evaluator, $submission, $criteriaResults, $feedback, $evaluatorType, $feedbackDocument, $overallLevelId, $observation, $seenSubmittedAt, &$replacedFile) {
             // Con bloqueo: el estudiante puede estar anulando la entrega.
-            if (Submission::query()->lockForUpdate()->findOrFail($submission->id)->status === 'draft') {
+            $current = Submission::query()->lockForUpdate()->findOrFail($submission->id);
+
+            if ($current->status === 'draft') {
                 throw ValidationException::withMessages([
                     'submission' => 'La entrega fue anulada y no se puede evaluar.',
+                ]);
+            }
+
+            if ($seenSubmittedAt !== null && (string) $current->submitted_at !== $seenSubmittedAt) {
+                throw ValidationException::withMessages([
+                    'submission' => 'El estudiante cambió su entrega. Revísala de nuevo antes de guardar.',
                 ]);
             }
 
@@ -74,6 +88,10 @@ final class EvaluateSubmissionAction
                     'evaluated_by' => $evaluator->id,
                     'feedback' => $feedback,
                     'evaluated_at' => now(),
+                    // Sin elegirla, vuelve a valer el cálculo sobre los criterios nuevos.
+                    'overall_level_id' => $overallLevelId,
+                    // null conserva la observación; cadena vacía la borra.
+                    ...($observation === null ? [] : ['observation' => trim($observation) ?: null]),
                 ],
             );
 
@@ -103,6 +121,18 @@ final class EvaluateSubmissionAction
         }
 
         return $evaluation;
+    }
+
+    private function assertBelongsToRubric(Submission $submission, array $criteriaResults, ?int $overallLevelId): void
+    {
+        $rubric = $submission->expectedEvidence->rubric;
+        $criterionIds = $rubric?->criteria()->pluck('id') ?? collect();
+        $levelIds = RubricLevel::query()->pluck('id');
+        $chosen = collect($criteriaResults)->values()->when($overallLevelId !== null, fn ($c) => $c->push($overallLevelId));
+
+        if (collect(array_keys($criteriaResults))->diff($criterionIds)->isNotEmpty() || $chosen->map(fn ($id) => (int) $id)->diff($levelIds)->isNotEmpty()) {
+            throw ValidationException::withMessages(['criteria' => 'Los criterios no corresponden a la rúbrica de esta actividad.']);
+        }
     }
 
     /**

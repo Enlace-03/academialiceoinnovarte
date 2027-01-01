@@ -69,7 +69,7 @@ class StudentProfileShow extends Component
         $guardians = $student->guardians->sortBy(fn (User $g) => $g->is($primary) ? 0 : 1)->values();
 
         $projects = Project::query()
-            ->where('cycle_id', $student->schoolGrade?->cycle_id)
+            ->forGrade($student->schoolGrade)
             ->where('status', 'published')
             ->with('createdBy:id,name')
             ->orderByDesc('year')->orderByDesc('semester')->orderBy('title')

@@ -36,6 +36,7 @@ class RecalculateAllProgressJob implements ShouldQueue
                 $students = User::query()
                     ->role('student')
                     ->whereHas('schoolGrade', fn ($query) => $query->where('cycle_id', $project->cycle_id))
+                    ->when($project->school_grade_id, fn ($query, $gradeId) => $query->where('school_grade_id', $gradeId))
                     ->get();
 
                 foreach ($students as $student) {

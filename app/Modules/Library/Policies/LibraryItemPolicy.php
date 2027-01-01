@@ -6,6 +6,8 @@ namespace App\Modules\Library\Policies;
 
 use App\Models\User;
 use App\Modules\Library\Models\LibraryItem;
+use App\Modules\Project\Models\Project;
+use App\Modules\Project\Support\ProjectVisibility;
 
 /**
  * Lo oficial (espacios fijos y documentos del colegio) lo administra quien tiene
@@ -37,9 +39,25 @@ class LibraryItemPolicy
             return false;
         }
 
+        // La guía de un proyecto se abre desde él, aunque no sea para estudiantes
+        // ni familias en la biblioteca (scopeVisibleTo no la lista).
+        if ($item->isPdf() && $this->isGuideOfVisibleProject($user, $item)) {
+            return true;
+        }
+
         return ($user->hasRole('teacher') && $item->for_teachers)
             || ($item->section !== 'meta' && $user->hasRole('student') && $item->for_students)
             || ($item->section !== 'meta' && $user->hasRole('parent') && $item->for_families);
+    }
+
+    private function isGuideOfVisibleProject(User $user, LibraryItem $item): bool
+    {
+        if (! $user->hasRole(['student', 'parent'])) {
+            return false;
+        }
+
+        return Project::query()->where('guide_item_id', $item->id)->where('status', 'published')->get()
+            ->contains(fn (Project $project): bool => ProjectVisibility::allows($user, $project));
     }
 
     public function create(User $user): bool

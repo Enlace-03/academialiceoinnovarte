@@ -143,6 +143,7 @@ class NotificationIsolationTest extends TestCase
 
         foreach ([$directStudent, $routedStudent] as $student) {
             $submission = Submission::factory()->create(['expected_evidence_id' => $evidence->id, 'student_id' => $student->id]);
+            $submission->expectedEvidence->update(['rubric_id' => $criterion->rubric_id]);
             app(EvaluateSubmissionAction::class)->execute($teacher, $submission, [$criterion->id => $level->id]);
         }
 

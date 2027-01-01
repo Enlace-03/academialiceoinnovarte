@@ -21,11 +21,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Builder;
+use App\Modules\Assessment\Models\Rubric;
+use App\Modules\Institution\Models\SchoolGrade;
+use App\Modules\Library\Models\LibraryItem;
+use App\Modules\Shared\Support\SchoolClock;
 
 #[Fillable([
     'cycle_id', 'created_by_user_id', 'title', 'status', 'problem_situation',
     'guiding_question', 'purpose', 'semester', 'year',
-    'suggested_duration_weeks', 'expected_impact',
+    'suggested_duration_weeks', 'expected_impact', 'type', 'structure', 'school_grade_id',
+    'starts_on', 'closes_on', 'rubric_id', 'guide_item_id', 'cover_disk', 'cover_path',
 ])]
 class Project extends Model
 {
@@ -39,6 +45,89 @@ class Project extends Model
         'draft' => 'Borrador',
         'published' => 'Publicado',
     ];
+
+    // En memoria también: el observer lee 'structure' al crear.
+    protected $attributes = ['type' => 'abp', 'structure' => 'fases'];
+
+    protected $casts = [
+        'starts_on' => 'date',
+        'closes_on' => 'date',
+    ];
+
+    /** Sin grado asignado no se ve nada; sin grado en el proyecto, lo ve todo el ciclo. */
+    public function scopeForGrade(Builder $query, ?SchoolGrade $grade): void
+    {
+        if ($grade === null) {
+            $query->whereRaw('1 = 0');
+
+            return;
+        }
+
+        $query->where($query->qualifyColumn('cycle_id'), $grade->cycle_id)
+            ->where(fn (Builder $q) => $q
+                ->whereNull($q->qualifyColumn('school_grade_id'))
+                ->orWhere($q->qualifyColumn('school_grade_id'), $grade->id));
+    }
+
+    /** Los proyectos que la persona puede editar (y evaluar): todos con .all, si no los suyos. */
+    public function scopeEditableBy(Builder $query, User $user): void
+    {
+        if ($user->hasPermissionTo('projects.update.all')) {
+            return;
+        }
+
+        $query->where($query->qualifyColumn('created_by_user_id'), $user->hasPermissionTo('projects.update.own') ? $user->id : 0);
+    }
+
+    /**
+     * ¿Se puede editar en el formulario del portal sin perder datos? Si no, se
+     * edita en /academia.
+     */
+    public function fitsSimpleForm(): bool
+    {
+        $phases = $this->phases()->with('expectedEvidences')->get();
+        $evidences = $phases->flatMap->expectedEvidences;
+
+        $simple = $evidences->count() >= 1 && $evidences->count() <= 10
+            && $this->rubric_id !== null
+            && $evidences->every(fn ($e) => $e->due_date !== null && $e->rubric_id === $this->rubric_id
+                && $e->alternative_group === null && $e->type !== 'participacion_foro')
+            && $this->thinkingFields()->count() <= 1;
+
+        if (! $simple) {
+            return false;
+        }
+
+        return $this->structure === 'libre'
+            ? $phases->every(fn ($phase) => $phase->expectedEvidences->count() === 1)
+            : $phases->pluck('order')->sort()->values()->all() === array_keys(Phase::INSTITUTIONAL_NAMES);
+    }
+
+    public function isClosed(): bool
+    {
+        return $this->closes_on !== null && $this->closes_on->toDateString() < SchoolClock::today()->toDateString();
+    }
+
+    public function schoolGrade(): BelongsTo
+    {
+        return $this->belongsTo(SchoolGrade::class);
+    }
+
+    public function rubric(): BelongsTo
+    {
+        return $this->belongsTo(Rubric::class)->withTrashed();
+    }
+
+    public function guideItem(): BelongsTo
+    {
+        return $this->belongsTo(LibraryItem::class, 'guide_item_id');
+    }
+
+    /** Materiales del proyecto entero (los de una fase están en Phase::resources). */
+    public function materials(): HasMany
+    {
+        return $this->hasMany(Resource::class)->whereNull('phase_id')->orderBy('id');
+    }
 
     protected static function newFactory(): ProjectFactory
     {

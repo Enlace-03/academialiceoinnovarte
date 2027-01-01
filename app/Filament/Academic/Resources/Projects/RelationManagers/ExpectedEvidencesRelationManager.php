@@ -287,6 +287,7 @@ class ExpectedEvidencesRelationManager extends RelationManager
 
                                     return view('components.evaluation-feedback-document', [
                                         'attachment' => $attachment && auth()->user()?->can('view', $attachment) ? $attachment : null,
+                                        'preview' => false,
                                     ]);
                                 })
                                 ->columnSpanFull(),

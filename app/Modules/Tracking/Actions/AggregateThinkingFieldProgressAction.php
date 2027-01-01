@@ -52,7 +52,7 @@ final class AggregateThinkingFieldProgressAction
         }
 
         $projects = Project::query()
-            ->where('cycle_id', $cycleId)
+            ->forGrade($student->schoolGrade)
             ->where('status', 'published')
             ->with([
                 'thinkingFields',

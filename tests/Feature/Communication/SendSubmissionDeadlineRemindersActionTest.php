@@ -84,7 +84,7 @@ class SendSubmissionDeadlineRemindersActionTest extends TestCase
         $schedule = $this->scheduleDueIn($student, 1);
         $guardian = User::factory()->create()->assignRole('parent');
 
-        $notification = new SubmissionDeadlineReminder($schedule, 1);
+        $notification = new SubmissionDeadlineReminder($schedule->phase, $student, $schedule->end_date->toDateString(), 1);
 
         $this->assertSame(['mail'], $notification->via($guardian));
         $this->assertSame(['mail', 'database'], $notification->via($student));

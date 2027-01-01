@@ -41,7 +41,7 @@ final class RecordChatMessageSent
         }
 
         $projects = Project::query()
-            ->where('cycle_id', $author->schoolGrade->cycle_id)
+            ->forGrade($author->schoolGrade)
             ->get();
 
         foreach ($projects as $project) {

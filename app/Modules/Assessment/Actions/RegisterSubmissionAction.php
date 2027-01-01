@@ -79,6 +79,10 @@ final class RegisterSubmissionAction
             ]);
         }
 
+        if ($data['require_content'] ?? false) {
+            $this->assertStudentMayDeliver($expectedEvidence, $student, $data);
+        }
+
         $submission = DB::transaction(function () use ($expectedEvidence, $student, $data, $status) {
             if ($status === 'draft') {
                 // Guardar como borrador una entrega devuelta ocultaría el
@@ -122,6 +126,44 @@ final class RegisterSubmissionAction
         }
 
         return $submission;
+    }
+
+    /** Reglas que solo valen para el estudiante: cierre del proyecto y formatos. */
+    private function assertStudentMayDeliver(ExpectedEvidence $evidence, User $student, array $data): void
+    {
+        $current = $evidence->submissions()->where('student_id', $student->id)->first();
+
+        if ($evidence->phase->project->isClosed() && $current?->status !== 'returned') {
+            throw ValidationException::withMessages(['attachments' => 'Este proyecto ya cerró. Ya no recibe entregas.']);
+        }
+
+        $accepted = $evidence->acceptedFormats();
+        $reject = function (string $format) use ($accepted): void {
+            if (! in_array($format, $accepted, true)) {
+                throw ValidationException::withMessages([
+                    'attachments' => 'Esta actividad no recibe '.mb_strtolower(ExpectedEvidence::FORMATS[$format]).'.',
+                ]);
+            }
+        };
+
+        $text = trim((string) ($data['text_content'] ?? ''));
+
+        if ($text !== '' && $text !== trim((string) $current?->text_content)) {
+            $reject('texto');
+        }
+
+        foreach ($data['attachments'] ?? [] as $attachment) {
+            if (($attachment['existing_id'] ?? null) !== null) {
+                continue;
+            }
+
+            if ($attachment['type'] === 'link') {
+                $youtube = YoutubeUrlDetector::detect((string) ($attachment['url'] ?? ''))['isYoutube'];
+                $reject($youtube && in_array('video', $accepted, true) ? 'video' : 'link');
+            } else {
+                $reject($attachment['type'] === 'photo' ? 'foto' : 'archivo');
+            }
+        }
     }
 
     /**

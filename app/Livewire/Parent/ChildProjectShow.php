@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire\Parent;
 
 use App\Models\User;
+use App\Modules\Shared\Support\SchoolClock;
 use App\Modules\Assessment\Models\RubricLevel;
 use App\Modules\Project\Actions\ResolveStudentActivitiesAction;
 use App\Modules\Project\Models\Project;
@@ -82,16 +83,19 @@ class ChildProjectShow extends Component
             ->get()
             ->pluck('start_date', 'phase_id');
 
-        return $activities->map(function (array $a) use ($startDates): array {
+        $today = SchoolClock::today()->toDateString();
+        $projectStart = $this->project->starts_on;
+
+        return $activities->map(function (array $a) use ($startDates, $today, $projectStart): array {
             $a['submission'] = $a['submission']?->status === 'draft' ? null : $a['submission'];
-            $start = $startDates->get($a['phase']->id);
+            $start = $startDates->get($a['phase']->id) ?? $projectStart;
 
             [$a['tone'], $a['label']] = match ($a['state']) {
                 'graded' => ['green', 'Calificada'],
                 'delivered' => ['green', 'Entregada'],
                 'returned' => ['orange', 'Devuelta para corregir'],
                 'overdue' => ['red', 'Ya venció'],
-                default => $start !== null && $start->lte(today()) && $a['due_date'] !== null
+                default => $start !== null && $start->toDateString() <= $today && $a['due_date'] !== null
                     ? ['yellow', 'En desarrollo']
                     : ['gray', 'Por empezar'],
             };
@@ -132,7 +136,7 @@ class ChildProjectShow extends Component
             'activities' => $activities->groupBy(fn (array $a): int => $a['phase']->id),
             'summary' => ProjectActivitySummary::from($activities),
             'comments' => TeacherComments::from($activities),
-            'resourceCards' => ProjectResourceCards::from($phases),
+            'resourceCards' => ProjectResourceCards::from($this->project, $phases),
             'progressSummary' => $this->progressSummary(),
         ]);
     }

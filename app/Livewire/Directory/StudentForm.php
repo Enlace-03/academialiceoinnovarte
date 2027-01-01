@@ -40,6 +40,8 @@ class StudentForm extends Component
 
     public string $email = '';
 
+    public string $document = '';
+
     public string $guardianName = '';
 
     public string $guardianEmail = '';
@@ -97,6 +99,7 @@ class StudentForm extends Component
         $this->name = $student->name;
         $this->gradeId = (string) $student->school_grade_id;
         $this->email = (string) $student->email;
+        $this->document = (string) $student->document_number;
         $guardian = $student->primaryGuardian();
 
         if ($guardian !== null) {
@@ -131,6 +134,7 @@ class StudentForm extends Component
 
         $this->validate([
             'name' => ['required', 'string', 'max:150'],
+            'document' => [$student === null || $student->document_number !== null ? 'required' : 'nullable', 'string', 'max:30'],
             'gradeId' => ['required', Rule::exists('school_grades', 'id')->where('is_active', true)],
             'email' => $student === null ? ['nullable', 'email', 'max:191'] : ['nullable'],
             'guardianName' => [$needsGuardian || $this->hasGuardian ? 'required' : 'nullable', 'string', 'max:150'],
@@ -139,7 +143,7 @@ class StudentForm extends Component
             'authorizations.*' => ['boolean'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.self::MAX_PHOTO_KB],
         ], [], [
-            'name' => 'nombre', 'gradeId' => 'grado', 'email' => 'correo del estudiante', 'guardianName' => 'nombre del acudiente',
+            'name' => 'nombre', 'document' => 'documento', 'gradeId' => 'grado', 'email' => 'correo del estudiante', 'guardianName' => 'nombre del acudiente',
             'guardianEmail' => 'correo del acudiente', 'relationship' => 'parentesco', 'photo' => 'foto',
         ]);
 
@@ -147,6 +151,7 @@ class StudentForm extends Component
             'name' => $this->name,
             'gradeId' => (int) $this->gradeId,
             'email' => $this->email,
+            'document' => $this->document,
             'guardianName' => $this->guardianName,
             'guardianEmail' => $this->guardianEmail,
             'relationship' => $this->relationship,
@@ -204,7 +209,7 @@ class StudentForm extends Component
 
         // Un solo correo al acudiente; al estudiante nunca se le envía.
         $sent = app(SendAccessCredentialsAction::class)->execute($guardian, array_map(
-            fn (array $a): array => ['name' => $a[0]->name, 'login' => $a[0]->username ?? (string) $a[0]->email, 'password' => $a[1]],
+            fn (array $a): array => ['name' => $a[0]->name, 'login' => $a[0]->username ?? (string) $a[0]->email, 'password' => $a[1], 'mustChange' => $a[0]->hasTemporaryPassword()],
             $accounts,
         ));
 

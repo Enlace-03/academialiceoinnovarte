@@ -8,13 +8,13 @@
 
     <section class="flex flex-col gap-3.5 rounded-[10px] border border-innov-ink bg-white p-5">
         <div class="flex flex-col gap-3.5 sm:flex-row sm:gap-5">
-            <img src="{{ asset('images/innovartec/portal/proyecto-portada.webp') }}" alt=""
-                class="h-40 w-full shrink-0 rounded-[10px] object-cover sm:h-[196px] sm:w-[170px]">
+            <x-portal.project-cover :project="$project"
+                class="h-40 w-full rounded-[10px] sm:h-[196px] sm:w-[170px]" />
 
             <div class="flex min-w-0 flex-1 flex-col gap-3.5 xl:flex-row">
                 <div class="flex min-w-0 flex-1 flex-col items-start gap-2">
                     <div class="flex flex-wrap gap-2">
-                        <x-portal.status-chip tone="lilac">ABP</x-portal.status-chip>
+                        <x-portal.project-type-chip :type="$project->type" />
                         @if ($chip)
                             <x-portal.status-chip :tone="$chip['tone']">{{ $chip['label'] }}</x-portal.status-chip>
                         @endif
@@ -31,7 +31,7 @@
                         <x-portal.icon name="date" class="size-[22px] text-innov-purple" />
                         <div>
                             <dt class="text-sm font-medium text-innov-muted">Fecha de cierre</dt>
-                            <dd class="text-base font-extrabold">{{ $summary->closingDate ? $date($summary->closingDate) : 'Sin fecha' }}</dd>
+                            <dd class="text-base font-extrabold">{{ ($closing = $project->closes_on ?? $summary->closingDate) ? $date($closing) : 'Sin fecha' }}</dd>
                         </div>
                     </div>
                     @if ($project->createdBy)
@@ -73,7 +73,7 @@
             <h2 class="text-xl font-extrabold text-innov-purple">Recursos que puso tu docente</h2>
             <div class="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 @foreach ($resourceCards as $card)
-                    <x-portal.resource-card wire:key="{{ $card['key'] }}" :type="$card['type']" :name="$card['name']" :meta="$card['meta']" :url="$card['url']" :text="$card['text']" />
+                    <x-portal.resource-card wire:key="{{ $card['key'] }}" :type="$card['type']" :name="$card['name']" :meta="$card['meta']" :url="$card['url']" :text="$card['text']" :file="$card['file']" :kind="$card['kind']" />
                 @endforeach
             </div>
         </section>
@@ -90,7 +90,9 @@
 
             @foreach ($phases as $phase)
                 <div id="fase-{{ $phase->id }}" class="flex flex-col gap-2">
-                    <h3 class="text-sm font-extrabold text-innov-muted">{{ $phase->name }}</h3>
+                    @if ($project->structure !== 'libre')
+                        <h3 class="text-sm font-extrabold text-innov-muted">{{ $phase->name }}</h3>
+                    @endif
 
                     @foreach ($activities->get($phase->id, []) as $activity)
                         @php

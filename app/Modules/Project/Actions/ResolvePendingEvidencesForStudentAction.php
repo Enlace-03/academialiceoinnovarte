@@ -5,21 +5,15 @@ declare(strict_types=1);
 namespace App\Modules\Project\Actions;
 
 use App\Models\User;
-use App\Modules\Assessment\Models\Submission;
-use App\Modules\Project\Models\StudentPhaseSchedule;
+use App\Modules\Shared\Support\SchoolClock;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
- * Evidencias esperadas de un estudiante con StudentPhaseSchedule dentro del
- * rango [$from, $to] que todavía no tiene Submission en submitted/evaluated.
- * Único punto de este cruce (StudentPhaseSchedule + ExpectedEvidence,
- * excluyendo lo ya resuelto): antes vivía duplicado como método privado en
- * PortalHome (evidencias del hijo, sin límite superior) y se hubiera
- * triplicado con MyProjects ("próxima entrega", ventana de 7 días) y
- * MyCalendar (mes visible completo, incluyendo días ya pasados para marcar
- * "vencido"). $from/$to son fechas simples (comparadas por ->toDateString()
- * contra la columna end_date), no distinguen hora del día.
+ * Actividades del estudiante con fecha dentro del rango y sin entregar (las
+ * devueltas siguen pendientes). Sale de ResolveStudentActivitiesAction, así que
+ * solo cuentan proyectos publicados a los que tiene acceso. $from/$to son
+ * fechas simples.
  */
 class ResolvePendingEvidencesForStudentAction
 {
@@ -28,34 +22,22 @@ class ResolvePendingEvidencesForStudentAction
      */
     public function execute(User $student, ?Carbon $from = null, ?Carbon $to = null): Collection
     {
-        $from ??= now();
+        $from = ($from ?? Carbon::parse(SchoolClock::today()->toDateString()))->toDateString();
+        $to = $to?->toDateString();
 
-        $query = StudentPhaseSchedule::query()
-            ->where('student_id', $student->id)
-            ->where('end_date', '>=', $from->toDateString())
-            ->with('phase.project', 'phase.expectedEvidences');
-
-        if ($to !== null) {
-            $query->where('end_date', '<=', $to->toDateString());
-        }
-
-        $schedules = $query->orderBy('end_date')->get();
-
-        $resolvedEvidenceIds = Submission::query()
-            ->where('student_id', $student->id)
-            ->whereIn('status', ['submitted', 'evaluated'])
-            ->pluck('expected_evidence_id');
-
-        return $schedules
-            ->flatMap(fn (StudentPhaseSchedule $schedule) => $schedule->phase->expectedEvidences
-                ->reject(fn ($evidence) => $resolvedEvidenceIds->contains($evidence->id))
-                ->map(fn ($evidence) => [
-                    'evidence' => $evidence,
-                    'project' => $schedule->phase->project,
-                    'phase_name' => $schedule->phase->name,
-                    'due_date' => $schedule->end_date,
-                ]))
-            ->sortBy('due_date')
+        return app(ResolveStudentActivitiesAction::class)
+            ->execute($student)
+            ->filter(fn (array $a): bool => $a['due_date'] !== null
+                && ! in_array($a['state'], ['delivered', 'graded'], true)
+                && $a['due_date']->toDateString() >= $from
+                && ($to === null || $a['due_date']->toDateString() <= $to))
+            ->sortBy(fn (array $a): string => $a['due_date']->toDateString())
+            ->map(fn (array $a): array => [
+                'evidence' => $a['evidence'],
+                'project' => $a['project'],
+                'phase_name' => $a['phase']->name,
+                'due_date' => $a['due_date'],
+            ])
             ->values();
     }
 }

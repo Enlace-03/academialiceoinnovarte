@@ -11,7 +11,7 @@
         {{-- Columna izquierda: instrucciones + rúbrica (solo lectura) --}}
         <div class="rounded-[10px] border border-innov-ink bg-white p-5 space-y-4">
             <div>
-                <h2 class="font-semibold text-innov-purple">{{ $evidence->phase->name }}</h2>
+                <h2 class="font-semibold text-innov-purple">{{ $project->structure === 'libre' ? $evidence->description : $evidence->phase->name }}</h2>
                 @if ($evidence->phase->description)
                     <p class="text-sm text-gray-600 mt-1">{{ $evidence->phase->description }}</p>
                 @endif
@@ -60,20 +60,14 @@
 
                     @foreach ($submission->attachments as $attachment)
                         <div class="border border-innov-line rounded p-2 text-sm">
-                            @if ($attachment->type === 'photo')
-                                @if ($attachment->isImage())
-                                    <a href="{{ route('submissions.attachments.show', $attachment) }}" target="_blank" rel="noopener noreferrer">
-                                        <img src="{{ route('submissions.attachments.show', $attachment) }}" alt="{{ $attachment->original_filename }}" class="max-h-40 rounded">
-                                    </a>
-                                @else
-                                    <a href="{{ route('submissions.attachments.show', $attachment) }}" target="_blank" rel="noopener noreferrer" class="text-innov-purple hover:underline">
-                                        📎 {{ $attachment->original_filename ?? 'Archivo' }}
-                                    </a>
-                                @endif
-                            @elseif ($attachment->type === 'document')
-                                <a href="{{ route('submissions.attachments.show', $attachment) }}" target="_blank" rel="noopener noreferrer" class="text-innov-purple hover:underline">
-                                    📄 {{ $attachment->original_filename ?? 'Documento' }}
-                                </a>
+                            @if ($attachment->type === 'photo' && $attachment->isImage())
+                                <x-portal.file-preview :url="route('submissions.attachments.show', $attachment)" :name="$attachment->original_filename ?? 'Foto'" kind="image">
+                                    <img src="{{ route('submissions.attachments.show', $attachment) }}" alt="{{ $attachment->original_filename }}" class="max-h-40 rounded">
+                                </x-portal.file-preview>
+                            @elseif ($attachment->type === 'photo' || $attachment->type === 'document')
+                                <x-portal.file-preview :url="route('submissions.attachments.show', $attachment)" :name="$attachment->original_filename ?? 'Documento'" :file="$attachment->file_path" class="text-innov-purple hover:underline">
+                                    {{ $attachment->original_filename ?? 'Documento' }}
+                                </x-portal.file-preview>
                             @else
                                 <x-youtube-embed :url="$attachment->url" />
                             @endif

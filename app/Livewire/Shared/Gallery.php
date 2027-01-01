@@ -33,16 +33,16 @@ class Gallery extends Component
 
     public function posts(): Collection
     {
-        $cycleIds = $this->accessibleCycleIds(auth()->user());
+        $grades = $this->accessibleGrades(auth()->user());
 
         return GalleryPost::query()
             ->whereNotNull('published_at')
             ->where('published_at', '<=', now())
-            ->where(function ($query) use ($cycleIds) {
+            ->where(function ($query) use ($grades) {
                 $query->whereNull('project_id');
 
-                if ($cycleIds !== []) {
-                    $query->orWhereHas('project', fn ($q) => $q->whereIn('cycle_id', $cycleIds));
+                foreach ($grades as $grade) {
+                    $query->orWhereHas('project', fn ($q) => $q->forGrade($grade));
                 }
             })
             ->with('photos')
@@ -50,22 +50,15 @@ class Gallery extends Component
             ->get();
     }
 
-    /**
-     * @return array<int>
-     */
-    private function accessibleCycleIds(User $user): array
+    /** @return array<int, \App\Modules\Institution\Models\SchoolGrade> */
+    private function accessibleGrades(User $user): array
     {
         if ($user->hasRole('student')) {
-            return $user->schoolGrade !== null ? [$user->schoolGrade->cycle_id] : [];
+            return array_filter([$user->schoolGrade]);
         }
 
         if ($user->hasRole('parent')) {
-            return $user->children()->with('schoolGrade')->get()
-                ->pluck('schoolGrade.cycle_id')
-                ->filter()
-                ->unique()
-                ->values()
-                ->all();
+            return $user->children()->with('schoolGrade')->get()->pluck('schoolGrade')->filter()->unique('id')->values()->all();
         }
 
         return [];

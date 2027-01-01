@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace App\Modules\Communication\Notifications;
 
-use App\Modules\Project\Models\StudentPhaseSchedule;
+use App\Models\User;
+use App\Modules\Project\Models\Phase;
+use Illuminate\Support\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /**
- * Enviada a 3 y 1 día antes de student_phase_schedules.end_date (Hito 5b).
+ * Enviada a 3 y 1 día antes de la fecha efectiva de una actividad (ActivityDueDate).
  * Ruteo (SendSubmissionDeadlineRemindersAction): estudiante en ciclos 3-4
  * recibe esta misma notificación directa (correo + plataforma); en ciclos
  * 1-2 la reciben los acudientes en su lugar -- solo por correo, vía via(),
@@ -27,7 +29,9 @@ final class SubmissionDeadlineReminder extends Notification implements ShouldQue
     use Queueable;
 
     public function __construct(
-        public readonly StudentPhaseSchedule $schedule,
+        public readonly Phase $phase,
+        public readonly User $student,
+        public readonly string $dueDate,
         public readonly int $thresholdDays,
     ) {}
 
@@ -38,9 +42,9 @@ final class SubmissionDeadlineReminder extends Notification implements ShouldQue
 
     public function toMail(object $notifiable): MailMessage
     {
-        $student = $this->schedule->student;
-        $phaseName = $this->schedule->phase->name;
-        $dueDate = $this->schedule->end_date->format('d/m/Y');
+        $student = $this->student;
+        $phaseName = $this->phase->name;
+        $dueDate = Carbon::parse($this->dueDate)->format('d/m/Y');
         $isStudent = $notifiable->hasRole('student');
 
         $body = $isStudent
@@ -59,10 +63,10 @@ final class SubmissionDeadlineReminder extends Notification implements ShouldQue
     {
         return [
             'type' => 'submission_deadline_reminder',
-            'student_id' => $this->schedule->student_id,
-            'phase_id' => $this->schedule->phase_id,
-            'phase_name' => $this->schedule->phase->name,
-            'due_date' => $this->schedule->end_date->toDateString(),
+            'student_id' => $this->student->id,
+            'phase_id' => $this->phase->id,
+            'phase_name' => $this->phase->name,
+            'due_date' => $this->dueDate,
             'threshold_days' => $this->thresholdDays,
             'action_url' => $this->actionUrl($notifiable),
         ];
@@ -74,6 +78,6 @@ final class SubmissionDeadlineReminder extends Notification implements ShouldQue
             return route('portal.home');
         }
 
-        return route('student.projects.show', $this->schedule->phase->project->uuid).'#fase-'.$this->schedule->phase_id;
+        return route('student.projects.show', $this->phase->project->uuid).'#fase-'.$this->phase->id;
     }
 }

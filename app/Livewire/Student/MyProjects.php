@@ -7,6 +7,7 @@ namespace App\Livewire\Student;
 use App\Modules\Project\Actions\ResolveStudentActivitiesAction;
 use App\Modules\Project\Models\Project;
 use App\Modules\Project\Support\ProjectActivitySummary;
+use App\Modules\Project\Support\ProjectTypes;
 use App\Modules\Tracking\Models\StudentProgress;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Layout;
@@ -23,7 +24,7 @@ use Livewire\Component;
 #[Layout('layouts.portal', ['maxWidth' => 'max-w-[1010px]'])]
 class MyProjects extends Component
 {
-    /** Solo 'terminados' filtra; cualquier otro valor equivale a todos. */
+    /** 'terminados' o un tipo de proyecto; cualquier otro valor equivale a todos. */
     #[Url(as: 'ver')]
     public string $filter = '';
 
@@ -41,7 +42,7 @@ class MyProjects extends Component
         }
 
         return Project::query()
-            ->where('cycle_id', $cycleId)
+            ->forGrade(auth()->user()->schoolGrade)
             ->where('status', 'published')
             ->with('createdBy')
             ->orderByDesc('year')
@@ -75,10 +76,18 @@ class MyProjects extends Component
             $project->id => ProjectActivitySummary::from($activities->get($project->id, collect())),
         ]);
 
+        // Solo se ofrecen los tipos que el estudiante tiene.
+        $types = array_intersect_key(ProjectTypes::ALL, $projects->pluck('type', 'type')->all());
+        $filter = isset($types[$this->filter]) || $this->filter === 'terminados' ? $this->filter : '';
+
         return view('livewire.student.my-projects', [
-            'projects' => $this->filter === 'terminados'
-                ? $projects->filter(fn ($project) => $summaries[$project->id]->finished)
-                : $projects,
+            'types' => $types,
+            'active' => $filter,
+            'projects' => match (true) {
+                $filter === 'terminados' => $projects->filter(fn ($project) => $summaries[$project->id]->finished),
+                $filter !== '' => $projects->where('type', $filter),
+                default => $projects,
+            },
             'hasProjects' => $projects->isNotEmpty(),
             'summaries' => $summaries,
             'progressByProject' => $this->progressByProject($projects),

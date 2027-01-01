@@ -223,9 +223,10 @@ final class RecalculateStudentProgressAction
             ->where('submissions.student_id', $student->id)
             ->where('phases.project_id', $project->id)
             ->where('evaluations.evaluator_type', 'teacher')
-            ->selectRaw('evaluation_results.rubric_level_id, COUNT(*) as total')
-            ->groupBy('evaluation_results.rubric_level_id')
-            ->pluck('total', 'evaluation_results.rubric_level_id');
+            // La valoración general elegida por el docente manda sobre cada criterio.
+            ->selectRaw('COALESCE(evaluations.overall_level_id, evaluation_results.rubric_level_id) as level_id, COUNT(*) as total')
+            ->groupByRaw('COALESCE(evaluations.overall_level_id, evaluation_results.rubric_level_id)')
+            ->pluck('total', 'level_id');
 
         if ($counts->isEmpty()) {
             return null;
