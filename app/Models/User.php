@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Models\Concerns\HasDelegationCeiling;
 use App\Modules\Identity\Models\ParentStudent;
+use App\Modules\Identity\Models\TeacherGradeAssignment;
+use App\Modules\Identity\Models\TeacherProfile;
 use App\Modules\Institution\Models\Group;
 use App\Modules\Institution\Models\SchoolGrade;
 use App\Modules\Project\Models\Project;
@@ -12,10 +14,13 @@ use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
@@ -46,7 +51,45 @@ class User extends Authenticatable implements FilamentUser
             'password' => 'hashed',
             'photo_upload_blocked' => 'boolean',
             'is_active' => 'boolean',
+            'temporary_password_expires_at' => 'datetime',
         ];
+    }
+
+    /** Con fecha de vencimiento, la contraseña es temporal y hay que cambiarla. */
+    public function hasTemporaryPassword(): bool
+    {
+        return $this->temporary_password_expires_at !== null;
+    }
+
+    public function temporaryPasswordExpired(): bool
+    {
+        return $this->hasTemporaryPassword() && $this->temporary_password_expires_at->isPast();
+    }
+
+    public function scopeActive(Builder $query): void
+    {
+        $query->where($this->qualifyColumn('is_active'), true);
+    }
+
+    public function teacherProfile(): HasOne
+    {
+        return $this->hasOne(TeacherProfile::class);
+    }
+
+    public function gradeAssignments(): HasMany
+    {
+        return $this->hasMany(TeacherGradeAssignment::class);
+    }
+
+    /** El contacto principal; si no hay, el primer acudiente vinculado. Respeta la relación cargada. */
+    public function primaryGuardian(): ?User
+    {
+        $guardians = $this->relationLoaded('guardians') ? $this->guardians : $this->guardians()->get();
+
+        return $guardians->sortBy(fn (User $guardian): array => [
+            $guardian->pivot->is_primary_contact ? 0 : 1,
+            $guardian->pivot->id,
+        ])->first();
     }
 
     public function hasPhoto(): bool
@@ -81,7 +124,7 @@ class User extends Authenticatable implements FilamentUser
     {
         return $this->belongsToMany(User::class, 'parent_student', 'student_id', 'parent_id')
             ->using(ParentStudent::class)
-            ->withPivot(['relationship', 'is_primary_contact'])
+            ->withPivot(['id', 'relationship', 'is_primary_contact'])
             ->withTimestamps();
     }
 
