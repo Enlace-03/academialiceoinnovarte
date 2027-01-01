@@ -55,6 +55,13 @@
                                     <span class="block font-extrabold">Se acerca: {{ $data['title'] }}</span>
                                     Faltan 2 días · {{ $data['date_label'] }} · {{ $data['time_label'] }}
                                     @break
+                                @case('library_item_approved')
+                                    <span class="block font-extrabold">Ya está en la biblioteca: {{ $data['title'] }}</span>
+                                    @break
+                                @case('library_item_rejected')
+                                    <span class="block font-extrabold">Tu recurso necesita cambios: {{ $data['title'] }}</span>
+                                    {{ $data['note'] }}
+                                    @break
                                 @case('forum_reply_received')
                                     {{ $data['author_name'] }} respondió a tu publicación en el foro.
                                     @break

@@ -24,6 +24,7 @@ use App\Modules\Community\Models\ChatMessage;
 use App\Modules\Community\Models\ForumPostPhoto;
 use App\Modules\Community\Models\GalleryPhoto;
 use App\Modules\Community\Models\SchoolEvent;
+use App\Modules\Library\Models\LibraryItem;
 use App\Modules\Identity\Actions\EndStudentSessionAction;
 use App\Modules\Identity\Actions\GrantStudentSessionAction;
 use App\Modules\Institution\Models\Group;
@@ -176,6 +177,20 @@ Route::get('/calendario/eventos/{event:uuid}/archivo', function (SchoolEvent $ev
         ? $disk->download($event->file_path, SafeDownloadName::for($event->original_filename))
         : $disk->response($event->file_path);
 })->middleware(['auth', 'expire-delivered-session', SandboxPrivateFileResponse::class])->name('events.file');
+
+// Archivo de la biblioteca. response()->file() atiende peticiones por partes (Range):
+// sin eso Safari y iPhone no reproducen ni adelantan las canciones.
+Route::get('/biblioteca/recurso/{item:uuid}/archivo', function (LibraryItem $item) {
+    Gate::authorize('view', $item);
+    abort_if($item->file_path === null || ! Storage::disk('local')->exists($item->file_path), 404);
+
+    $path = Storage::disk('local')->path($item->file_path);
+    $inline = $item->isPdf() || str_starts_with((string) $item->mime_type, 'image/') || str_starts_with((string) $item->mime_type, 'audio/');
+
+    return request()->boolean('descargar') || ! $inline
+        ? response()->download($path, SafeDownloadName::for($item->original_filename), ['Content-Type' => $item->mime_type])
+        : response()->file($path, ['Content-Type' => $item->mime_type]);
+})->middleware(['auth', 'expire-delivered-session', SandboxPrivateFileResponse::class])->name('library.file');
 
 /**
  * Documento de retroalimentación del docente (EvaluationAttachment), no

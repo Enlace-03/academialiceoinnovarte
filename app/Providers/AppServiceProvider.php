@@ -37,6 +37,8 @@ use App\Modules\Community\Models\PrivateChatThread;
 use App\Modules\Community\Models\SchoolEvent;
 use App\Modules\Library\Models\LibraryItem;
 use App\Modules\Library\Policies\LibraryItemPolicy;
+use App\Modules\Library\Events\LibraryItemReviewed;
+use App\Modules\Communication\Listeners\NotifyLibraryItemReviewed;
 use App\Modules\Community\Policies\SchoolEventPolicy;
 use App\Modules\Community\Policies\ChatMessagePolicy;
 use App\Modules\Community\Policies\ForumPostPolicy;
@@ -147,5 +149,6 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(SchoolEventCreated::class, NotifySchoolEventParticipants::class);
         Event::listen(SchoolEventRescheduled::class, NotifySchoolEventRescheduled::class);
         Event::listen(SchoolEventDeleted::class, NotifySchoolEventCancelled::class);
+        Event::listen(LibraryItemReviewed::class, NotifyLibraryItemReviewed::class);
     }
 }
