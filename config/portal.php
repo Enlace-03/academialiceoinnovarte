@@ -15,6 +15,7 @@ use App\Filament\Academic\Resources\Rubrics\RubricResource;
  */
 $staffSections = [
     ['title' => 'Comunidad', 'items' => [
+        ['label' => 'Calendario escolar', 'icon' => 'calendar', 'route' => 'portal.calendar'],
         ['label' => 'Sistema de evaluación', 'icon' => 'file', 'resource' => RubricResource::class],
     ]],
     ['title' => 'Institución', 'items' => [
@@ -40,6 +41,7 @@ return [
         ],
         'parent' => [
             ['title' => null, 'items' => [
+                ['label' => 'Calendario', 'icon' => 'calendar', 'route' => 'portal.calendar'],
                 ['label' => 'Perfil del estudiante', 'icon' => 'user', 'route' => 'parent.profile'],
                 ['label' => 'Proyectos', 'icon' => 'trophy', 'route' => 'parent.projects.index', 'active' => ['parent.projects.*', 'parent.child.*']],
                 ['label' => 'Galería', 'icon' => 'book', 'route' => 'portal.gallery'],

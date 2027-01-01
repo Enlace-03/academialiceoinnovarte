@@ -45,13 +45,15 @@ class MyCalendarTest extends TestCase
         $this->get(route('portal.calendar'))->assertRedirect(route('login'));
     }
 
-    public function test_teacher_cannot_access_the_student_calendar(): void
+    public function test_a_teacher_gets_the_school_calendar_instead(): void
     {
         $teacher = User::factory()->create()->assignRole('teacher');
 
         $this->actingAs($teacher)
             ->get(route('portal.calendar'))
-            ->assertForbidden();
+            ->assertOk()
+            ->assertSee('Calendario escolar')
+            ->assertDontSee('Mis tareas por entregar');
     }
 
     /** Estudiante con grado y un proyecto publicado de su ciclo. */

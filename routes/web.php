@@ -7,13 +7,13 @@ use App\Livewire\Parent\ChildProfile;
 use App\Livewire\Parent\ChildProjects;
 use App\Livewire\Parent\ChildProjectShow;
 use App\Livewire\Parent\ChildThinkingFields;
+use App\Livewire\Shared\CalendarPage;
 use App\Livewire\Shared\Gallery;
 use App\Livewire\Shared\Login;
 use App\Livewire\Shared\MyProfile;
 use App\Livewire\Shared\PortalHome;
 use App\Livewire\Student\ForumThreadShow;
 use App\Livewire\Student\GroupChat;
-use App\Livewire\Student\MyCalendar;
 use App\Livewire\Student\MyProjects;
 use App\Livewire\Student\ProjectShow;
 use App\Models\User;
@@ -271,8 +271,12 @@ Route::middleware(['auth', 'expire-delivered-session', 'role:student'])->group(f
         ->name('student.evidence.show')
         ->withoutScopedBindings();
     Route::get('/mi-grupo/chat', GroupChat::class)->name('student.chat');
-    Route::get('/calendario', MyCalendar::class)->name('portal.calendar');
 });
+
+/** Calendario escolar de los cuatro roles; el del estudiante incluye sus tareas. */
+Route::get('/calendario', CalendarPage::class)
+    ->middleware(['auth', 'expire-delivered-session', 'role:student|parent|teacher|rector|coordinator'])
+    ->name('portal.calendar');
 
 /**
  * Drill-down del acudiente (campo de pensamiento → proyectos → detalle de

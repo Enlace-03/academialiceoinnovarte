@@ -9,7 +9,6 @@ use App\Modules\Community\Models\SchoolEvent;
 use App\Modules\Project\Actions\ResolveStudentActivitiesAction;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Livewire\Attributes\Layout;
 use Livewire\Component;
 
 /**
@@ -17,7 +16,6 @@ use Livewire\Component;
  * (ResolveStudentActivitiesAction). Una actividad sin fecha no aparece.
  * Eventos del colegio: llegan con el calendario escolar (E3).
  */
-#[Layout('layouts.portal', ['maxWidth' => 'max-w-[1010px]'])]
 class MyCalendar extends Component
 {
     /** Orden de los puntos en la celda y en la explicación de colores. */

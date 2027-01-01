@@ -56,13 +56,13 @@ class PortalDesktopTest extends TestCase
         $parent = $this->user('parent');
         $this->actingAs($parent)->get(route('portal.home'))
             ->assertSee(route('portal.gallery'))
-            ->assertDontSee(route('portal.calendar'))
+            ->assertSee(route('portal.calendar'))
             ->assertDontSee('Gestión avanzada');
 
         $this->actingAs($this->user('teacher'))->get(route('portal.home'))
             ->assertSee('Gestión avanzada')
             ->assertSee(ProjectResource::getUrl('index', panel: 'academic'))
-            ->assertDontSee(route('portal.calendar'));
+            ->assertSee(route('portal.calendar'));
     }
 
     public function test_a_menu_item_without_route_is_not_shown(): void
