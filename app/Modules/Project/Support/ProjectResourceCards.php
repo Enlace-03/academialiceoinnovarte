@@ -7,6 +7,7 @@ namespace App\Modules\Project\Support;
 use App\Modules\Project\Models\Phase;
 use App\Modules\Project\Models\Project;
 use App\Modules\Project\Models\Resource;
+use App\Modules\Shared\Support\YoutubeUrlDetector;
 use Illuminate\Support\Collection;
 
 /**
@@ -23,7 +24,7 @@ final class ProjectResourceCards
         return self::ofProject($project)->concat($phases->toBase()->flatMap(function (Phase $phase) use ($free): array {
             $guides = $phase->guides->toBase()->map(fn ($guide): array => [
                 'key' => 'guia-'.$guide->id, 'type' => 'guide', 'name' => $guide->title,
-                'meta' => $free ? 'Guía' : 'Guía · '.$phase->name, 'url' => null, 'text' => $guide->content,
+                'meta' => $free ? 'Guía' : 'Guía · '.$phase->name, 'url' => null, 'file' => null, 'kind' => null, 'text' => $guide->content,
             ]);
 
             $resources = $phase->guides->toBase()->flatMap(fn ($guide) => $guide->resources->all())
@@ -39,7 +40,7 @@ final class ProjectResourceCards
     {
         $guide = $project->guideItem;
         $cards = $guide?->isPublished() && $guide->file_path !== null
-            ? [['key' => 'guia-institucion', 'type' => 'pdf', 'name' => $guide->title, 'meta' => 'Guía de la institución', 'url' => route('library.file', $guide), 'text' => null]]
+            ? [['key' => 'guia-institucion', 'type' => 'pdf', 'name' => $guide->title, 'meta' => 'Guía de la institución', 'url' => route('library.file', $guide), 'file' => $guide->file_path, 'kind' => null, 'text' => null]]
             : [];
 
         return collect($cards)->concat($project->materials->map(fn (Resource $resource): array => self::card($resource, null)));
@@ -55,6 +56,9 @@ final class ProjectResourceCards
                 $resource->hasHttpUrl() => $resource->url_or_path,
                 default => null,
             },
+            'file' => $resource->hasFile() ? $resource->file_path : null,
+            // Un enlace de YouTube se ve en la página; los demás enlaces salen del sitio.
+            'kind' => ! $resource->hasFile() && $resource->hasHttpUrl() && YoutubeUrlDetector::detect($resource->url_or_path)['isYoutube'] ? 'youtube' : null,
             'text' => null,
         ];
     }

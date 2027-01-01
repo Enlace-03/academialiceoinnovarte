@@ -46,15 +46,15 @@
         @foreach ($submission->attachments as $attachment)
             <div class="min-w-0 rounded-[10px] border border-innov-line p-2 text-sm font-medium break-words">
                 @if ($attachment->type === 'photo' && $attachment->isImage())
-                    <a href="{{ route('submissions.attachments.show', $attachment) }}" target="_blank" rel="noopener noreferrer">
+                    <x-portal.file-preview :url="route('submissions.attachments.show', $attachment)" :name="$attachment->original_filename ?? 'Foto'" kind="image">
                         <img src="{{ route('submissions.attachments.show', $attachment) }}" alt="{{ $attachment->original_filename }}" class="max-h-60 max-w-full rounded">
-                    </a>
+                    </x-portal.file-preview>
                 @elseif ($attachment->type === 'link')
                     <x-youtube-embed :url="$attachment->url" />
                 @else
-                    <a href="{{ route('submissions.attachments.show', $attachment) }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-2 font-extrabold text-innov-purple hover:underline">
+                    <x-portal.file-preview :url="route('submissions.attachments.show', $attachment)" :name="$attachment->original_filename ?? 'Archivo'" :file="$attachment->file_path" class="inline-flex min-h-11 items-center gap-2 font-extrabold text-innov-purple hover:underline">
                         <x-portal.icon name="doc" class="size-4" /> {{ $attachment->original_filename ?? 'Archivo' }}
-                    </a>
+                    </x-portal.file-preview>
                 @endif
             </div>
         @endforeach

@@ -73,7 +73,7 @@
             <h2 class="text-xl font-extrabold text-innov-purple">Recursos que puso tu docente</h2>
             <div class="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 @foreach ($resourceCards as $card)
-                    <x-portal.resource-card wire:key="{{ $card['key'] }}" :type="$card['type']" :name="$card['name']" :meta="$card['meta']" :url="$card['url']" :text="$card['text']" />
+                    <x-portal.resource-card wire:key="{{ $card['key'] }}" :type="$card['type']" :name="$card['name']" :meta="$card['meta']" :url="$card['url']" :text="$card['text']" :file="$card['file']" :kind="$card['kind']" />
                 @endforeach
             </div>
         </section>

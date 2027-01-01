@@ -2,7 +2,7 @@
     Recurso o guía. Un enlace que no sea http(s) nunca llega al href (ver
     Resource::hasHttpUrl()). La guía abre su texto en una ventana.
 --}}
-@props(['type', 'name', 'meta', 'url' => null, 'text' => null])
+@props(['type', 'name', 'meta', 'url' => null, 'text' => null, 'file' => null, 'kind' => null])
 @php
     [$box, $icon, $tone, $action] = match ($type) {
         'video' => ['bg-innov-blue-soft', 'video', 'text-innov-blue', 'Ver video'],
@@ -26,6 +26,14 @@
                 <x-portal.button size="md" class="self-end" x-on:click="open = false">Listo</x-portal.button>
             </x-portal.modal>
         </template>
+    @elseif ($url && ($file || $kind === 'youtube'))
+        @php
+            $previews = $kind === 'youtube' || preg_match('/\.(pdf|jpe?g|png|webp|gif)$/i', (string) $file);
+        @endphp
+        <x-portal.file-preview :url="$url" :name="$name" :file="$file" :kind="$kind"
+            class="mt-auto inline-flex w-fit items-center justify-center rounded-[40px] border border-innov-title px-3.5 py-1.5 text-center text-xs font-extrabold text-innov-title hover:bg-innov-bg max-sm:min-h-11">
+            {{ $previews ? ($kind === 'youtube' ? 'Ver video' : 'Ver') : 'Descargar' }}
+        </x-portal.file-preview>
     @elseif ($url)
         <x-portal.button :href="$url" :navigate="false" variant="secondary" class="mt-auto max-sm:min-h-11" target="_blank" rel="noopener noreferrer" aria-label="{{ $action }}: {{ $name }}">{{ $action }}</x-portal.button>
     @endif

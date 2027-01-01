@@ -163,14 +163,14 @@
                     @if ($attachment->type === 'link')
                         <x-youtube-embed :url="$attachment->url" />
                     @else
-                        <a href="{{ route('submissions.attachments.show', $attachment) }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 text-base font-medium hover:underline">
+                        <x-portal.file-preview :url="route('submissions.attachments.show', $attachment)" :name="$attachment->original_filename ?? 'Archivo'" :file="$attachment->file_path" class="flex w-full items-center gap-3 text-base font-medium hover:underline">
                             @if ($attachment->type === 'photo' && $attachment->isImage())
                                 <img src="{{ route('submissions.attachments.show', $attachment) }}" alt="{{ $attachment->original_filename }}" class="max-h-40 rounded">
                             @else
                                 <x-portal.icon name="doc" class="size-[26px] text-innov-purple" />
                                 <span class="min-w-0 truncate">{{ $attachment->original_filename ?? 'Archivo' }}</span>
                             @endif
-                        </a>
+                        </x-portal.file-preview>
                     @endif
                 </div>
             @endforeach
