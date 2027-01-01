@@ -15,12 +15,16 @@
                 </button>
             @endif
             <ul x-show="open" class="relative flex flex-col gap-1">
-                <span aria-hidden="true" class="absolute top-4 bottom-4 left-[14px] w-px bg-innov-purple"></span>
+                @unless ($section['loose'])
+                    <span aria-hidden="true" class="absolute top-4 bottom-4 left-[14px] w-px bg-innov-purple"></span>
+                @endunless
                 @foreach ($section['items'] as $item)
                     <li>
                         <a href="{{ $item['url'] }}" @if ($item['navigate']) wire:navigate @endif @if ($item['active']) aria-current="page" @endif
-                            @class(['relative flex items-center gap-2 rounded-[5px] py-0.5 pl-2.5 hover:bg-innov-lilac hover:text-innov-purple', 'bg-innov-lilac text-innov-purple' => $item['active'], 'text-innov-muted' => ! $item['active']])>
-                            <span aria-hidden="true" class="size-[9px] shrink-0 rounded-full bg-innov-purple"></span>
+                            @class(['relative flex items-center gap-2 rounded-[5px] py-0.5 pl-2.5 hover:bg-innov-lilac hover:text-innov-purple', 'bg-innov-lilac text-innov-purple' => $item['active'], 'text-innov-muted' => ! $item['active'] && ! $section['loose']])>
+                            @unless ($section['loose'])
+                                <span aria-hidden="true" class="size-[9px] shrink-0 rounded-full bg-innov-purple"></span>
+                            @endunless
                             <x-portal.icon :name="$item['icon']" class="size-[22px]" />
                             {{ $item['label'] }}
                         </a>

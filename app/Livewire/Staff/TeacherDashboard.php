@@ -14,6 +14,7 @@ use App\Modules\Community\Actions\ResolveMonthEventMarksAction;
 use App\Modules\Community\Models\ForumThread;
 use App\Modules\Community\Models\PrivateChatThread;
 use App\Modules\Institution\Models\Cycle;
+use App\Modules\Library\Models\LibraryItem;
 use App\Modules\Shared\Support\PortalNavigation;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
@@ -61,6 +62,7 @@ class TeacherDashboard extends Component
 
         return view('livewire.staff.dashboard', [
             'role' => $this->role,
+            'sie' => $director ? LibraryItem::where('slot', 'sie')->first() : null,
             'monthMarks' => app(ResolveMonthEventMarksAction::class)->execute($user, $this->role),
             'video' => config("innovartec.desktop_videos.{$this->role}"),
             'links' => array_filter([

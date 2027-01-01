@@ -66,4 +66,6 @@
             </x-portal.card>
         @endif
     @endif
+
+    <x-portal.library-card />
 </div>

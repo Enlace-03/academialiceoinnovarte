@@ -33,7 +33,7 @@ final class PortalNavigation
             $items = array_values(array_filter(array_map(fn (array $item) => $this->resolve($item), $section['items'])));
 
             if ($items !== []) {
-                $sections[] = ['title' => $section['title'], 'items' => $items];
+                $sections[] = ['title' => $section['title'], 'loose' => $section['loose'] ?? false, 'items' => $items];
             }
         }
 
@@ -64,11 +64,14 @@ final class PortalNavigation
             return null;
         }
 
+        $params = $item['params'] ?? [];
+        $current = collect($params)->every(fn (string $value, string $key) => request()->route($key) === $value);
+
         return [
             'label' => $item['label'],
             'icon' => $item['icon'],
-            'url' => route($item['route']),
-            'active' => request()->routeIs(...($item['active'] ?? [$item['route']])),
+            'url' => route($item['route'], $params),
+            'active' => $current && request()->routeIs(...($item['active'] ?? [$item['route']])),
             'navigate' => true,
         ];
     }
