@@ -4,48 +4,33 @@ declare(strict_types=1);
 
 namespace App\Livewire\Student;
 
-use App\Modules\Project\Actions\ResolvePendingEvidencesForStudentAction;
+use App\Modules\Project\Actions\ResolveStudentActivitiesAction;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
 /**
- * Calendario de mes con las entregas pendientes del propio estudiante (hito
- * de dashboard enriquecido): sin librería nueva (confirmado en la auditoría
- * previa que package.json no trae ninguna), construido con Blade/Livewire
- * puro + Carbon para la grilla.
- *
- * Reutiliza ResolvePendingEvidencesForStudentAction con $from/$to del mes
- * visible (no el default "desde hoy" que usan PortalHome/MyProjects) --
- * necesario para que un end_date ya pasado DENTRO del mes visible siga
- * apareciendo (la Action ya excluye lo resuelto, así que todo lo que
- * devuelve con due_date pasado es, por definición, "vencido": todavía sin
- * entregar). Sin filtro por proyecto ni eventos institucionales (fuera de
- * alcance de este hito, ver TODO.md).
- *
- * maxWidth (hito de layout ancho, dos columnas): max-w-7xl -- grid
- * grid-cols-1 lg:grid-cols-3 en la vista (calendario 2/3, actividades 1/3,
- * mismo patrón 2:1 que ya usa ProjectShow), más ancho que el max-w-3xl de
- * una sola columna de antes (default de layouts.portal) para que el
- * calendario en sí no encoja al
- * agregarle la columna lateral.
- *
- * $selectedDate === null (por defecto, o al cambiar de mes/deseleccionar):
- * la columna lateral muestra TODAS las entregas pendientes del mes visible,
- * no solo las de un día -- ver monthEntries()/render(). Con un día
- * seleccionado, se filtra a ese día. Lista vacía en cualquiera de los dos
- * casos oculta la columna lateral por completo (sin mensaje "sin entregas"
- * -- decisión explícita de este hito, distinta del mensaje que sí muestra
- * MyProjects para su propio bloque "Próxima entrega").
+ * Calendario de mes con las actividades del propio estudiante
+ * (ResolveStudentActivitiesAction). Una actividad sin fecha no aparece.
+ * Eventos del colegio: llegan con el calendario escolar (E3).
  */
-#[Layout('layouts.portal', ['maxWidth' => 'max-w-7xl'])]
+#[Layout('layouts.portal', ['maxWidth' => 'max-w-[1010px]'])]
 class MyCalendar extends Component
 {
+    /** Orden de los puntos en la celda y en la explicación de colores. */
+    public const KINDS = [
+        'overdue' => ['title' => 'Vencida', 'help' => 'La fecha ya pasó y todavía no entregaste', 'plural' => 'vencidas'],
+        'immediate' => ['title' => 'Inmediata', 'help' => 'Haz la actividad ahora', 'plural' => 'inmediatas'],
+        'upcoming' => ['title' => 'Próxima', 'help' => 'Tienes poco tiempo para entregar', 'plural' => 'próximas'],
+        'delivered' => ['title' => 'Entregada', 'help' => 'Ya completaste la actividad', 'plural' => 'entregadas'],
+    ];
+
     public int $year;
 
     public int $month;
 
+    /** Día con la ventana abierta. */
     public ?string $selectedDate = null;
 
     public function mount(): void
@@ -56,61 +41,63 @@ class MyCalendar extends Component
 
     public function previousMonth(): void
     {
-        $cursor = Carbon::create($this->year, $this->month, 1)->subMonth();
-        $this->year = $cursor->year;
-        $this->month = $cursor->month;
-        $this->selectedDate = null;
+        $this->goTo($this->monthStart()->subMonthNoOverflow());
     }
 
     public function nextMonth(): void
     {
-        $cursor = Carbon::create($this->year, $this->month, 1)->addMonth();
-        $this->year = $cursor->year;
-        $this->month = $cursor->month;
+        $this->goTo($this->monthStart()->addMonthNoOverflow());
+    }
+
+    private function goTo(Carbon $month): void
+    {
+        $this->year = $month->year;
+        $this->month = $month->month;
         $this->selectedDate = null;
     }
 
     public function selectDate(string $date): void
     {
-        $this->selectedDate = $this->selectedDate === $date ? null : $date;
+        $this->selectedDate = $date;
+    }
+
+    public function closeDay(): void
+    {
+        $this->selectedDate = null;
+    }
+
+    private function monthStart(): Carbon
+    {
+        return Carbon::create($this->year, $this->month, 1)->startOfDay();
     }
 
     /**
-     * @return Collection<int, array> todas las entregas pendientes del mes
-     *   visible, ordenadas por fecha -- fuente única para pendingByDate()
-     *   (agrupada, para las marcas del grid) y para el default de
-     *   displayedEntries() (sin agrupar, para la columna lateral).
+     * Actividades con fecha en el mes visible, por fecha, con 'kind': el color
+     * del calendario. Una devuelta toma el color de su fecha.
      */
     public function monthEntries(): Collection
     {
-        $from = Carbon::create($this->year, $this->month, 1)->startOfMonth();
-        $to = $from->copy()->endOfMonth();
+        $action = app(ResolveStudentActivitiesAction::class);
+        $from = $this->monthStart();
 
-        return app(ResolvePendingEvidencesForStudentAction::class)
-            ->execute(auth()->user(), $from, $to);
-    }
-
-    /**
-     * @return Collection<string, Collection<int, array>> indexado por 'Y-m-d'
-     */
-    public function pendingByDate(): Collection
-    {
-        return $this->monthEntries()->groupBy(fn (array $entry) => $entry['due_date']->toDateString());
+        return $action->execute(auth()->user(), from: $from, to: $from->copy()->endOfMonth())
+            ->map(fn (array $a): array => $a + ['kind' => in_array($a['state'], ['delivered', 'graded'], true)
+                ? 'delivered'
+                : $action->dateState($a['due_date'])])
+            ->sortBy(fn (array $a): string => $a['due_date']->toDateString())
+            ->values();
     }
 
     public function render()
     {
-        $monthEntries = $this->monthEntries();
-        $pendingByDate = $monthEntries->groupBy(fn (array $entry) => $entry['due_date']->toDateString());
-
-        $displayedEntries = $this->selectedDate !== null
-            ? ($pendingByDate->get($this->selectedDate) ?? collect())
-            : $monthEntries;
+        $entries = $this->monthEntries();
+        $byDate = $entries->groupBy(fn (array $a): string => $a['due_date']->toDateString());
 
         return view('livewire.student.my-calendar', [
-            'monthStart' => Carbon::create($this->year, $this->month, 1),
-            'pendingByDate' => $pendingByDate,
-            'displayedEntries' => $displayedEntries,
+            'monthStart' => $this->monthStart(),
+            'byDate' => $byDate,
+            'pending' => $entries->where('kind', '!=', 'delivered')->values(),
+            'dayEntries' => $this->selectedDate !== null ? $byDate->get($this->selectedDate) : null,
         ]);
     }
 }
