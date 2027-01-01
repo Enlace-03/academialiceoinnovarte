@@ -42,6 +42,23 @@ final class CreateForumPostAction
     {
         $parentPostId = $data['parent_post_id'] ?? null;
         $photos = $data['photos'] ?? [];
+        $files = array_merge(
+            array_map(fn ($file) => ['type' => 'document', 'file' => $file], array_values($data['documents'] ?? [])),
+            array_map(fn (string $url) => ['type' => 'link', 'url' => $url], array_values(array_filter($data['links'] ?? []))),
+        );
+        $content = trim((string) ($data['content'] ?? ''));
+
+        if ($thread->isClosed()) {
+            throw ValidationException::withMessages(['content' => 'Este foro ya cerró. No recibe respuestas.']);
+        }
+
+        if ($content === '' && $photos === [] && $files === []) {
+            throw ValidationException::withMessages(['content' => 'Escribe algo o adjunta un archivo.']);
+        }
+
+        if (mb_strlen($content) > 2000) {
+            throw ValidationException::withMessages(['content' => 'Máximo 2000 caracteres.']);
+        }
 
         if ($parentPostId !== null) {
             $parentPost = ForumPost::find($parentPostId);
@@ -72,9 +89,9 @@ final class CreateForumPostAction
             }
         }
 
-        if (count($photos) > self::MAX_PHOTOS_PER_POST) {
+        if (count($photos) + count($files) > self::MAX_PHOTOS_PER_POST) {
             throw ValidationException::withMessages([
-                'photos' => 'Máximo '.self::MAX_PHOTOS_PER_POST.' fotos por publicación.',
+                'photos' => 'Máximo '.self::MAX_PHOTOS_PER_POST.' adjuntos por publicación.',
             ]);
         }
 
@@ -85,12 +102,12 @@ final class CreateForumPostAction
         // (No cubre el archivo YA comprimido en disco de una foto anterior
         // del mismo loop si una posterior falla; ese archivo queda
         // huérfano, caso raro y de bajo impacto, aceptado por ahora.)
-        $post = DB::transaction(function () use ($thread, $author, $parentPostId, $data, $photos) {
+        $post = app(StoreCommunityAttachmentsAction::class)->within(fn (StoreCommunityAttachmentsAction $store) => DB::transaction(function () use ($thread, $author, $parentPostId, $content, $photos, $files, $store) {
             $post = ForumPost::create([
                 'forum_thread_id' => $thread->id,
                 'parent_post_id' => $parentPostId,
                 'user_id' => $author->id,
-                'content' => $data['content'],
+                'content' => $content,
             ]);
 
             foreach (array_values($photos) as $order => $photo) {
@@ -103,8 +120,10 @@ final class CreateForumPostAction
                 ]);
             }
 
+            $store->execute($post, $files);
+
             return $post;
-        });
+        }));
 
         event(new ForumPostCreated($post));
 

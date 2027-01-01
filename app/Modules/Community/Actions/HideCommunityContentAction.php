@@ -9,6 +9,7 @@ use App\Modules\Community\Models\ChatMessage;
 use App\Modules\Community\Models\ForumPost;
 use App\Modules\Community\Models\ForumThread;
 use App\Modules\Community\Models\PrivateChatMessage;
+use App\Modules\Community\Models\StaffPostReply;
 
 /**
  * Compartida entre los cuatro tipos de contenido moderable: las cuatro
@@ -20,7 +21,7 @@ use App\Modules\Community\Models\PrivateChatMessage;
  */
 final class HideCommunityContentAction
 {
-    public function execute(ForumThread|ForumPost|ChatMessage|PrivateChatMessage $content, User $moderator): void
+    public function execute(ForumThread|ForumPost|StaffPostReply|ChatMessage|PrivateChatMessage $content, User $moderator): void
     {
         $content->update([
             'is_hidden' => true,

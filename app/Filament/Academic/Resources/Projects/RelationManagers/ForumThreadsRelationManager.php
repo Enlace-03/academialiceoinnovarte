@@ -103,7 +103,7 @@ class ForumThreadsRelationManager extends RelationManager
                         /** @var Project $project */
                         $project = $this->getOwnerRecord();
 
-                        return app(CreateForumThreadAction::class)->execute($project, auth()->user(), $data);
+                        return app(CreateForumThreadAction::class)->execute(auth()->user(), $data, $project);
                     }),
             ])
             ->recordActions([
