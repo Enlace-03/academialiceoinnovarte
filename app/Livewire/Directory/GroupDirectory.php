@@ -7,6 +7,7 @@ namespace App\Livewire\Directory;
 use App\Filament\Academic\Resources\Students\StudentResource;
 use App\Models\User;
 use App\Modules\Community\Models\ChatMessage;
+use App\Modules\Identity\Actions\DeactivateUserAction;
 use App\Modules\Identity\Models\TeacherGradeAssignment;
 use App\Modules\Institution\Models\Cycle;
 use App\Modules\Institution\Models\Group;
@@ -16,6 +17,8 @@ use App\Modules\Shared\Support\PortalNavigation;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
@@ -31,6 +34,37 @@ class GroupDirectory extends Component
     public string $q = '';
 
     public int $perPage = self::PER_PAGE;
+
+    #[Locked]
+    public ?string $deleting = null;
+
+    #[On('directory-updated')]
+    public function refreshList(): void {}
+
+    private function deletable(string $uuid): User
+    {
+        $student = User::query()->where('uuid', $uuid)->active()->role('student')->firstOrFail();
+        $this->authorize('deactivateStudent', $student);
+
+        return $student;
+    }
+
+    public function askDelete(string $uuid): void
+    {
+        $this->deletable($uuid);
+        $this->deleting = $uuid;
+    }
+
+    public function close(): void
+    {
+        $this->deleting = null;
+    }
+
+    public function delete(): void
+    {
+        app(DeactivateUserAction::class)->execute(auth()->user(), $this->deletable((string) $this->deleting));
+        $this->deleting = null;
+    }
 
     public function mount(): void
     {
@@ -108,6 +142,7 @@ class GroupDirectory extends Component
             'groups' => $groups,
             'advancedUrl' => app(PortalNavigation::class)->academicUrl(StudentResource::class),
             'withoutGrade' => $withoutGrade,
+            'toDelete' => $this->deleting ? $this->deletable($this->deleting) : null,
         ]);
     }
 }

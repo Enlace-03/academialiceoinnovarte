@@ -14,12 +14,26 @@
                 <p class="font-extrabold text-innov-purple">Director de grupo: {{ $director->name }}</p>
             @endif
             <div class="flex flex-wrap gap-3">
+                @can('updateStudent', $student)
+                    <x-portal.button size="md" x-on:click="$dispatch('student-form', { uuid: '{{ $student->uuid }}' })" class="max-sm:min-h-11">Editar</x-portal.button>
+                @endcan
+                @can('deactivateStudent', $student)
+                    <x-portal.button variant="danger-outline" size="md" wire:click="askDelete" class="max-sm:min-h-11">Eliminar</x-portal.button>
+                @endcan
                 @if ($canReset)
                     <x-portal.button variant="secondary" size="md" x-on:click="$dispatch('reset-access')" class="max-sm:min-h-11">Restablecer contraseña</x-portal.button>
                 @endif
             </div>
         </div>
     </section>
+
+    @if ($deleting)
+        <x-portal.person-delete title="Eliminar estudiante" :user="$student" :detail="$student->schoolGrade?->name" confirm="delete" />
+    @endif
+
+    @can('updateStudent', $student)
+        <livewire:directory.student-form />
+    @endcan
 
     @if ($canReset)
         <livewire:directory.access-reset :subject="$student->uuid" :key="'acceso-'.$student->id" />

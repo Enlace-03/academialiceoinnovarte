@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire\Directory;
 
 use App\Models\User;
+use App\Modules\Identity\Actions\DeactivateUserAction;
 use App\Modules\Identity\Models\ParentStudent;
 use App\Modules\Identity\Models\TeacherGradeAssignment;
 use App\Modules\Identity\Support\AuthorizationSummary;
@@ -13,6 +14,7 @@ use App\Modules\Tracking\Actions\AggregateThinkingFieldProgressAction;
 use App\Modules\Tracking\Models\StudentProgress;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 #[Layout('layouts.portal', ['maxWidth' => 'max-w-[1010px]'])]
@@ -25,6 +27,29 @@ class StudentProfileShow extends Component
     {
         $this->uuid = $user->uuid;
         $this->student();
+    }
+
+    public bool $deleting = false;
+
+    #[On('directory-updated')]
+    public function refreshProfile(): void {}
+
+    public function askDelete(): void
+    {
+        $this->authorize('deactivateStudent', $this->student());
+        $this->deleting = true;
+    }
+
+    public function close(): void
+    {
+        $this->deleting = false;
+    }
+
+    public function delete(): void
+    {
+        $student = $this->student();
+        app(DeactivateUserAction::class)->execute(auth()->user(), $student);
+        $this->redirectRoute('portal.groups', ['grado' => $student->schoolGrade?->level], navigate: true);
     }
 
     private function student(): User

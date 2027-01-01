@@ -2,7 +2,14 @@
 <div class="flex flex-col gap-5">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <x-portal.breadcrumb :items="['Institución' => route('portal.home')]" current="Grupos" />
+        @can('createStudent', \App\Models\User::class)
+            <x-portal.button size="md" x-on:click="$dispatch('student-form', { gradeId: {{ $grade?->id ?? 'null' }} })" class="gap-2 max-sm:min-h-11"><x-portal.icon name="plus" class="size-3" /> Agregar estudiante</x-portal.button>
+        @endcan
     </div>
+
+    @if (session('directory-notice'))
+        <p role="status" class="rounded-[10px] border border-innov-orange bg-[#fff6e6] px-4 py-3 font-medium">{{ session('directory-notice') }}</p>
+    @endif
 
     @if (! $grade)
         <x-portal.empty-state>Todavía no hay grados activos.</x-portal.empty-state>
@@ -61,7 +68,7 @@
                                 <th scope="col" class="w-12 px-3 py-2">#</th>
                                 <th scope="col" class="px-3 py-2">Estudiante</th>
                                 <th scope="col" class="px-3 py-2">Acudiente</th>
-                                <th scope="col" class="w-32 px-3 py-2">Perfil</th>
+                                <th scope="col" class="w-52 px-3 py-2">Acciones</th>
                             </tr>
                         </thead>
                         <tbody class="max-sm:block">
@@ -72,6 +79,12 @@
                                     <td class="break-words px-3 py-2.5 text-sm text-innov-muted max-sm:block max-sm:py-1">{{ $student->primaryGuardian()?->name ?? 'Sin acudiente' }}</td>
                                     <td class="px-3 py-2.5 max-sm:block max-sm:py-1">
                                         <a href="{{ route('portal.students.show', $student) }}" wire:navigate class="inline-flex min-h-11 items-center text-sm font-extrabold text-innov-purple sm:min-h-0" aria-label="Ver perfil de {{ $student->name }}">Ver perfil</a>
+                                        @can('updateStudent', $student)
+                                            <button type="button" x-on:click="$dispatch('student-form', { uuid: '{{ $student->uuid }}' })" class="ml-2 min-h-11 cursor-pointer text-sm font-extrabold text-innov-title sm:min-h-0" aria-label="Editar a {{ $student->name }}">Editar</button>
+                                        @endcan
+                                        @can('deactivateStudent', $student)
+                                            <button type="button" wire:click="askDelete('{{ $student->uuid }}')" class="ml-2 min-h-11 cursor-pointer text-sm font-extrabold text-innov-red sm:min-h-0" aria-label="Eliminar a {{ $student->name }}">Eliminar</button>
+                                        @endcan
                                     </td>
                                 </tr>
                             @endforeach
@@ -85,4 +98,12 @@
             </section>
         </div>
     @endif
+
+    @if ($toDelete)
+        <x-portal.person-delete title="Eliminar estudiante" :user="$toDelete" :detail="$toDelete->schoolGrade?->name" confirm="delete" />
+    @endif
+
+    @can('createStudent', \App\Models\User::class)
+        <livewire:directory.student-form />
+    @endcan
 </div>
