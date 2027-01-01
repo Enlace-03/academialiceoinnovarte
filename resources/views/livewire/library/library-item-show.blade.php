@@ -28,14 +28,14 @@
     @endif
 
     @if ($item->type === 'documento' && $item->isPdf())
-        <x-portal.pdf-viewer :url="$fileUrl" :name="$item->original_filename" wire:key="pdf-{{ $item->id }}-{{ $item->updated_at?->timestamp }}">
+        <x-portal.pdf-viewer :url="$fileUrl" :name="$item->fileNameFor($viewer)" wire:key="pdf-{{ $item->id }}-{{ $item->updated_at?->timestamp }}">
             <x-portal.library-actions :item="$item" />
             <x-portal.button :href="$fileUrl.'?descargar=1'" :navigate="false" size="md" class="gap-2 max-sm:min-h-11"><x-portal.icon name="download" class="size-4" /> Descargar</x-portal.button>
         </x-portal.pdf-viewer>
     @elseif ($item->type === 'documento')
         <div class="flex flex-col items-center gap-3 rounded-[10px] border border-innov-ink bg-white p-8 text-center">
             <x-portal.icon name="doc" class="size-14 text-innov-orange" />
-            <p class="text-lg font-extrabold break-all">{{ $item->original_filename }}</p>
+            <p class="text-lg font-extrabold break-all">{{ $item->fileNameFor($viewer) }}</p>
             <p class="text-base font-medium">Este tipo de archivo se abre en tu equipo.</p>
         </div>
     @elseif ($item->type === 'video')

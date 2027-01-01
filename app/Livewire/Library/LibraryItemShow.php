@@ -21,6 +21,10 @@ class LibraryItemShow extends Component
     #[Locked]
     public string $uuid;
 
+    /** Versión que está en pantalla: solo se aprueba lo que se vio. */
+    #[Locked]
+    public string $seen = '';
+
     public bool $rejecting = false;
 
     public string $note = '';
@@ -56,7 +60,7 @@ class LibraryItemShow extends Component
         Gate::authorize('view', $item);
         abort_unless(auth()->user()->checkPermissionTo('library.review'), 403);
 
-        app(ReviewLibraryItemAction::class)->execute(auth()->user(), $item, $approved, $this->note);
+        app(ReviewLibraryItemAction::class)->execute(auth()->user(), $item, $approved, $this->note, $this->seen);
 
         session()->flash('library-notice', $approved ? 'Lo aprobaste y ya está publicado.' : 'Le avisamos al estudiante qué debe cambiar.');
 
@@ -85,6 +89,7 @@ class LibraryItemShow extends Component
         }
 
         Gate::authorize('view', $item);
+        $this->seen = $item->contentVersion();
 
         return view('livewire.library.library-item-show', [
             'item' => $item,

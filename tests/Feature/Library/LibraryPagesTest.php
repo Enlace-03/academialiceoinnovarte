@@ -105,4 +105,36 @@ class LibraryPagesTest extends LibraryTestCase
             ->assertRedirect(route('portal.library.list', 'links'));
         $this->assertSoftDeleted($own);
     }
+
+    public function test_only_the_version_on_screen_is_approved(): void
+    {
+        $item = LibraryItem::factory()->fromStudent($this->user('student'))->create();
+        $this->actingAs($this->user('teacher'));
+        $page = Livewire::test(LibraryItemShow::class, ['item' => $item->uuid]);
+
+        $item->update(['url' => 'https://otra.example/cosa']);
+        $page->call('approve')->assertHasErrors('review')->assertNoRedirect();
+        $this->assertSame('en_revision', $item->fresh()->status);
+
+        // El error vuelve a dibujar la página con lo nuevo: ahora sí lo vio.
+        $page->assertSee('otra.example')->call('approve')->assertHasNoErrors();
+        $this->assertSame('publicado', $item->fresh()->status);
+    }
+
+    public function test_a_file_name_does_not_reveal_another_familys_child(): void
+    {
+        $student = $this->user('student');
+        Storage::disk('local')->put('library/a.pdf', '%PDF-1.4');
+        $item = LibraryItem::factory()->fromStudent($student)->create([
+            'type' => 'documento', 'title' => 'Aves', 'status' => 'publicado', 'for_families' => true, 'url' => null,
+            'file_path' => 'library/a.pdf', 'mime_type' => 'application/pdf', 'original_filename' => 'Tarea Secreto.pdf',
+        ]);
+        $download = route('library.file', $item->uuid).'?descargar=1';
+
+        $this->actingAs($this->user('parent'));
+        $this->get(route('portal.library.show', $item->uuid))->assertOk()->assertDontSee('Secreto')->assertSee('Aves.pdf');
+        $this->assertStringNotContainsString('Secreto', $this->get($download)->assertOk()->headers->get('Content-Disposition'));
+
+        $this->actingAs($student)->get(route('portal.library.show', $item->uuid))->assertSee('Tarea Secreto.pdf');
+    }
 }

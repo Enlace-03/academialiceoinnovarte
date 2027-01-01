@@ -109,6 +109,29 @@ class LibraryItem extends Model
         });
     }
 
+    /** Cambia si cambia algo de lo que revisa el docente. */
+    public function contentVersion(): string
+    {
+        return sha1(json_encode($this->only([
+            'title', 'description', 'performer', 'lyrics', 'url', 'file_path', 'for_teachers', 'for_students', 'for_families',
+        ])));
+    }
+
+    /** Trabajo de un estudiante que no es hijo de este acudiente. */
+    private function hidesAuthorFrom(User $viewer): bool
+    {
+        return $this->author_kind === 'estudiante' && $this->created_by_user_id !== $viewer->id
+            && $viewer->hasRole('parent') && ! $viewer->children()->whereKey($this->created_by_user_id)->exists();
+    }
+
+    /** El nombre del archivo suele llevar el del estudiante: a otras familias les llega el título. */
+    public function fileNameFor(User $viewer): string
+    {
+        return $this->hidesAuthorFrom($viewer)
+            ? $this->title.'.'.pathinfo((string) $this->file_path, PATHINFO_EXTENSION)
+            : (string) $this->original_filename;
+    }
+
     /** Un acudiente nunca recibe el nombre de un estudiante que no sea su hijo. */
     public function authorLabel(User $viewer): string
     {
@@ -122,7 +145,7 @@ class LibraryItem extends Model
             return 'el colegio';
         }
 
-        if ($this->author_kind === 'estudiante' && $viewer->hasRole('parent') && ! $viewer->children()->whereKey($author->id)->exists()) {
+        if ($this->hidesAuthorFrom($viewer)) {
             $grade = $author->schoolGrade?->name;
 
             return $grade !== null ? "Estudiante de {$grade}" : 'un estudiante';

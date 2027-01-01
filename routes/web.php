@@ -211,7 +211,7 @@ Route::get('/biblioteca/recurso/{item:uuid}/archivo', function (LibraryItem $ite
     $inline = $item->isPdf() || str_starts_with((string) $item->mime_type, 'image/') || str_starts_with((string) $item->mime_type, 'audio/');
 
     return request()->boolean('descargar') || ! $inline
-        ? response()->download($path, SafeDownloadName::for($item->original_filename), ['Content-Type' => $item->mime_type])
+        ? response()->download($path, SafeDownloadName::for($item->fileNameFor(auth()->user())), ['Content-Type' => $item->mime_type])
         : response()->file($path, ['Content-Type' => $item->mime_type]);
 })->middleware(['auth', 'expire-delivered-session', SandboxPrivateFileResponse::class])->name('library.file');
 
