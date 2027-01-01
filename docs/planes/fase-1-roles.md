@@ -6,11 +6,11 @@ Se puede seguir sin leer la conversación que lo originó.
 - **Figma:** `fileKey = jaM56T0PktVaiRKUWDVpND`
 - **Índice de las 240 pantallas** (id, rol y entrega): `fase-1-pantallas.md`
 - **Detalle por entrega:** `fase-1-entrega-1.md` (fusionada, PR #3), `fase-1-entrega-2.md` (fusionada, PR #4),
-  `fase-1-entrega-3.md` (fusionada, PR #5), `fase-1-entrega-4.md` (revisada, PR #6) y
-  `fase-1-entrega-5.md` (lista para implementar)
-- **Punto de partida de la entrega 5:** `main` con el PR #6 ya fusionado
+  `fase-1-entrega-3.md` (fusionada, PR #5), `fase-1-entrega-4.md` (fusionada, PR #6),
+  `fase-1-entrega-5.md` (fusionada, PR #7) y `fase-1-entrega-6.md` (lista para implementar)
+- **Punto de partida de la entrega 6:** `main` con el PR #7 ya fusionado
 
-Cada entrega es una rama y un PR. Antes de empezar las entregas 6 a 10 hay que escribir su
+Cada entrega es una rama y un PR. Antes de empezar las entregas 7 a 10 hay que escribir su
 detalle (`fase-1-entrega-N.md`) con el mismo formato que la primera.
 
 ## 1. Qué hay en Figma
@@ -101,7 +101,7 @@ Al resolverse una decisión, pasarla a la tabla de arriba con su fecha.
 | Docente y grados | `teacher_grade_assignments`: docente, grado, director de grupo, año. Tabla **nueva**: `teacher_assignments` va por materia y grupo, no tiene datos ni código, y se deja quieta. Título, biografía y campo de pensamiento en `teacher_profiles`. Detalle en `fase-1-entrega-5.md`, sección 3 | E5 |
 | Permisos del acudiente | `data_authorizations`, para estudiantes y docentes: de quién, quién autoriza, tipo (`imagen`, `informacion`, `datos`, `publicacion`), si autoriza y quién registró; cada cambio es una fila nueva. Los `datos` de un estudiante se leen de `DataTreatmentConsent`, que sigue siendo el registro legal | E5 |
 | Proyectos | En `projects`: `type` (`abp`, `taller`, `catedra`; por defecto `abp`), `school_grade_id` nullable (vacío = todo el ciclo, como hoy), fechas, portada, `rubric_id` | E6 |
-| Actividades | Una actividad de Figma = **una fase + una evidencia esperada**. En `expected_evidences`: `accepted_formats` (JSON) y `due_date` | E6 |
+| Actividades | Una actividad de Figma = una evidencia esperada. `projects.structure`: `libre` (una fase por actividad) o `fases` (las cuatro institucionales); se mantienen las dos hasta que el colegio decida. En `expected_evidences`: `accepted_formats` (JSON) y `due_date` | E6 |
 | Borrador de entrega | Estado `draft` en `submissions`. "Anular entrega" vuelve a `draft` si no está calificada. Un borrador no cuenta ni lo ve nadie más: lista de lugares en `fase-1-entrega-2.md`, sección 3.3 | E2 |
 | Rúbricas | En `rubrics`: autor, tipo, ciclo, grado, periodo, orientaciones | E6 |
 | Foros y mesas | En `forum_threads`: `kind` (`proyecto`, `abierto`, `mesa`), `project_id` pasa a nullable, descripción, portada, `closes_at`, audiencia. Reutiliza respuestas, "me gusta", fotos y moderación | E7 |
@@ -157,7 +157,8 @@ Mensajes es nuevo del todo (E8). Sigue siendo de solo lectura en lo académico.
 en Actions, así que E6 es sobre todo interfaz. "Crear proyecto" de Figma es más corto que el de hoy:
 los campos que no están (propósito, impacto, semanas) quedan opcionales y se editan en `/academia`.
 La rúbrica es una por proyecto y se copia a la evidencia de cada actividad; la evaluación sigue
-siendo por entrega, y la valoración general usa `Evaluation::consolidatedLevel()` (`TODO.md` #11).
+siendo por entrega. El docente elige la valoración general; si no la elige, vale el cálculo de
+`Evaluation::consolidatedLevel()` (`TODO.md` #11). Detalle en `fase-1-entrega-6.md`, sección 3.7.
 
 **Directivos.** Casi todo es nuevo: docentes, publicaciones, eventos, metas y documentos. Su menú
 de Figma no tiene mesas ni recursos pedagógicos, aunque sí los ven dentro de la biblioteca.
