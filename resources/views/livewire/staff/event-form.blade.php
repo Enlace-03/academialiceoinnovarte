@@ -126,22 +126,9 @@
         <div class="flex flex-col gap-1">
             <p class="{{ $label }}">Foto, video, archivo o link</p>
             <div class="grid gap-3 sm:grid-cols-2">
-                {{-- El input no puede salir del DOM: sin él, el aviso de "subida terminada" no llega al formulario. --}}
-                <div class="grid min-w-0">
-                    <input id="evento-archivo" type="file" wire:model="upload" accept="image/*,.pdf,.docx,.xlsx,.pptx" class="peer sr-only">
-                    @if ($currentFile)
-                        <div class="flex min-w-0 items-center gap-3 rounded-[10px] border border-innov-purple bg-innov-purple-soft px-3.5 py-3">
-                            <x-portal.icon name="doc" class="size-6 text-innov-purple" />
-                            <span class="min-w-0 flex-1 truncate text-base font-medium">{{ $currentFile }}</span>
-                            <button type="button" wire:click="discardFile" x-on:click="document.getElementById('evento-archivo').value = ''"
-                                aria-label="Quitar archivo" class="text-2xl leading-none text-innov-muted hover:text-innov-ink">&times;</button>
-                        </div>
-                    @else
-                        <label for="evento-archivo" class="flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-dashed border-innov-purple bg-innov-drop px-3.5 py-3 text-base font-extrabold text-innov-purple peer-focus-visible:outline-2 peer-focus-visible:outline-innov-purple">
-                            <x-portal.icon name="image" class="size-6" /> Subir foto o archivo
-                        </label>
-                    @endif
-                </div>
+                <x-portal.dropzone id="evento-archivo" accept="image/*,.pdf,.docx,.xlsx,.pptx" :current="$currentFile">
+                    <x-portal.icon name="image" class="size-6" /> Subir foto o archivo
+                </x-portal.dropzone>
                 <div class="flex min-w-0 items-center gap-2 rounded-[10px] border border-innov-muted px-3.5">
                     <x-portal.icon name="link" class="size-[18px] text-innov-purple" />
                     <input type="url" wire:model="link" placeholder="O pega un link" aria-label="Link" class="min-h-14 min-w-0 flex-1 text-base font-medium">
