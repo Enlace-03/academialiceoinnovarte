@@ -37,6 +37,13 @@ class Rubric extends Model
         return ['uuid'];
     }
 
+    public function hasEvaluations(): bool
+    {
+        return EvaluationResult::query()
+            ->whereIn('rubric_criterion_id', $this->criteria()->withTrashed()->pluck('id'))
+            ->exists();
+    }
+
     public function createdBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by_user_id');

@@ -85,6 +85,7 @@ class NotificationActionUrlTest extends TestCase
         $evidence = ExpectedEvidence::factory()->create(['phase_id' => $phase->id]);
         $submission = Submission::factory()->create(['expected_evidence_id' => $evidence->id, 'student_id' => $student->id]);
         $criterion = RubricCriterion::factory()->create();
+        $submission->expectedEvidence->update(['rubric_id' => $criterion->rubric_id]);
         $level = RubricLevel::where('key', 'logro_esperado')->firstOrFail();
 
         Notification::fake();
@@ -110,6 +111,7 @@ class NotificationActionUrlTest extends TestCase
         $evidence = ExpectedEvidence::factory()->create(['phase_id' => $phase->id]);
         $submission = Submission::factory()->create(['expected_evidence_id' => $evidence->id, 'student_id' => $student->id]);
         $criterion = RubricCriterion::factory()->create();
+        $submission->expectedEvidence->update(['rubric_id' => $criterion->rubric_id]);
         $level = RubricLevel::where('key', 'logro_esperado')->firstOrFail();
 
         Notification::fake();

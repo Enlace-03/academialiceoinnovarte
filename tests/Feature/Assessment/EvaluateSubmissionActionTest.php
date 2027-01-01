@@ -24,6 +24,7 @@ class EvaluateSubmissionActionTest extends TestCase
         $teacher = User::factory()->create();
         $student = User::factory()->create();
         $criterion = RubricCriterion::factory()->create();
+        $submission->expectedEvidence->update(['rubric_id' => $criterion->rubric_id]);
         $level = RubricLevel::where('key', 'inicio')->firstOrFail();
 
         $action = app(EvaluateSubmissionAction::class);
@@ -43,6 +44,7 @@ class EvaluateSubmissionActionTest extends TestCase
         $submission = Submission::factory()->create();
         $teacher = User::factory()->create();
         $criterion = RubricCriterion::factory()->create();
+        $submission->expectedEvidence->update(['rubric_id' => $criterion->rubric_id]);
         $levelLow = RubricLevel::where('key', 'inicio')->firstOrFail();
         $levelHigh = RubricLevel::where('key', 'logro_destacado')->firstOrFail();
 
@@ -85,6 +87,7 @@ class EvaluateSubmissionActionTest extends TestCase
         $submission = Submission::factory()->create(['status' => 'submitted']);
         $teacher = User::factory()->create();
         $criterion = RubricCriterion::factory()->create();
+        $submission->expectedEvidence->update(['rubric_id' => $criterion->rubric_id]);
         $level = RubricLevel::first();
 
         app(EvaluateSubmissionAction::class)->execute($teacher, $submission, [$criterion->id => $level->id]);

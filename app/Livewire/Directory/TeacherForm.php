@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Modules\Identity\Actions\CreateTeacherAction;
 use App\Modules\Identity\Actions\SendAccessCredentialsAction;
 use App\Modules\Identity\Actions\SetProfilePhotoAction;
+use App\Modules\Identity\Actions\SetTeacherPermissionAction;
 use App\Modules\Identity\Actions\UpdateTeacherAction;
 use App\Modules\Identity\Support\AccessEntry;
 use App\Modules\Institution\Models\Cycle;
@@ -46,6 +47,8 @@ class TeacherForm extends Component
     public string $directorGradeId = '';
 
     public string $bio = '';
+
+    public bool $canChangeOthersRubrics = false;
 
     /** @var \Livewire\Features\SupportFileUploads\TemporaryUploadedFile|null */
     public $photo = null;
@@ -86,6 +89,7 @@ class TeacherForm extends Component
             $this->thinkingFieldId = (string) $teacher->teacherProfile?->thinking_field_id;
             $this->gradeIds = $assignments->pluck('school_grade_id')->map(fn ($id) => (string) $id)->values()->all();
             $this->directorGradeId = (string) $assignments->firstWhere('is_director', true)?->school_grade_id;
+            $this->canChangeOthersRubrics = $teacher->hasDirectPermission('rubrics.update.all');
         }
 
         $this->open = true;
@@ -141,6 +145,10 @@ class TeacherForm extends Component
             app(UpdateTeacherAction::class)->execute(auth()->user(), $teacher, $data);
         }
 
+        if (SetTeacherPermissionAction::canGrant(auth()->user(), 'rubrics.update.all')) {
+            app(SetTeacherPermissionAction::class)->execute(auth()->user(), $teacher, 'rubrics.update.all', $this->canChangeOthersRubrics);
+        }
+
         // La foto va aparte: si falla, la persona queda guardada y se puede reintentar.
         if ($this->photo !== null) {
             try {
@@ -174,6 +182,7 @@ class TeacherForm extends Component
         return view('livewire.directory.teacher-form', [
             'access' => $this->access,
             'photoWarning' => $this->photoWarning,
+            'canGrantRubrics' => $this->open && SetTeacherPermissionAction::canGrant(auth()->user(), 'rubrics.update.all'),
             'cycles' => $this->open ? Cycle::query()->orderBy('order')->with(['schoolGrades' => fn ($g) => $g->where('is_active', true)->orderBy('level')])->get() : collect(),
             'fields' => $this->open ? ThinkingField::query()->orderBy('order')->get() : collect(),
         ]);

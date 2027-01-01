@@ -61,6 +61,13 @@
                     @error('bio') <p class="{{ $error }}" role="alert">{{ $message }}</p> @enderror
                 </div>
 
+                @if ($canGrantRubrics)
+                    <label class="flex min-h-11 items-center gap-3 text-base font-medium">
+                        <input type="checkbox" wire:model="canChangeOthersRubrics" class="size-5 shrink-0 accent-innov-purple">
+                        Puede cambiar rúbricas de otros docentes
+                    </label>
+                @endif
+
                 <div class="flex flex-col gap-1">
                     <label for="docente-foto" class="{{ $label }}">Foto</label>
                     <input id="docente-foto" type="file" wire:model="photo" accept="image/jpeg,image/png,image/webp" class="{{ $field }}">

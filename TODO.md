@@ -100,6 +100,8 @@ Backlog centralizado de deuda técnica y trabajo diferido conscientemente. Cada 
 
 ## 11. Criterio de desempate de `Evaluation::consolidatedLevel()` (Hito 2)
 
+**Actualización (entrega 6, fase 1):** el docente puede elegir una valoración general (`evaluations.overall_level_id`). Si existe, manda sobre el cálculo por moda: en `consolidatedLevel()`, y en el nivel del proyecto y el boletín cada criterio cuenta con ese nivel (`COALESCE`). Sin elegirla (p. ej. desde `/academia`), todo se calcula como antes.
+
 **Estado:** ✅ decisión de diseño tomada y probada — documentada aquí para que no quede solo en el docblock del método.
 
 **Contexto:** el nivel consolidado de una evaluación (insumo que Tracking va a consumir para progreso/boletín, no expuesto en ningún reporte todavía) se calcula como la **moda** de los niveles de sus `EvaluationResult`. Cuando hay empate entre dos o más niveles con el mismo conteo (ej. 2 criterios en "Logro esperado" y 2 en "Logro destacado"), **gana el nivel más bajo** de los empatados — criterio conservador, no el más favorable al estudiante. Cubierto por `ConsolidatedLevelTest::test_a_tie_is_resolved_by_the_lowest_level`.
@@ -337,6 +339,8 @@ En ambos casos, la propia documentación de la regla ya lo advierte (`GroupRequi
 **Cuándo retomarlo:** si en el uso real aparecen rúbricas con varios criterios y retroalimentación de docentes/estudiantes de que cuesta encontrar el criterio más débil sin expandir todo. Requiere decidir el criterio de "peor" cuando hay empate en el nivel más bajo (mismo tipo de decisión que ya tomó `Evaluation::consolidatedLevel()`, ver punto #11 — no asumir que se resuelve igual sin pensarlo).
 
 ## 30. Hito de Boletines (parcial/final/retiro) — pendiente, incluye nivel cualitativo agregado por campo de pensamiento
+
+**Actualización (entrega 6, fase 1):** el docente puede elegir una valoración general (`evaluations.overall_level_id`). Si existe, manda sobre el cálculo por moda: en `consolidatedLevel()`, y en el nivel del proyecto y el boletín cada criterio cuenta con ese nivel (`COALESCE`). Sin elegirla (p. ej. desde `/academia`), todo se calcula como antes.
 
 **Estado:** no iniciado — mencionado explícitamente al cerrar el hito de progreso agregado por campo de pensamiento (Hito 4b) para que quede anotado antes de perderse.
 

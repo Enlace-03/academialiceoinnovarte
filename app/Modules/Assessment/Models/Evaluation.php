@@ -77,10 +77,13 @@ class Evaluation extends Model
             return $this->overallLevel;
         }
 
-        $counts = $this->results()
-            ->selectRaw('rubric_level_id, COUNT(*) as total')
-            ->groupBy('rubric_level_id')
-            ->pluck('total', 'rubric_level_id');
+        // Con 'results' ya cargado no consulta (listas de estudiantes).
+        $counts = $this->relationLoaded('results')
+            ? $this->results->countBy('rubric_level_id')
+            : $this->results()
+                ->selectRaw('rubric_level_id, COUNT(*) as total')
+                ->groupBy('rubric_level_id')
+                ->pluck('total', 'rubric_level_id');
 
         if ($counts->isEmpty()) {
             return null;

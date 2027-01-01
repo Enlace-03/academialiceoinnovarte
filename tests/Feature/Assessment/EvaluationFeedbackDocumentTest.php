@@ -56,6 +56,7 @@ class EvaluationFeedbackDocumentTest extends TestCase
         $this->teacher = User::factory()->create()->assignRole('teacher');
         $this->submission = Submission::factory()->create();
         $this->criterion = RubricCriterion::factory()->create();
+        $this->submission->expectedEvidence->update(['rubric_id' => $this->criterion->rubric_id]);
         $this->level = RubricLevel::where('key', 'logro_esperado')->firstOrFail();
     }
 
@@ -162,6 +163,7 @@ class EvaluationFeedbackDocumentTest extends TestCase
         $criterion = RubricCriterion::factory()->for($rubric)->create();
         $evidence = ExpectedEvidence::factory()->for($project->phases()->first())->create(['rubric_id' => $rubric->id]);
         $submission = Submission::factory()->create(['expected_evidence_id' => $evidence->id]);
+        $submission->expectedEvidence->update(['rubric_id' => $criterion->rubric_id]);
 
         $manager = Livewire::test(ExpectedEvidencesRelationManager::class, [
             'ownerRecord' => $project,
