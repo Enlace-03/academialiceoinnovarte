@@ -4,8 +4,8 @@
     <x-portal.breadcrumb :items="['Proyectos' => route('parent.projects.index', ['hijo' => $child->uuid])]" :current="$project->title" />
 
     <section class="flex flex-col gap-6 rounded-[10px] border border-innov-ink bg-white p-5 md:flex-row">
-        <img src="{{ asset('images/innovartec/portal/proyecto-portada.webp') }}" alt=""
-            class="h-40 w-full shrink-0 rounded-[10px] object-cover md:h-[180px] md:w-[300px]">
+        <x-portal.project-cover :project="$project"
+            class="h-40 w-full rounded-[10px] md:h-[180px] md:w-[300px]" />
         <div class="flex min-w-0 flex-1 flex-col items-start gap-2">
             <x-portal.status-chip :tone="$summary->finished ? 'green' : 'yellow'">{{ $summary->finished ? 'Terminado' : 'En desarrollo' }}</x-portal.status-chip>
             <h1 class="text-2xl font-extrabold break-words">{{ $project->title }}</h1>
@@ -32,7 +32,9 @@
 
         @foreach ($phases as $phase)
             <div id="fase-{{ $phase->id }}" class="flex scroll-mt-4 flex-col gap-2">
-                <h3 class="text-sm font-extrabold text-innov-muted">{{ $phase->name }}</h3>
+                @if ($project->structure !== 'libre')
+                    <h3 class="text-sm font-extrabold text-innov-muted">{{ $phase->name }}</h3>
+                @endif
                 @foreach ($activities->get($phase->id, []) as $activity)
                     @php $level = $activity['state'] === 'graded' ? $activity['submission']->evaluations->first()?->consolidatedLevel() : null; @endphp
                     <a href="{{ route('parent.child.evidence.show', ['child' => $child, 'project' => $project, 'evidence' => $activity['evidence']]) }}" wire:navigate

@@ -386,7 +386,11 @@ class EvidenceShow extends Component
         $rows = $this->editing ? $this->formRows() : [];
         $deliveredTypes = $submission === null ? [] : SubmissionSummary::typesOf($submission);
 
+        $closed = $this->project->isClosed();
+
         return view('livewire.student.evidence-show', [
+            'closed' => $closed,
+            'formats' => $this->evidence->acceptedFormats(),
             'submission' => $submission,
             'evidenceState' => $this->evidenceState(),
             'resultsByCriterion' => $this->resultsByCriterion(),

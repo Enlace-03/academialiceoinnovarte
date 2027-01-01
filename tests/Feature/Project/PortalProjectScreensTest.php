@@ -21,6 +21,7 @@ use App\Modules\Institution\Models\Cycle;
 use App\Modules\Institution\Models\Institution;
 use App\Modules\Institution\Models\SchoolGrade;
 use App\Modules\Institution\Models\ThinkingField;
+use App\Modules\Library\Models\LibraryItem;
 use App\Modules\Project\Models\ExpectedEvidence;
 use App\Modules\Project\Models\Project;
 use Database\Seeders\RolePermissionSeeder;
@@ -266,5 +267,29 @@ class PortalProjectScreensTest extends TestCase
         $rubric = Rubric::query()->where('name', 'Nueva')->firstOrFail();
         Livewire::test(RubricIndex::class)->call('askDelete', $rubric->uuid)->call('delete');
         $this->assertTrue($rubric->fresh()->trashed());
+    }
+
+    public function test_the_student_sees_cover_materials_and_only_accepted_formats(): void
+    {
+        $guide = LibraryItem::factory()->create([
+            'slot' => 'abp:3:1', 'status' => LibraryItem::PUBLISHED, 'mime_type' => 'application/pdf',
+            'file_path' => 'library/guia.pdf', 'for_students' => false, 'for_families' => false,
+        ]);
+        $project = $this->created();
+        $project->update(['guide_item_id' => $guide->id]);
+        $evidence = ExpectedEvidence::query()->where('description', 'Exponer')->first();
+
+        $this->assertTrue($this->student->can('view', $guide));
+        $this->assertFalse(User::factory()->create()->assignRole('student')->can('view', $guide));
+
+        $this->actingAs($this->student);
+        $this->get(route('student.projects.show', $project->uuid))->assertOk()->assertSee('Guía de la institución');
+        $this->get(route('student.evidence.show', [$project, $evidence]))
+            ->assertOk()->assertSee('Puedes entregar: foto o link.')->assertDontSee('Escribe aquí tu respuesta');
+        $this->get(route('student.projects.index'))->assertOk()->assertSee('ABP');
+
+        $this->travelTo('2027-04-02 15:00:00');
+        $this->get(route('student.evidence.show', [$project, $evidence]))
+            ->assertOk()->assertSee('Este proyecto cerró el 30 de marzo.')->assertDontSee('Lo que vas a entregar');
     }
 }

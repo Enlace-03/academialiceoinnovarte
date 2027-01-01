@@ -136,7 +136,7 @@ class ChildProjectShow extends Component
             'activities' => $activities->groupBy(fn (array $a): int => $a['phase']->id),
             'summary' => ProjectActivitySummary::from($activities),
             'comments' => TeacherComments::from($activities),
-            'resourceCards' => ProjectResourceCards::from($phases),
+            'resourceCards' => ProjectResourceCards::from($this->project, $phases),
             'progressSummary' => $this->progressSummary(),
         ]);
     }

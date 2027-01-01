@@ -11,7 +11,7 @@
         {{-- Columna izquierda: instrucciones + rúbrica (solo lectura) --}}
         <div class="rounded-[10px] border border-innov-ink bg-white p-5 space-y-4">
             <div>
-                <h2 class="font-semibold text-innov-purple">{{ $evidence->phase->name }}</h2>
+                <h2 class="font-semibold text-innov-purple">{{ $project->structure === 'libre' ? $evidence->description : $evidence->phase->name }}</h2>
                 @if ($evidence->phase->description)
                     <p class="text-sm text-gray-600 mt-1">{{ $evidence->phase->description }}</p>
                 @endif

@@ -8,13 +8,13 @@
 
     <section class="flex flex-col gap-3.5 rounded-[10px] border border-innov-ink bg-white p-5">
         <div class="flex flex-col gap-3.5 sm:flex-row sm:gap-5">
-            <img src="{{ asset('images/innovartec/portal/proyecto-portada.webp') }}" alt=""
-                class="h-40 w-full shrink-0 rounded-[10px] object-cover sm:h-[196px] sm:w-[170px]">
+            <x-portal.project-cover :project="$project"
+                class="h-40 w-full rounded-[10px] sm:h-[196px] sm:w-[170px]" />
 
             <div class="flex min-w-0 flex-1 flex-col gap-3.5 xl:flex-row">
                 <div class="flex min-w-0 flex-1 flex-col items-start gap-2">
                     <div class="flex flex-wrap gap-2">
-                        <x-portal.status-chip tone="lilac">ABP</x-portal.status-chip>
+                        <x-portal.project-type-chip :type="$project->type" />
                         @if ($chip)
                             <x-portal.status-chip :tone="$chip['tone']">{{ $chip['label'] }}</x-portal.status-chip>
                         @endif
@@ -90,7 +90,9 @@
 
             @foreach ($phases as $phase)
                 <div id="fase-{{ $phase->id }}" class="flex flex-col gap-2">
-                    <h3 class="text-sm font-extrabold text-innov-muted">{{ $phase->name }}</h3>
+                    @if ($project->structure !== 'libre')
+                        <h3 class="text-sm font-extrabold text-innov-muted">{{ $phase->name }}</h3>
+                    @endif
 
                     @foreach ($activities->get($phase->id, []) as $activity)
                         @php
