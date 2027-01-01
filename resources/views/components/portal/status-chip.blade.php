@@ -11,4 +11,4 @@
         'blue' => 'bg-innov-blue-soft',
     ];
 @endphp
-<span {{ $attributes->class(['w-fit rounded-[20px] px-3 py-0.5 text-sm font-extrabold text-innov-ink', $tones[$tone] ?? $tones['gray']]) }}>{{ $slot }}</span>
+<span {{ $attributes->class(['w-fit max-w-full shrink-0 rounded-[20px] px-3 py-0.5 text-sm font-extrabold text-innov-ink', $tones[$tone] ?? $tones['gray']]) }}>{{ $slot }}</span>
