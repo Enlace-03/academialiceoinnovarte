@@ -31,6 +31,8 @@
                 </a>
             @endforeach
         </div>
+
+        @include('livewire.library.home-official')
     @endif
 
     @include('livewire.library.partials-windows')

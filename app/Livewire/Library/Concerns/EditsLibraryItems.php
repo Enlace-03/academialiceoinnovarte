@@ -6,6 +6,7 @@ namespace App\Livewire\Library\Concerns;
 
 use App\Modules\Library\Actions\DeleteLibraryItemAction;
 use App\Modules\Library\Models\LibraryItem;
+use App\Modules\Library\Support\LibrarySlots;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
@@ -24,6 +25,31 @@ trait EditsLibraryItems
     public ?string $deleting = null;
 
     public ?string $notice = null;
+
+    /** Ventana de PDF oficial: ['slot' => ?string, 'section' => ?string, 'replace' => ?uuid]. */
+    #[Locked]
+    public ?array $official = null;
+
+    public function uploadOfficial(?string $slot = null, ?string $section = null): void
+    {
+        Gate::authorize('manageOfficial', LibraryItem::class);
+
+        $section = $slot !== null ? LibrarySlots::sectionOf($slot) : $section;
+        abort_unless($section !== null, 404);
+
+        $this->closeLibraryWindows();
+        $this->official = ['slot' => $slot, 'section' => $section, 'replace' => null];
+    }
+
+    public function replace(string $uuid): void
+    {
+        $item = $this->findItem($uuid);
+        Gate::authorize('update', $item);
+        abort_unless($item->isOfficial(), 404);
+
+        $this->closeLibraryWindows();
+        $this->official = ['slot' => $item->slot, 'section' => $item->section, 'replace' => $item->uuid];
+    }
 
     public function create(): void
     {
@@ -59,6 +85,7 @@ trait EditsLibraryItems
     public function closeForm(): void
     {
         $this->editing = null;
+        $this->official = null;
     }
 
     public function delete(): void
@@ -91,6 +118,7 @@ trait EditsLibraryItems
     {
         $this->editing = null;
         $this->deleting = null;
+        $this->official = null;
         $this->notice = null;
     }
 

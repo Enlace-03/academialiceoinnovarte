@@ -1,8 +1,8 @@
 {{-- Editar y eliminar, solo si la Policy lo permite. Lo escucha el componente con EditsLibraryItems. --}}
 @props(['item', 'full' => false])
 @can('update', $item)
-    <x-portal.button variant="secondary" :size="$full ? 'md' : 'sm'" wire:click="edit('{{ $item->uuid }}')" class="gap-1.5 max-sm:min-h-11" aria-label="Editar {{ $item->title }}">
-        <x-portal.icon name="pencil" class="size-4" /> Editar
+    <x-portal.button variant="secondary" :size="$full ? 'md' : 'sm'" wire:click="{{ $item->isOfficial() ? 'replace' : 'edit' }}('{{ $item->uuid }}')" class="gap-1.5 max-sm:min-h-11" aria-label="{{ $item->isOfficial() ? 'Reemplazar' : 'Editar' }} {{ $item->title }}">
+        <x-portal.icon name="pencil" class="size-4" /> {{ $item->isOfficial() ? 'Reemplazar' : 'Editar' }}
     </x-portal.button>
 @endcan
 @can('delete', $item)

@@ -28,6 +28,8 @@ class LibraryItemShow extends Component
     public function mount(string $item): void
     {
         Gate::authorize('viewAny', LibraryItem::class);
+        // Las metas son solo de directivos y docentes.
+        abort_if(request()->routeIs('portal.goals.show') && ! auth()->user()->checkPermissionTo('library.upload'), 403);
         $this->uuid = $this->findItem($item)->uuid;
         $this->notice = session('library-notice');
     }
@@ -66,7 +68,11 @@ class LibraryItemShow extends Component
     {
         $item = LibraryItem::withTrashed()->where('uuid', $this->uuid)->firstOrFail();
         session()->flash('library-notice', 'El recurso se eliminó.');
-        $this->redirect(route('portal.library.list', LibraryPalette::TYPES[$item->type]['slug']), navigate: true);
+        $this->redirect(match (true) {
+            $item->section === 'meta' => route('portal.goals'),
+            $item->isOfficial() => route('portal.library'),
+            default => route('portal.library.list', LibraryPalette::TYPES[$item->type]['slug']),
+        }, navigate: true);
     }
 
     public function render()
@@ -85,6 +91,7 @@ class LibraryItemShow extends Component
             'info' => LibraryPalette::TYPES[$item->type],
             'neighbors' => app(ResolveLibraryNeighborsAction::class)->execute(auth()->user(), $item),
             'toDelete' => $this->itemToDelete(),
+            'official' => $this->official,
         ])->layout('layouts.portal', ['maxWidth' => 'max-w-[1010px]']);
     }
 }

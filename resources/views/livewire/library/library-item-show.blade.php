@@ -4,7 +4,11 @@
     $date = $item->created_at->timezone('America/Bogota')->translatedFormat('j \d\e F \d\e Y');
 @endphp
 <div class="flex flex-col gap-5">
-    <x-portal.breadcrumb :items="['Biblioteca digital' => route('portal.library'), $info['plural'] => route('portal.library.list', $info['slug'])]" :current="$item->title" />
+    <x-portal.breadcrumb :items="match (true) {
+        $item->section === 'meta' => ['Metas de aprendizaje' => route('portal.goals')],
+        $item->isOfficial() => ['Biblioteca digital' => route('portal.library')],
+        default => ['Biblioteca digital' => route('portal.library'), $info['plural'] => route('portal.library.list', $info['slug'])],
+    }" :current="$item->title" />
 
     @include('livewire.library.notice')
     @error('review') <p role="alert" class="rounded-[10px] border border-innov-red bg-innov-red-soft px-4 py-3 text-base font-extrabold">{{ $message }}</p> @enderror

@@ -6,6 +6,8 @@ namespace App\Livewire\Library;
 
 use App\Livewire\Library\Concerns\EditsLibraryItems;
 use App\Modules\Library\Actions\ListLibraryItemsAction;
+use App\Modules\Library\Actions\ResolveOfficialDocumentsAction;
+use App\Modules\Library\Actions\ResolveVisibleResourceSectionsAction;
 use App\Modules\Library\Models\LibraryItem;
 use App\Modules\Library\Support\LibraryPalette;
 use Illuminate\Support\Facades\Gate;
@@ -47,6 +49,9 @@ class LibraryHome extends Component
             'search' => $search,
             'results' => $search === '' ? null : app(ListLibraryItemsAction::class)->execute(auth()->user(), ['q' => $search], $this->perPage),
             'toDelete' => $this->itemToDelete(),
+            'official' => $this->official,
+            'documents' => app(ResolveOfficialDocumentsAction::class)->execute(auth()->user()),
+            'resources' => app(ResolveVisibleResourceSectionsAction::class)->execute(auth()->user()),
         ])->layout('layouts.portal', ['maxWidth' => 'max-w-[1010px]']);
     }
 }

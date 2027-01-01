@@ -73,6 +73,7 @@ class LibraryList extends Component
             'items' => app(ListLibraryItemsAction::class)->execute(auth()->user(), ['type' => $this->type, 'from' => $this->from, 'q' => $search], $this->perPage),
             'search' => $search,
             'toDelete' => $this->itemToDelete(),
+            'official' => $this->official,
         ])->layout('layouts.portal', ['maxWidth' => 'max-w-[1010px]']);
     }
 }

@@ -29,6 +29,10 @@ use App\Livewire\Library\LibraryHome;
 use App\Livewire\Library\LibraryItemShow;
 use App\Livewire\Library\LibraryList;
 use App\Livewire\Library\ReviewQueue;
+use App\Livewire\Library\CycleResources;
+use App\Livewire\Library\EvaluationSystem;
+use App\Livewire\Library\LearningGoals;
+use App\Livewire\Library\OfficialDocuments;
 use App\Modules\Identity\Actions\EndStudentSessionAction;
 use App\Modules\Identity\Actions\GrantStudentSessionAction;
 use App\Modules\Institution\Models\Group;
@@ -187,6 +191,14 @@ Route::middleware(['auth', 'expire-delivered-session'])->prefix('biblioteca')->g
     Route::get('/por-revisar', ReviewQueue::class)->name('portal.library.review');
     Route::get('/recurso/{item}', LibraryItemShow::class)->name('portal.library.show');
     Route::get('/{categoria}', LibraryList::class)->whereIn('categoria', ['documentos', 'videos', 'canciones', 'imagenes', 'links'])->name('portal.library.list');
+});
+
+Route::middleware(['auth', 'expire-delivered-session'])->group(function () {
+    Route::get('/documentos/{seccion}', OfficialDocuments::class)->whereIn('seccion', ['institucionales', 'pedagogicos'])->name('portal.documents');
+    Route::get('/recursos/{seccion}', CycleResources::class)->whereIn('seccion', ['abp', 'talleres', 'catedra'])->name('portal.resources');
+    Route::get('/metas', LearningGoals::class)->name('portal.goals');
+    Route::get('/metas/{item}', LibraryItemShow::class)->name('portal.goals.show');
+    Route::get('/sistema-de-evaluacion', EvaluationSystem::class)->name('portal.evaluation');
 });
 
 // Archivo de la biblioteca. response()->file() atiende peticiones por partes (Range):
