@@ -8,6 +8,7 @@ use App\Livewire\Parent\Concerns\SelectsChild;
 use App\Models\User;
 use App\Modules\Identity\Actions\RemoveStudentPhotoAction;
 use App\Modules\Identity\Actions\UploadStudentPhotoAction;
+use App\Modules\Identity\Models\TeacherGradeAssignment;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -72,14 +73,17 @@ class ChildProfile extends Component
         $children = $this->ownChildren();
         $child = $this->selectedChild($children);
 
-        // Solo nombre y parentesco: nunca teléfono ni correo.
-        $guardian = $child?->guardians()->orderByPivot('is_primary_contact', 'desc')->get()
-            ->first(fn (User $g): bool => (bool) $g->pivot->is_primary_contact)
-            ?? $child?->guardians()->whereKey(auth()->id())->first();
+        // Solo nombre y parentesco: nunca teléfono ni correo. Si no hay contacto
+        // principal marcado, se muestra quien tiene la sesión.
+        $primary = $child?->primaryGuardian();
+        $guardian = $primary?->pivot->is_primary_contact
+            ? $primary
+            : $child?->guardians()->whereKey(auth()->id())->first();
 
         return view('livewire.parent.child-profile', [
             'children' => $children,
             'child' => $child,
+            'director' => TeacherGradeAssignment::directorOf($child?->school_grade_id)?->name,
             'guardian' => $guardian === null ? null : ['name' => $guardian->name, 'relationship' => $guardian->pivot->relationship],
             'canPhoto' => $child !== null && auth()->user()->can('uploadPhoto', $child),
         ]);
