@@ -6,7 +6,6 @@ namespace App\Livewire\Staff;
 
 use App\Filament\Academic\Pages\GroupChatModeration;
 use App\Filament\Academic\Pages\PrivateChats;
-use App\Filament\Academic\Resources\Groups\GroupResource;
 use App\Filament\Academic\Resources\Projects\ProjectResource;
 use App\Filament\Academic\Resources\Rubrics\RubricResource;
 use App\Models\User;
@@ -73,7 +72,6 @@ class TeacherDashboard extends Component
                 ? User::role('teacher')->where('is_active', true)->orderBy('name')->limit(3)->get()
                 : collect(),
             'cycles' => Cycle::query()->with(['schoolGrades' => fn ($q) => $q->orderBy('level')])->orderBy('order')->get(),
-            'groupsUrl' => $navigation->academicUrl(GroupResource::class),
             'threads' => $threads,
             'projectUrl' => $projectUrl,
             'chats' => $chats,

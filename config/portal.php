@@ -2,7 +2,6 @@
 
 use App\Filament\Academic\Pages\GroupChatModeration;
 use App\Filament\Academic\Pages\PrivateChats;
-use App\Filament\Academic\Resources\Groups\GroupResource;
 use App\Filament\Academic\Resources\Rubrics\RubricResource;
 
 /*
@@ -25,7 +24,8 @@ $community = fn (array $evaluation): array => ['title' => 'Comunidad', 'items' =
     $evaluation,
 ]];
 $institution = ['title' => 'Institución', 'items' => [
-    ['label' => 'Grupos', 'icon' => 'groups', 'resource' => GroupResource::class],
+    ['label' => 'Docentes', 'icon' => 'teacher', 'route' => 'portal.teachers', 'active' => ['portal.teachers*']],
+    ['label' => 'Grupos', 'icon' => 'groups', 'route' => 'portal.groups', 'active' => ['portal.groups*', 'portal.students*']],
 ]];
 $chats = ['title' => 'Aula Cocreativa', 'items' => [
     ['label' => 'Chat de grupo', 'icon' => 'chat', 'resource' => GroupChatModeration::class],

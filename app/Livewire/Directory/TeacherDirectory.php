@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Livewire\Directory;
+
+use App\Models\User;
+use App\Modules\Institution\Support\AcademicYear;
+use Illuminate\Database\Eloquent\Builder;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
+use Livewire\Component;
+
+/** Directorio de docentes (directivos y docentes). */
+#[Layout('layouts.portal', ['maxWidth' => 'max-w-[1010px]'])]
+class TeacherDirectory extends Component
+{
+    private const PER_PAGE = 12;
+
+    #[Url]
+    public string $q = '';
+
+    public int $perPage = self::PER_PAGE;
+
+    public function mount(): void
+    {
+        $this->authorize('viewDirectory', User::class);
+    }
+
+    public function updatedQ(): void
+    {
+        $this->perPage = self::PER_PAGE;
+    }
+
+    public function more(): void
+    {
+        $this->perPage += self::PER_PAGE;
+    }
+
+    public function render()
+    {
+        $this->authorize('viewDirectory', User::class);
+        $search = trim($this->q);
+
+        $query = User::query()->role('teacher')->active()
+            ->when($search !== '', fn (Builder $q) => $q->where(fn (Builder $w) => $w
+                ->where('name', 'like', "%{$search}%")
+                ->orWhereHas('teacherProfile', fn (Builder $p) => $p->where('title', 'like', "%{$search}%"))));
+
+        $total = (clone $query)->count();
+
+        $teachers = $query
+            ->with([
+                'teacherProfile',
+                'gradeAssignments' => fn ($a) => $a->where('year', AcademicYear::current())->with('schoolGrade'),
+            ])
+            // Quien es docente se ve primero.
+            ->orderByRaw('users.id = ? desc', [auth()->id()])
+            ->orderBy('name')
+            ->limit($this->perPage)
+            ->get();
+
+        return view('livewire.directory.teacher-directory', ['teachers' => $teachers, 'total' => $total, 'search' => $search]);
+    }
+}

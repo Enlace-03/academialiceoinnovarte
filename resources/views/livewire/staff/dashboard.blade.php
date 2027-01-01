@@ -38,21 +38,24 @@
                 </div>
             </x-portal.card>
 
-            <x-portal.card title="Docentes" icon="groups">
+            <x-portal.card title="Docentes" icon="teacher" :href="route('portal.teachers')">
                 @forelse ($teachers as $teacher)
-                    <div class="flex items-center gap-3">
+                    <a href="{{ route('portal.teachers.show', $teacher) }}" wire:navigate class="flex items-center gap-3 rounded-lg hover:bg-innov-bg">
                         <x-portal.avatar :user="$teacher" class="size-10" />
                         <span class="font-extrabold">{{ $teacher->name }}</span>
-                    </div>
+                    </a>
                 @empty
                     <x-portal.empty-state>Todavía no hay docentes activos.</x-portal.empty-state>
                 @endforelse
             </x-portal.card>
         @endif
 
-        <x-portal.card title="Grupos" icon="groups" :href="$groupsUrl" :navigate="false">
+        <x-portal.card title="Grupos" icon="groups" :href="route('portal.groups')">
             @foreach ($cycles as $cycle)
-                <x-portal.cycle-row :cycle="$cycle" :grades="$cycle->schoolGrades->pluck('level')->join(', ')" />
+                @php $first = $cycle->schoolGrades->first(); @endphp
+                <a href="{{ route('portal.groups', $first ? ['grado' => $first->level] : []) }}" wire:navigate class="rounded-[5px] hover:opacity-80">
+                    <x-portal.cycle-row :cycle="$cycle" :grades="$cycle->schoolGrades->pluck('level')->join(', ')" />
+                </a>
             @endforeach
         </x-portal.card>
 
