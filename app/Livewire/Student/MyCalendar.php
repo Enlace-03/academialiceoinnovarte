@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Livewire\Student;
 
+use App\Livewire\Shared\Concerns\NavigatesMonths;
+use App\Modules\Community\Models\SchoolEvent;
 use App\Modules\Project\Actions\ResolveStudentActivitiesAction;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -26,49 +28,16 @@ class MyCalendar extends Component
         'delivered' => ['title' => 'Entregada', 'help' => 'Ya completaste la actividad', 'plural' => 'entregadas'],
     ];
 
-    public int $year;
-
-    public int $month;
-
-    /** Día con la ventana abierta. */
-    public ?string $selectedDate = null;
+    use NavigatesMonths;
 
     public function mount(): void
     {
-        $this->year = (int) now()->year;
-        $this->month = (int) now()->month;
-    }
-
-    public function previousMonth(): void
-    {
-        $this->goTo($this->monthStart()->subMonthNoOverflow());
-    }
-
-    public function nextMonth(): void
-    {
-        $this->goTo($this->monthStart()->addMonthNoOverflow());
-    }
-
-    private function goTo(Carbon $month): void
-    {
-        $this->year = $month->year;
-        $this->month = $month->month;
-        $this->selectedDate = null;
+        $this->initMonth();
     }
 
     public function selectDate(string $date): void
     {
         $this->selectedDate = $date;
-    }
-
-    public function closeDay(): void
-    {
-        $this->selectedDate = null;
-    }
-
-    private function monthStart(): Carbon
-    {
-        return Carbon::create($this->year, $this->month, 1)->startOfDay();
     }
 
     /**
@@ -88,13 +57,35 @@ class MyCalendar extends Component
             ->values();
     }
 
+    /** Puntos y texto accesible de un día. */
+    private function dayMark(string $date, Collection $entries): array
+    {
+        $colors = ['overdue' => 'bg-innov-red', 'immediate' => 'bg-innov-orange', 'upcoming' => 'bg-innov-amber', 'delivered' => 'bg-innov-green'];
+        $present = array_values(array_intersect(array_keys(self::KINDS), $entries->pluck('kind')->all()));
+
+        $summary = collect($present)->map(function (string $kind) use ($entries): string {
+            $count = $entries->where('kind', $kind)->count();
+
+            return $count.' '.($count === 1 ? mb_strtolower(self::KINDS[$kind]['title']) : self::KINDS[$kind]['plural']);
+        });
+
+        return [
+            'label' => Carbon::parse($date)->locale('es')->translatedFormat('j \d\e F').': '.$summary->join(', ', ' y '),
+            'dots' => array_map(fn (string $kind): array => ['kind' => $kind, 'class' => $colors[$kind]], $present),
+        ];
+    }
+
     public function render()
     {
         $entries = $this->monthEntries();
         $byDate = $entries->groupBy(fn (array $a): string => $a['due_date']->toDateString());
 
+        $marks = $byDate->map(fn (Collection $day, string $date): array => $this->dayMark($date, $day))->all();
+
         return view('livewire.student.my-calendar', [
             'monthStart' => $this->monthStart(),
+            'today' => SchoolEvent::today()->toDateString(),
+            'marks' => $marks,
             'byDate' => $byDate,
             'pending' => $entries->where('kind', '!=', 'delivered')->values(),
             'dayEntries' => $this->selectedDate !== null ? $byDate->get($this->selectedDate) : null,
