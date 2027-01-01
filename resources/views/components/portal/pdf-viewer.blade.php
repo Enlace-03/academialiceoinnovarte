@@ -1,8 +1,10 @@
 {{-- $url: archivo del mismo sitio. El $slot son las acciones de la barra. --}}
 @props(['url', 'name'])
+{{-- Los controles del visor van en wire:ignore; las acciones no, para que sigan al componente. --}}
 <div {{ $attributes->class('overflow-hidden rounded-[10px] border border-innov-ink bg-white') }}>
-    <div wire:ignore x-data="pdfViewer(@js($url), @js(asset('vendor/pdfjs/wasm').'/'))" x-ref="frame" class="flex flex-col bg-white">
+    <div x-data="pdfViewer(@js($url), @js(asset('vendor/pdfjs/wasm').'/'))" x-ref="frame" class="flex flex-col bg-white">
         <div class="flex min-h-[59px] flex-wrap items-center gap-x-5 gap-y-2 px-4 py-2">
+        <div wire:ignore class="flex min-w-0 flex-1 flex-wrap items-center gap-x-5 gap-y-2 max-sm:basis-full">
             <div class="flex min-w-0 flex-1 items-center gap-2 max-sm:basis-full">
                 <x-portal.icon name="doc" class="size-5 text-innov-red" />
                 <span class="truncate text-[17px] font-extrabold">{{ $name }}</span>
@@ -18,7 +20,11 @@
                 <img src="{{ asset('images/innovartec/video-pantalla-completa.svg') }}" alt="" class="h-4">
             </button>
         </div>
-        <div class="flex h-[75vh] min-h-[320px] bg-[#e6e0ec]">
+        @if ($slot->isNotEmpty())
+            <div class="flex flex-wrap items-center justify-end gap-3 max-sm:w-full">{{ $slot }}</div>
+        @endif
+        </div>
+        <div wire:ignore class="flex h-[75vh] min-h-[320px] bg-[#e6e0ec]">
             <div x-ref="thumbs" class="hidden w-[150px] shrink-0 flex-col items-center gap-4 overflow-y-auto py-5 lg:flex"></div>
             <div class="relative min-w-0 flex-1">
                 <div x-ref="pages" tabindex="0" aria-label="Páginas del documento" class="absolute inset-0 flex flex-col overflow-auto px-4 py-4 focus-visible:outline-2 focus-visible:outline-innov-purple"></div>
@@ -27,8 +33,4 @@
             </div>
         </div>
     </div>
-    {{-- Fuera de wire:ignore para que las acciones sigan al componente. --}}
-    @if ($slot->isNotEmpty())
-        <div class="flex flex-wrap items-center justify-end gap-3 border-t border-innov-line px-4 py-2">{{ $slot }}</div>
-    @endif
 </div>
