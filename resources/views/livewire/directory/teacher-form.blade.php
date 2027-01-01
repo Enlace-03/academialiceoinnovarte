@@ -8,7 +8,7 @@
         <x-portal.access-window :accounts="[$access]" close="$wire.close()" :notices="array_filter([$photoWarning])" />
     @elseif ($open)
         <x-portal.modal :title="$uuid ? 'Editar docente' : 'Agregar docente'" icon="teacher" close="$wire.close()" max-width="max-w-[720px]">
-            <form wire:submit="save" class="flex flex-col gap-[18px]" novalidate>
+            <form x-data="photoCrop" x-on:submit.prevent="image ? upload('save') : $wire.save()" class="flex flex-col gap-[18px]" novalidate>
                 <div class="flex flex-col gap-1">
                     <label for="docente-nombre" class="{{ $label }}">Nombre completo *</label>
                     <input id="docente-nombre" type="text" wire:model="name" maxlength="150" class="{{ $field }}">
@@ -68,16 +68,11 @@
                     </label>
                 @endif
 
-                <div class="flex flex-col gap-1">
-                    <label for="docente-foto" class="{{ $label }}">Foto</label>
-                    <input id="docente-foto" type="file" wire:model="photo" accept="image/jpeg,image/png,image/webp" class="{{ $field }}">
-                    <p wire:loading wire:target="photo" class="text-sm text-innov-muted">Subiendo foto…</p>
-                    @error('photo') <p class="{{ $error }}" role="alert">{{ $message }}</p> @enderror
-                </div>
+                <x-portal.photo-field id="docente-foto" label="Foto" />
 
                 <div class="flex flex-wrap justify-end gap-3">
                     <x-portal.button variant="secondary" size="md" x-on:click="$wire.close()" class="max-sm:min-h-11">Cancelar</x-portal.button>
-                    <x-portal.button type="submit" size="md" wire:loading.attr="disabled" wire:target="save, photo" class="max-sm:min-h-11">Guardar</x-portal.button>
+                    <x-portal.button type="submit" size="md" wire:loading.attr="disabled" wire:target="save, photo" x-bind:disabled="busy" class="max-sm:min-h-11">Guardar</x-portal.button>
                 </div>
             </form>
         </x-portal.modal>

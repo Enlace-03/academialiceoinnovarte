@@ -61,7 +61,7 @@
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-3">
-                <x-portal.button variant="secondary" size="md" data-url="{{ $item->url }}" x-on:click="navigator.clipboard.writeText($el.dataset.url).then(() => copied = true)" class="gap-2 max-sm:min-h-11">
+                <x-portal.button variant="secondary" size="md" data-url="{{ $item->url }}" x-on:click="copyText($el.dataset.url, $el).then(() => copied = true)" class="gap-2 max-sm:min-h-11">
                     <x-portal.icon name="copy" class="size-4" /> <span x-text="copied ? 'Link copiado' : 'Copiar link'" aria-live="polite">Copiar link</span>
                 </x-portal.button>
                 <a href="{{ $item->url }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-2 rounded-[40px] bg-innov-title px-5 py-2 text-base font-extrabold text-white sm:min-h-0">

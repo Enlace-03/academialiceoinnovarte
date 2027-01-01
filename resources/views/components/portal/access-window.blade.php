@@ -17,7 +17,7 @@
                 <p class="text-sm break-all">Usuario o correo: <strong>{{ $account['login'] }}</strong></p>
                 <div class="flex flex-wrap items-center gap-2" x-data="{ copied: false }">
                     <span class="text-sm">Contraseña: <strong class="font-mono text-base select-all">{{ $account['password'] }}</strong></span>
-                    <button type="button" x-on:click="navigator.clipboard.writeText(@js($account['password'])).then(() => copied = true)"
+                    <button type="button" x-on:click="copyText(@js($account['password']), $el).then(() => copied = true)"
                         class="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-[40px] border border-innov-title px-3 text-sm font-extrabold text-innov-title sm:min-h-0 sm:py-1">
                         <span x-text="copied ? 'Copiada' : 'Copiar'">Copiar</span>
                     </button>

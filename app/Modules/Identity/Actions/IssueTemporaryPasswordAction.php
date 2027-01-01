@@ -6,12 +6,13 @@ namespace App\Modules\Identity\Actions;
 
 use App\Models\User;
 use App\Modules\Identity\Events\TemporaryPasswordIssued;
+use App\Modules\Identity\Support\DocumentNumber;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 
 /**
- * Genera una contraseña temporal. El texto solo se devuelve: en la base queda
+ * Pone una contraseña temporal (la del estudiante es su documento). El texto solo se devuelve: en la base queda
  * el hash, y nunca va a un log, la sesión, la URL ni el estado de Livewire.
  */
 final class IssueTemporaryPasswordAction
@@ -28,10 +29,15 @@ final class IssueTemporaryPasswordAction
     /** Sin autorización: solo para las Actions que crean cuentas, ya autorizadas. */
     public function assign(User $target): string
     {
-        $password = Str::password(12, symbols: false);
+        $isStudent = $target->hasRole('student');
+        $document = $isStudent ? DocumentNumber::normalize($target->document_number) : '';
 
-        // Un estudiante sin usuario lo recibe ahora.
-        if ($target->username === null && $target->hasRole('student')) {
+        // El estudiante entra con su documento; sin documento registrado, con datos al azar.
+        $password = $document !== '' ? $document : Str::password(12, symbols: false);
+
+        if ($document !== '') {
+            $target->username = $document;
+        } elseif ($isStudent && $target->username === null) {
             $target->username = app(GenerateUsernameAction::class)->execute($target->name);
         }
 

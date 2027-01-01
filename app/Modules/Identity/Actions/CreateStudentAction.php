@@ -6,6 +6,7 @@ namespace App\Modules\Identity\Actions;
 
 use App\Models\User;
 use App\Modules\Identity\Events\StudentCreated;
+use App\Modules\Identity\Support\DocumentNumber;
 use App\Modules\Institution\Models\SchoolGrade;
 use App\Modules\Identity\Support\StudentPlacement;
 use Illuminate\Support\Facades\DB;
@@ -16,7 +17,7 @@ use Illuminate\Validation\ValidationException;
 final class CreateStudentAction
 {
     /**
-     * @param  array{name: string, gradeId: int, email: ?string, guardianName: string, guardianEmail: string, relationship: string, authorizations: array<string, bool>}  $data
+     * @param  array{name: string, gradeId: int, email: ?string, document: string, guardianName: string, guardianEmail: string, relationship: string, authorizations: array<string, bool>}  $data
      * @return array{student: User, password: string, guardian: User, guardianPassword: ?string}
      */
     public function execute(User $actor, array $data): array
@@ -37,12 +38,15 @@ final class CreateStudentAction
             throw ValidationException::withMessages(['email' => 'Ese correo ya se usa en otra cuenta.']);
         }
 
+        $document = DocumentNumber::validFor($data['document']);
+
         $grade = SchoolGrade::query()->where('is_active', true)->findOrFail($data['gradeId']);
 
-        $result = DB::transaction(function () use ($actor, $data, $email, $grade): array {
+        $result = DB::transaction(function () use ($actor, $data, $email, $grade, $document): array {
             $student = User::create([
                 'name' => trim($data['name']),
                 'email' => $email,
+                'document_number' => $document,
                 'password' => Str::random(40),
                 'school_grade_id' => $grade->id,
                 'group_id' => StudentPlacement::groupFor($grade),
