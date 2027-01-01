@@ -209,7 +209,7 @@ class StudentForm extends Component
 
         // Un solo correo al acudiente; al estudiante nunca se le envía.
         $sent = app(SendAccessCredentialsAction::class)->execute($guardian, array_map(
-            fn (array $a): array => ['name' => $a[0]->name, 'login' => $a[0]->username ?? (string) $a[0]->email, 'password' => $a[1]],
+            fn (array $a): array => ['name' => $a[0]->name, 'login' => $a[0]->username ?? (string) $a[0]->email, 'password' => $a[1], 'mustChange' => $a[0]->hasTemporaryPassword()],
             $accounts,
         ));
 

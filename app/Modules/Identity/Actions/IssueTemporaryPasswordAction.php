@@ -19,6 +19,9 @@ final class IssueTemporaryPasswordAction
 {
     public const DAYS = 15;
 
+    /** Hasta 5° de primaria el documento es la contraseña definitiva: no se obliga a cambiarla. */
+    private const LAST_GRADE_WITHOUT_CHANGE = 5;
+
     public function execute(User $actor, User $target): string
     {
         Gate::forUser($actor)->authorize('resetPassword', $target);
@@ -42,7 +45,10 @@ final class IssueTemporaryPasswordAction
         }
 
         $target->password = $password;
-        $target->temporary_password_expires_at = now()->addDays(self::DAYS);
+        $keepsDocument = $document !== '' && $target->schoolGrade !== null
+            && $target->schoolGrade->level <= self::LAST_GRADE_WITHOUT_CHANGE;
+        // Sin fecha de vencimiento no se pide cambiarla.
+        $target->temporary_password_expires_at = $keepsDocument ? null : now()->addDays(self::DAYS);
         $target->setRememberToken(Str::random(60));
         $target->save();
 

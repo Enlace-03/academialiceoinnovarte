@@ -7,7 +7,7 @@
     <div role="dialog" aria-modal="true" aria-label="Datos de acceso" x-trap.noscroll="true"
         class="my-auto flex max-h-full w-full max-w-[560px] flex-col gap-4 overflow-y-auto rounded-[20px] bg-white px-5 py-6 text-left text-innov-ink shadow-[0_8px_24px_rgba(0,0,0,0.25)] sm:px-7">
         <h2 class="text-2xl font-extrabold">Datos de acceso</h2>
-        <p class="rounded-[10px] border border-innov-orange bg-[#fff6e6] px-4 py-3 text-sm font-extrabold">Anótalos ahora: no se vuelven a mostrar. Al entrar, la persona deberá cambiar la contraseña.</p>
+        <p class="rounded-[10px] border border-innov-orange bg-[#fff6e6] px-4 py-3 text-sm font-extrabold">Anótalos ahora: no se vuelven a mostrar.</p>
         @foreach ($notices as $notice)
             <p class="text-sm font-medium">{{ $notice }}</p>
         @endforeach
@@ -22,6 +22,7 @@
                         <span x-text="copied ? 'Copiada' : 'Copiar'">Copiar</span>
                     </button>
                 </div>
+                <p class="text-sm font-medium">{{ ($account['mustChange'] ?? true) ? 'Al entrar deberá cambiarla.' : 'No tiene que cambiarla.' }}</p>
                 <p class="text-sm text-innov-muted">
                     {{ $account['sentTo'] ? "Enviada a {$account['sentTo']}" : 'No se pudo enviar el correo. Entrega estos datos en persona.' }}
                 </p>

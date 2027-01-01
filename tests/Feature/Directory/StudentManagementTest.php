@@ -78,7 +78,7 @@ class StudentManagementTest extends TestCase
         $this->assertNull($student->email);
         $this->assertSame('1088123456', $student->username);
         $this->assertTrue(\Illuminate\Support\Facades\Hash::check('1088123456', $student->password));
-        $this->assertNotNull($student->temporary_password_expires_at);
+        $this->assertNull($student->temporary_password_expires_at);
         $this->assertSame($this->group->id, $student->group_id);
         $this->assertTrue($guardian->hasRole('parent'));
         $this->assertTrue($student->primaryGuardian()->is($guardian));
@@ -87,6 +87,14 @@ class StudentManagementTest extends TestCase
         Notification::assertSentTo($guardian, AccessCredentials::class, fn (AccessCredentials $n) => count($n->accounts) === 2);
         Notification::assertNotSentTo($student, AccessCredentials::class);
         $component->assertSee($student->username);
+    }
+
+    public function test_from_sixth_grade_the_student_must_change_the_password(): void
+    {
+        $this->form()->set('gradeId', (string) $this->sixth->id)->call('save')
+            ->assertSee('Al entrar deberá cambiarla')->assertDontSee('No tiene que cambiarla');
+
+        $this->assertNotNull($this->juan()->temporary_password_expires_at);
     }
 
     public function test_the_document_is_required_and_cannot_repeat(): void

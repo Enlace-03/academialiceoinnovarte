@@ -13,7 +13,7 @@ use Illuminate\Notifications\Notification;
  */
 final class AccessCredentials extends Notification
 {
-    /** @param  array<int, array{name: string, login: string, password: string}>  $accounts */
+    /** @param  array<int, array{name: string, login: string, password: string, mustChange?: bool}>  $accounts */
     public function __construct(public readonly array $accounts, private readonly int $days) {}
 
     public function via(object $notifiable): array
@@ -28,15 +28,24 @@ final class AccessCredentials extends Notification
             ->greeting("Hola {$notifiable->name}")
             ->line('Estos son los datos para entrar a la plataforma:');
 
+        $temporary = 0;
+
         foreach ($this->accounts as $account) {
+            $mustChange = $account['mustChange'] ?? true;
+            $temporary += (int) $mustChange;
+
             $message->line("**{$account['name']}**")
                 ->line("Usuario o correo: {$account['login']}")
-                ->line("Contraseña temporal: {$account['password']}");
+                ->line(($mustChange ? 'Contraseña temporal: ' : 'Contraseña: ').$account['password']);
+        }
+
+        $message->action('Iniciar sesión', route('login'));
+
+        if ($temporary > 0) {
+            $message->line("Cada contraseña temporal vence en {$this->days} días y hay que cambiarla al entrar.");
         }
 
         return $message
-            ->action('Iniciar sesión', route('login'))
-            ->line("Cada contraseña vence en {$this->days} días y hay que cambiarla al entrar.")
             ->line('Si no esperabas este mensaje, avísale al colegio.')
             ->salutation('Saludos, Academia Liceo Innovarte');
     }
