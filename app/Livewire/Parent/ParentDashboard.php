@@ -34,7 +34,7 @@ class ParentDashboard extends Component
             'upcoming' => $upcoming,
             'monthMarks' => app(ResolveMonthEventMarksAction::class)->execute(auth()->user(), 'parent'),
             'projects' => Project::query()
-                ->where('cycle_id', $child->schoolGrade?->cycle_id)
+                ->forGrade($child->schoolGrade)
                 ->where('status', 'published')
                 ->with('createdBy:id,name')
                 ->latest()

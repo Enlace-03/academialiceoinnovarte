@@ -23,7 +23,7 @@ class StudentDashboard extends Component
         abort_unless($student->hasRole('student'), 403);
 
         $projects = Project::query()
-            ->where('cycle_id', $student->schoolGrade?->cycle_id)
+            ->forGrade($student->schoolGrade)
             ->where('status', 'published')
             ->with('createdBy:id,name')
             ->latest()

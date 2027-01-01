@@ -41,7 +41,7 @@ class MyProjects extends Component
         }
 
         return Project::query()
-            ->where('cycle_id', $cycleId)
+            ->forGrade(auth()->user()->schoolGrade)
             ->where('status', 'published')
             ->with('createdBy')
             ->orderByDesc('year')

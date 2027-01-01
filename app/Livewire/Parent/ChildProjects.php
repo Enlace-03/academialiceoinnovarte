@@ -24,7 +24,7 @@ class ChildProjects extends Component
         $child = $this->selectedChild($children);
 
         $projects = $child === null ? collect() : Project::query()
-            ->where('cycle_id', $child->schoolGrade?->cycle_id)
+            ->forGrade($child->schoolGrade)
             ->where('status', 'published')
             ->with('createdBy')
             ->orderByDesc('year')->orderByDesc('semester')->orderBy('title')

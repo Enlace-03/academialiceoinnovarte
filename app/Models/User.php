@@ -152,7 +152,8 @@ class User extends Authenticatable implements FilamentUser
     public function canAccessProject(Project $project): bool
     {
         return $this->schoolGrade !== null
-            && $this->schoolGrade->cycle_id === $project->cycle_id;
+            && $this->schoolGrade->cycle_id === $project->cycle_id
+            && ($project->school_grade_id === null || $project->school_grade_id === $this->school_grade_id);
     }
 
     /**

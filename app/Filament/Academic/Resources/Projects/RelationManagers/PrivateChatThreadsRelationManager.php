@@ -98,6 +98,7 @@ class PrivateChatThreadsRelationManager extends RelationManager
                         ->role('student')
                         ->active()
                         ->whereHas('schoolGrade', fn ($query) => $query->where('cycle_id', $livewire->getOwnerRecord()->cycle_id))
+                        ->when($livewire->getOwnerRecord()->school_grade_id, fn ($query, $gradeId) => $query->where('school_grade_id', $gradeId))
                         ->pluck('name', 'id')
                         ->all())
                     ->required()
