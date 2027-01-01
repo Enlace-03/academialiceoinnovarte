@@ -125,86 +125,105 @@ class ProjectShowTest extends TestCase
         $response->assertDontSee('javascript://x%0Aalert(1)', false);
     }
 
-    public function test_evidence_status_is_pending_without_a_submission(): void
+    private function stateOf(ExpectedEvidence $evidence): string
     {
-        $phase = $this->project->phases()->first();
-        $evidence = ExpectedEvidence::factory()->create(['phase_id' => $phase->id]);
+        $component = Livewire::actingAs($this->student)->test(ProjectShow::class, ['project' => $this->project]);
 
-        $this->actingAs($this->student);
-        $component = Livewire::test(ProjectShow::class, ['project' => $this->project]);
-
-        $status = $component->instance()->evidenceStatus($evidence);
-
-        $this->assertSame('pendiente', $status['status']);
+        return $component->instance()->activities()->firstWhere('evidence.id', $evidence->id)['state'];
     }
 
-    public function test_evidence_status_is_entregada_with_an_unevaluated_submission(): void
+    public function test_activity_without_a_submission_is_not_delivered(): void
     {
-        $phase = $this->project->phases()->first();
-        $evidence = ExpectedEvidence::factory()->create(['phase_id' => $phase->id]);
+        $evidence = ExpectedEvidence::factory()->create(['phase_id' => $this->project->phases()->first()->id]);
+
+        $this->assertSame('undated', $this->stateOf($evidence));
+    }
+
+    public function test_activity_with_an_unevaluated_submission_is_delivered(): void
+    {
+        $evidence = ExpectedEvidence::factory()->create(['phase_id' => $this->project->phases()->first()->id]);
         Submission::factory()->create([
             'expected_evidence_id' => $evidence->id,
             'student_id' => $this->student->id,
         ]);
 
-        $this->actingAs($this->student);
-        $component = Livewire::test(ProjectShow::class, ['project' => $this->project]);
-
-        $status = $component->instance()->evidenceStatus($evidence);
-
-        $this->assertSame('entregada', $status['status']);
+        $this->assertSame('delivered', $this->stateOf($evidence));
     }
 
-    public function test_evidence_status_is_evaluada_with_the_qualitative_level_and_feedback_never_a_number(): void
+    public function test_graded_activity_shows_the_qualitative_level_and_feedback_never_a_number(): void
     {
         $this->seed(RubricLevelSeeder::class);
 
-        $phase = $this->project->phases()->first();
-        $evidence = ExpectedEvidence::factory()->create(['phase_id' => $phase->id]);
+        $evidence = ExpectedEvidence::factory()->create(['phase_id' => $this->project->phases()->first()->id]);
         $submission = Submission::factory()->create([
             'expected_evidence_id' => $evidence->id,
             'student_id' => $this->student->id,
+            'status' => 'evaluated',
         ]);
         $evaluation = Evaluation::factory()->create([
             'submission_id' => $submission->id,
             'evaluator_type' => 'teacher',
             'feedback' => 'Excelente trabajo en equipo.',
         ]);
-        $level = RubricLevel::where('key', 'logro_destacado')->firstOrFail();
         EvaluationResult::factory()->create([
             'evaluation_id' => $evaluation->id,
-            'rubric_level_id' => $level->id,
+            'rubric_level_id' => RubricLevel::where('key', 'logro_destacado')->firstOrFail()->id,
         ]);
 
-        $this->actingAs($this->student);
-        $component = Livewire::test(ProjectShow::class, ['project' => $this->project]);
-
-        $status = $component->instance()->evidenceStatus($evidence);
-
-        $this->assertSame('evaluada', $status['status']);
-        $this->assertTrue($status['level']->is($level));
-        $this->assertSame('Excelente trabajo en equipo.', $status['feedback']);
+        $this->assertSame('graded', $this->stateOf($evidence));
 
         $response = $this->actingAs($this->student)->get(route('student.projects.show', $this->project->uuid));
         $response->assertSee('Logro destacado');
+        $response->assertSee('Excelente trabajo en equipo.');
     }
 
-    public function test_evidence_status_only_reflects_the_authenticated_students_own_submission(): void
+    public function test_activity_state_only_reflects_the_authenticated_students_own_submission(): void
     {
         $otherStudent = User::factory()->create(['school_grade_id' => $this->student->school_grade_id])->assignRole('student');
-        $phase = $this->project->phases()->first();
-        $evidence = ExpectedEvidence::factory()->create(['phase_id' => $phase->id]);
+        $evidence = ExpectedEvidence::factory()->create(['phase_id' => $this->project->phases()->first()->id]);
         Submission::factory()->create([
             'expected_evidence_id' => $evidence->id,
             'student_id' => $otherStudent->id,
         ]);
 
-        $this->actingAs($this->student);
-        $component = Livewire::test(ProjectShow::class, ['project' => $this->project]);
+        $this->assertSame('undated', $this->stateOf($evidence));
+    }
 
-        $status = $component->instance()->evidenceStatus($evidence);
+    public function test_the_first_undelivered_activity_is_open_by_default(): void
+    {
+        $phase = $this->project->phases()->first();
+        $done = ExpectedEvidence::factory()->create(['phase_id' => $phase->id]);
+        $next = ExpectedEvidence::factory()->create(['phase_id' => $phase->id]);
+        Submission::factory()->create(['expected_evidence_id' => $done->id, 'student_id' => $this->student->id]);
 
-        $this->assertSame('pendiente', $status['status']);
+        Livewire::actingAs($this->student)->test(ProjectShow::class, ['project' => $this->project])
+            ->assertSet('openEvidenceId', $next->id);
+    }
+
+    public function test_the_activity_url_opens_that_activity_and_rejects_one_of_another_project(): void
+    {
+        $evidence = ExpectedEvidence::factory()->create(['phase_id' => $this->project->phases()->first()->id]);
+        $other = Project::factory()->create(['cycle_id' => $this->ownCycle->id]);
+        $foreign = ExpectedEvidence::factory()->create(['phase_id' => $other->phases()->first()->id]);
+
+        $this->actingAs($this->student)
+            ->get(route('student.evidence.show', [$this->project, $evidence]))
+            ->assertOk()
+            ->assertSee('Tu entrega');
+
+        $this->actingAs($this->student)
+            ->get(route('student.evidence.show', [$this->project, $foreign]))
+            ->assertNotFound();
+    }
+
+    public function test_the_anchors_that_stored_notifications_use_are_on_the_page(): void
+    {
+        $phase = $this->project->phases()->first();
+
+        $this->actingAs($this->student)
+            ->get(route('student.projects.show', $this->project->uuid))
+            ->assertSee('id="fase-'.$phase->id.'"', false)
+            ->assertSee('id="chat-individual"', false);
     }
 
     /**
@@ -232,8 +251,8 @@ class ProjectShowTest extends TestCase
         // Estrellas presentes (aria-label con el % real, para lectores de
         // pantalla) y NUNCA la barra ni su "47%" visible al mismo tiempo.
         $response->assertSee('aria-label="47% de avance"', false);
-        $response->assertDontSee('<span class="text-gray-500">47%</span>', false);
-        $response->assertDontSee('bg-emerald-500 h-2.5 rounded-full', false);
+        $response->assertDontSee('47 %');
+        $response->assertDontSee('role="progressbar"', false);
     }
 
     public function test_student_in_late_cycle_still_sees_the_numeric_bar(): void
@@ -252,8 +271,8 @@ class ProjectShowTest extends TestCase
         $response = $this->actingAs($student)->get(route('student.projects.show', $project->uuid));
 
         $response->assertOk();
-        $response->assertSee('<span class="text-gray-500">47%</span>', false);
-        $response->assertSee('bg-emerald-500 h-2.5 rounded-full', false);
+        $response->assertSee('47 %');
+        $response->assertSee('role="progressbar"', false);
         $response->assertDontSee('aria-label="47% de avance"', false);
     }
 }

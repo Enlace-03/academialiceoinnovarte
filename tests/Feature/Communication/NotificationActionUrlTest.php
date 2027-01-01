@@ -76,7 +76,7 @@ class NotificationActionUrlTest extends TestCase
         });
     }
 
-    public function test_evaluation_received_links_the_direct_student_to_the_phase_anchor(): void
+    public function test_evaluation_received_links_the_direct_student_to_the_activity(): void
     {
         $student = $this->studentInCycle(3);
         $teacher = User::factory()->create()->assignRole('teacher');
@@ -91,7 +91,7 @@ class NotificationActionUrlTest extends TestCase
 
         app(EvaluateSubmissionAction::class)->execute($teacher, $submission, [$criterion->id => $level->id]);
 
-        $expectedUrl = route('student.projects.show', $project->uuid).'#fase-'.$phase->id;
+        $expectedUrl = route('student.evidence.show', [$project->uuid, $evidence->uuid]).'#tu-entrega';
 
         Notification::assertSentTo($student, EvaluationReceived::class, function (EvaluationReceived $notification) use ($student, $expectedUrl) {
             return $notification->toArray($student)['action_url'] === $expectedUrl;

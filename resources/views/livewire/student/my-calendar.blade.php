@@ -1,148 +1,103 @@
-<div>
-    <div class="flex items-center justify-between mb-6">
-        <h1 class="text-xl font-semibold">Calendario de entregas</h1>
-        <a href="{{ route('student.projects.index') }}" wire:navigate class="text-sm text-emerald-700 hover:underline">
-            &larr; Mis proyectos
-        </a>
-    </div>
+@php
+    $kinds = \App\Livewire\Student\MyCalendar::KINDS;
+    $dots = ['overdue' => 'bg-innov-red', 'immediate' => 'bg-innov-orange', 'upcoming' => 'bg-innov-amber', 'delivered' => 'bg-innov-green'];
+    $monthName = $monthStart->copy()->locale('es')->translatedFormat('F');
+    $today = today()->toDateString();
+    $day = $monthStart->copy()->startOfWeek(\Carbon\CarbonInterface::MONDAY);
+    $gridEnd = $monthStart->copy()->endOfMonth()->endOfWeek(\Carbon\CarbonInterface::SUNDAY);
+    $nav = 'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[40px] px-3 text-xs font-extrabold text-innov-title hover:bg-innov-bg';
+@endphp
 
-    {{-- Dos columnas en pantallas grandes (mismo patrón 2:1 que ProjectShow):
-         calendario a la izquierda, actividades del mes (o del día
-         seleccionado) a la derecha -- en mobile (grid-cols-1) la columna
-         lateral cae debajo del calendario, mismo orden de siempre. --}}
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        <div class="lg:col-span-2 bg-white rounded-lg shadow p-4">
-            <div class="flex items-center justify-between mb-4">
-                <button type="button" wire:click="previousMonth" class="text-sm text-gray-600 hover:text-emerald-700">
-                    &larr; Anterior
-                </button>
-                <span class="font-medium capitalize">{{ $monthStart->translatedFormat('F Y') }}</span>
-                <button type="button" wire:click="nextMonth" class="text-sm text-gray-600 hover:text-emerald-700">
-                    Siguiente &rarr;
-                </button>
-            </div>
+<div class="flex flex-col gap-5">
+    <h1 class="text-xl font-extrabold">Calendario</h1>
 
-            <div class="grid grid-cols-7 gap-1 text-center text-xs text-gray-400 mb-1">
-                <span>Lun</span>
-                <span>Mar</span>
-                <span>Mié</span>
-                <span>Jue</span>
-                <span>Vie</span>
-                <span>Sáb</span>
-                <span>Dom</span>
-            </div>
+    <section class="flex flex-col gap-[17px] rounded-[10px] border border-innov-ink bg-white px-2 py-4 sm:px-[27px] sm:py-[30px]">
+        <div class="flex items-center justify-between gap-2">
+            <button type="button" wire:click="previousMonth" class="{{ $nav }}">
+                <x-portal.icon name="left" class="size-4" /> Anterior
+            </button>
+            <h2 class="text-xl font-extrabold capitalize" aria-live="polite">{{ $monthName }} {{ $monthStart->year }}</h2>
+            <button type="button" wire:click="nextMonth" class="{{ $nav }}">
+                Siguiente <x-portal.icon name="right" class="size-4" />
+            </button>
+        </div>
 
-            <div class="grid grid-cols-7 gap-1">
+        <div class="grid grid-cols-7 rounded-[5px] bg-innov-line py-2 text-center text-sm font-extrabold" aria-hidden="true">
+            @foreach (['Lun' => 'L', 'Mar' => 'M', 'Mié' => 'M', 'Jue' => 'J', 'Vie' => 'V', 'Sáb' => 'S', 'Dom' => 'D'] as $long => $short)
+                <span><span class="sm:hidden">{{ $short }}</span><span class="hidden sm:inline">{{ $long }}</span></span>
+            @endforeach
+        </div>
+
+        <div class="grid grid-cols-7 gap-x-1 gap-y-2 sm:gap-x-2.5 sm:gap-y-3">
+            @while ($day->lte($gridEnd))
                 @php
-                    $gridStart = $monthStart->copy()->startOfWeek();
-                    $gridEnd = $monthStart->copy()->endOfMonth()->endOfWeek();
-                    $today = \Illuminate\Support\Carbon::today()->toDateString();
-                    $day = $gridStart->copy();
+                    $key = $day->toDateString();
+                    $inMonth = $day->month === $monthStart->month;
+                    $entries = $inMonth ? $byDate->get($key) : null;
+                    $present = $entries ? array_values(array_intersect(array_keys($kinds), $entries->pluck('kind')->all())) : [];
+                    $cell = 'flex h-[52px] min-w-0 flex-col items-start gap-1 rounded-[5px] border border-innov-line p-1 text-left sm:h-[84px] sm:p-2';
                 @endphp
-                @while ($day->lte($gridEnd))
+                @if ($entries)
                     @php
-                        $dateKey = $day->toDateString();
-                        $inMonth = $day->month === $monthStart->month;
-                        $entries = $pendingByDate->get($dateKey);
-                        $hasOverdue = $entries?->contains(fn ($entry) => $entry['due_date']->isPast()) ?? false;
-                        $hasUpcoming = $entries?->contains(fn ($entry) => ! $entry['due_date']->isPast()) ?? false;
+                        $label = $day->copy()->locale('es')->translatedFormat('j \d\e F').': '.collect($present)->map(function ($kind) use ($entries, $kinds) {
+                            $count = $entries->where('kind', $kind)->count();
+
+                            return $count.' '.($count === 1 ? mb_strtolower($kinds[$kind]['title']) : $kinds[$kind]['plural']);
+                        })->join(', ', ' y ');
                     @endphp
-                    <button
-                        type="button"
-                        wire:click="selectDate('{{ $dateKey }}')"
-                        @class([
-                            'aspect-square rounded p-1 text-xs flex flex-col items-center justify-center gap-1 transition-colors',
-                            'text-gray-300' => ! $inMonth,
-                            'text-gray-700 hover:bg-gray-50' => $inMonth,
-                            'bg-emerald-50' => $selectedDate === $dateKey,
-                            'ring-1 ring-emerald-400' => $dateKey === $today,
-                        ])
-                    >
-                        <span>{{ $day->day }}</span>
-                        @if ($entries && $entries->isNotEmpty())
-                            <span class="flex gap-0.5">
-                                @if ($hasOverdue)
-                                    <span class="w-1.5 h-1.5 rounded-full bg-red-500" aria-label="Entrega vencida"></span>
-                                @endif
-                                @if ($hasUpcoming)
-                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500" aria-label="Entrega próxima"></span>
-                                @endif
-                            </span>
-                        @endif
+                    <button type="button" wire:click="selectDate('{{ $key }}')" aria-label="{{ $label }}" aria-haspopup="dialog" wire:key="dia-{{ $key }}"
+                        @class([$cell, 'cursor-pointer hover:border-innov-purple focus-visible:outline-2 focus-visible:outline-innov-purple', 'bg-innov-lilac' => $key === $today])>
+                        <span class="text-sm font-extrabold">{{ $day->day }}</span>
+                        <span class="flex flex-wrap gap-0.5 sm:gap-1">
+                            @foreach ($present as $kind)
+                                <span class="size-2 rounded-full sm:size-4 {{ $dots[$kind] }}" data-kind="{{ $kind }}"></span>
+                            @endforeach
+                        </span>
                     </button>
-                    @php $day->addDay(); @endphp
-                @endwhile
-            </div>
-        </div>
-
-        <div class="space-y-4">
-            {{-- Leyenda de colores (pedido explícito: los puntos del grid del
-                 calendario son muy chicos para explicar qué significan por sí
-                 solos -- única explicación ahora, la leyenda chica que vivía
-                 bajo el grid se quitó para no duplicarla). Siempre visible,
-                 no depende de que el mes tenga entregas o no. --}}
-            <div class="bg-white rounded-lg shadow p-4">
-                <h2 class="text-sm font-medium text-gray-700 mb-3">¿Qué significan los colores?</h2>
-                <div class="space-y-2 text-sm">
-                    <div class="flex items-start gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-red-500 mt-1 shrink-0"></span>
-                        <span class="text-gray-600"><span class="font-medium text-gray-700">Vencida</span> — la fecha límite ya pasó y todavía no entregaste.</span>
+                @else
+                    <div wire:key="dia-{{ $key }}" @class([$cell, 'opacity-40' => ! $inMonth, 'bg-innov-lilac' => $key === $today])>
+                        <span class="text-sm font-extrabold">{{ $day->day }}</span>
                     </div>
-                    <div class="flex items-start gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500 mt-1 shrink-0"></span>
-                        <span class="text-gray-600"><span class="font-medium text-gray-700">Próxima</span> — todavía tienes tiempo para entregar.</span>
+                @endif
+                @php $day->addDay(); @endphp
+            @endwhile
+        </div>
+    </section>
+
+    <section class="flex flex-col gap-3 rounded-[10px] border border-innov-purple bg-innov-purple-soft p-5">
+        <h2 class="text-xl font-extrabold text-innov-purple">¿Qué significan los colores?</h2>
+        <div class="grid gap-3 sm:grid-cols-2">
+            @foreach ($kinds as $kind => $info)
+                <div class="flex items-center gap-3 rounded-[10px] bg-white px-4 py-3">
+                    <span class="size-8 shrink-0 rounded-full {{ $dots[$kind] }}" aria-hidden="true"></span>
+                    <div>
+                        <p class="text-lg font-extrabold">{{ $info['title'] }}</p>
+                        <p class="text-sm font-medium">{{ $info['help'] }}</p>
                     </div>
                 </div>
-            </div>
-
-            {{-- displayedEntries ya resuelve el default (todo el mes) vs. un día
-                 puntual del lado del componente -- acá solo se decide si se
-                 oculta por completo (vacío) o se lista. --}}
-            @if ($displayedEntries->isNotEmpty())
-                <div class="bg-white rounded-lg shadow p-4">
-                    <div class="flex items-center justify-between mb-3">
-                        <h2 class="text-sm font-medium text-gray-700">
-                            @if ($selectedDate)
-                                {{ \Illuminate\Support\Carbon::parse($selectedDate)->translatedFormat('d \d\e F') }}
-                            @else
-                                Entregas de {{ $monthStart->translatedFormat('F') }}
-                            @endif
-                        </h2>
-
-                        @if ($selectedDate)
-                            <button type="button" wire:click="selectDate('{{ $selectedDate }}')" class="text-xs text-emerald-700 hover:underline whitespace-nowrap">
-                                Ver todo el mes
-                            </button>
-                        @endif
-                    </div>
-
-                    <ul class="divide-y divide-gray-100">
-                        @foreach ($displayedEntries as $entry)
-                            <li>
-                                <a href="{{ route('student.evidence.show', ['project' => $entry['project'], 'evidence' => $entry['evidence']]) }}"
-                                   wire:navigate
-                                   class="flex items-start gap-2 -mx-2 px-2 py-2 rounded hover:bg-gray-50 transition-colors">
-                                    <span
-                                        @class([
-                                            'w-2 h-2 rounded-full mt-1.5 shrink-0',
-                                            'bg-red-500' => $entry['due_date']->isPast(),
-                                            'bg-amber-500' => ! $entry['due_date']->isPast(),
-                                        ])
-                                        aria-label="{{ $entry['due_date']->isPast() ? 'Entrega vencida' : 'Entrega próxima' }}"
-                                    ></span>
-                                    <div class="min-w-0 flex-1">
-                                        <div class="flex items-center justify-between gap-2">
-                                            <span class="text-sm text-gray-700">{{ $entry['evidence']->description }}</span>
-                                            <span class="text-xs text-gray-400 whitespace-nowrap">{{ $entry['due_date']->format('d/m') }}</span>
-                                        </div>
-                                        <span class="text-xs text-gray-400 block">{{ $entry['phase_name'] }} — {{ $entry['project']->title }}</span>
-                                    </div>
-                                </a>
-                            </li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
+            @endforeach
         </div>
-    </div>
+    </section>
+
+    <section class="flex flex-col gap-3 rounded-[10px] border border-innov-purple bg-innov-purple-soft px-3 py-5 sm:px-6">
+        <h2 class="text-xl font-extrabold text-innov-purple">Mis tareas por entregar</h2>
+        @forelse ($pending as $entry)
+            @include('livewire.student.partials.task-row', ['entry' => $entry, 'showDate' => true])
+        @empty
+            <x-portal.empty-state>No tienes tareas por entregar este mes.</x-portal.empty-state>
+        @endforelse
+    </section>
+
+    @if ($dayEntries)
+        @php $title = \Illuminate\Support\Str::ucfirst(\Illuminate\Support\Carbon::parse($selectedDate)->locale('es')->translatedFormat('l j \d\e F')); @endphp
+        <x-portal.modal :title="$title" close="$wire.closeDay()" max-width="max-w-[720px]">
+            <p class="text-base font-extrabold text-innov-purple">Tareas de este día</p>
+            <div class="flex flex-col gap-2.5">
+                @foreach ($dayEntries as $entry)
+                    @include('livewire.student.partials.task-row', ['entry' => $entry, 'showDate' => false])
+                @endforeach
+            </div>
+            <x-portal.button size="md" wire:click="closeDay" class="self-end max-sm:min-h-11 max-sm:w-full">Listo</x-portal.button>
+        </x-portal.modal>
+    @endif
 </div>

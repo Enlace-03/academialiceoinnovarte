@@ -19,6 +19,10 @@ class EvaluationPolicy
 {
     public function create(User $user, Submission $submission): bool
     {
+        if ($submission->status === 'draft') {
+            return false;
+        }
+
         if (! $user->hasPermissionTo('submissions.evaluate')) {
             return false;
         }

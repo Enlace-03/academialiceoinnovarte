@@ -36,7 +36,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * Solo lectura confirmado explícitamente por reflection en
  * ChildEvidenceShowTest::test_component_has_no_writable_public_methods().
  */
-#[Layout('layouts.portal')]
+#[Layout('layouts.portal', ['maxWidth' => 'max-w-[1010px]'])]
 class ChildEvidenceShow extends Component
 {
     public User $child;
@@ -62,7 +62,7 @@ class ChildEvidenceShow extends Component
 
     public function submission(): ?Submission
     {
-        return $this->evidence->submissions()
+        return $this->evidence->deliveredSubmissions()
             ->where('student_id', $this->child->id)
             ->with([
                 'attachments',
@@ -76,45 +76,41 @@ class ChildEvidenceShow extends Component
      */
     public function resultsByCriterion(): array
     {
-        $evaluation = $this->submission()?->evaluations->first();
+        $submission = $this->submission();
 
-        if ($evaluation === null) {
+        // La evaluación de una entrega reenviada es la anterior: no se muestra.
+        if (! in_array($submission?->status, ['evaluated', 'returned'], true)) {
             return [];
         }
 
-        return $evaluation->results
+        return $submission->evaluations->first()?->results
             ->mapWithKeys(fn ($result) => [$result->rubric_criterion_id => $result->rubricLevel])
-            ->all();
+            ->all() ?? [];
     }
 
-    /**
-     * @return array{status: string, level?: ?RubricLevel, feedback?: ?string}
-     */
+    /** Sale del estado de la entrega, no de si existe una evaluación. */
     public function evidenceState(): array
     {
         $submission = $this->submission();
 
-        if ($submission === null) {
-            return ['status' => 'pendiente'];
-        }
+        $status = match ($submission?->status) {
+            null => 'pendiente',
+            'returned' => 'devuelta',
+            'evaluated' => 'evaluada',
+            default => 'entregada',
+        };
 
-        if ($submission->status === 'returned') {
-            $returnedEvaluation = $submission->evaluations->first();
-
-            return ['status' => 'devuelta', 'feedback' => $returnedEvaluation?->feedback, 'feedback_attachment' => $returnedEvaluation?->attachment];
+        if (! in_array($status, ['devuelta', 'evaluada'], true)) {
+            return ['status' => $status];
         }
 
         $evaluation = $submission->evaluations->first();
 
-        if ($evaluation === null) {
-            return ['status' => 'entregada'];
-        }
-
         return [
-            'status' => 'evaluada',
-            'level' => $evaluation->consolidatedLevel(),
-            'feedback' => $evaluation->feedback,
-            'feedback_attachment' => $evaluation->attachment,
+            'status' => $status,
+            'level' => $status === 'evaluada' ? $evaluation?->consolidatedLevel() : null,
+            'feedback' => $evaluation?->feedback,
+            'feedback_attachment' => $evaluation?->attachment,
         ];
     }
 

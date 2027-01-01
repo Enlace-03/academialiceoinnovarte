@@ -4,43 +4,34 @@ declare(strict_types=1);
 
 namespace App\Livewire\Student;
 
+use App\Modules\Project\Actions\ResolveStudentActivitiesAction;
 use App\Modules\Project\Models\Project;
+use App\Modules\Project\Support\ProjectActivitySummary;
 use App\Modules\Tracking\Models\StudentProgress;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /**
- * Listado de proyectos del estudiante (la próxima entrega y el avance por
- * campo viven en el escritorio, StudentDashboard): lista los proyectos
- * del ciclo del estudiante (User::canAccessProject) un proyecto es del
- * ciclo, no de un grupo puntual, así que todos los grados de ese ciclo lo
- * comparten. Sin grado asignado, lista vacía (fail-closed, igual que
- * canAccessProject).
+ * Listado de proyectos del ciclo del estudiante, con su estado y fecha
+ * (ResolveStudentActivitiesAction) y el avance precalculado por Tracking.
  *
- * status='published' explícito acá (hito borrador/publicado): este query NO
- * pasa por ProjectPolicy en absoluto (a diferencia de ProjectShow, que sí
- * autoriza vía Policy) -- sin este filtro, un proyecto en borrador seguiría
- * apareciendo en la lista aunque el clic para entrar fallara con 403. Mismo
- * criterio que ProjectResource::getEloquentQuery() ya usa del lado staff:
- * reforzar a nivel de listado lo que la Policy exige a nivel de registro.
- *
- * "Próxima entrega" (hito de dashboard enriquecido) reutiliza
- * ResolvePendingEvidencesForStudentAction -- mismo cruce StudentPhaseSchedule
- * + Submission que ya usaba PortalHome del lado del acudiente, acá aplicado
- * a auth()->user() con ventana de 7 días (estilo Classroom) en vez de sin
- * límite. El progreso por tarjeta lee StudentProgress ya precalculado por
- * Tracking (fila phase_id=null, "del proyecto completo"), mismo dato que ya
- * usa ProjectShow::progressSummary() -- sin cálculo nuevo acá.
- *
- * maxWidth (hito de layout ancho): max-w-5xl -- el grid de tarjetas pasa a
- * sm:grid-cols-2 lg:grid-cols-3, necesita más aire que el max-w-3xl por
- * defecto pero no tanto como ProjectShow/EvidenceShow (sin columna lateral
- * de contenido denso, solo tarjetas cortas).
+ * status='published' explícito: este query no pasa por ProjectPolicy. Sin
+ * grado asignado, lista vacía (fail-closed, igual que canAccessProject).
  */
-#[Layout('layouts.portal', ['maxWidth' => 'max-w-5xl'])]
+#[Layout('layouts.portal', ['maxWidth' => 'max-w-[1010px]'])]
 class MyProjects extends Component
 {
+    /** Solo 'terminados' filtra; cualquier otro valor equivale a todos. */
+    #[Url(as: 'ver')]
+    public string $filter = '';
+
+    public function showOnly(string $filter): void
+    {
+        $this->filter = $filter;
+    }
+
     public function projects(): Collection
     {
         $cycleId = auth()->user()->schoolGrade?->cycle_id;
@@ -76,9 +67,20 @@ class MyProjects extends Component
     public function render()
     {
         $projects = $this->projects();
+        $activities = app(ResolveStudentActivitiesAction::class)
+            ->execute(auth()->user(), $projects)
+            ->groupBy(fn (array $a): int => $a['project']->id);
+
+        $summaries = $projects->mapWithKeys(fn ($project) => [
+            $project->id => ProjectActivitySummary::from($activities->get($project->id, collect())),
+        ]);
 
         return view('livewire.student.my-projects', [
-            'projects' => $projects,
+            'projects' => $this->filter === 'terminados'
+                ? $projects->filter(fn ($project) => $summaries[$project->id]->finished)
+                : $projects,
+            'hasProjects' => $projects->isNotEmpty(),
+            'summaries' => $summaries,
             'progressByProject' => $this->progressByProject($projects),
         ]);
     }

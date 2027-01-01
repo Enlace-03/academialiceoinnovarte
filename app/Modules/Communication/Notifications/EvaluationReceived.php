@@ -83,8 +83,11 @@ final class EvaluationReceived extends Notification implements ShouldQueue
             return route('portal.home');
         }
 
-        $phase = $this->evaluation->submission->expectedEvidence->phase;
+        $evidence = $this->evaluation->submission->expectedEvidence;
 
-        return route('student.projects.show', $phase->project->uuid).'#fase-'.$phase->id;
+        return route('student.evidence.show', [
+            'project' => $evidence->phase->project->uuid,
+            'evidence' => $evidence->uuid,
+        ]).'#tu-entrega';
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Assessment\Policies;
 
 use App\Models\User;
+use App\Modules\Assessment\Actions\WithdrawSubmissionAction;
 use App\Modules\Assessment\Models\Submission;
 use App\Modules\Project\Models\ExpectedEvidence;
 use App\Modules\Project\Policies\ProjectPolicy;
@@ -32,7 +33,7 @@ use App\Modules\Project\Policies\ProjectPolicy;
  * create()/update() (Hito 3b-3, flujo de entrega del propio estudiante):
  * create() se autoriza contra ExpectedEvidence, no contra Submission -- la
  * primera entrega de un estudiante para esa evidencia todavía no tiene fila.
- * update() solo permite reentrega en status=returned (regla del pedido):
+ * update() solo permite cambios en status=returned o draft:
  * una entrega 'submitted' está en espera de evaluación (de solo lectura para
  * el estudiante) y una 'evaluated' ya no se puede modificar.
  */
@@ -42,6 +43,11 @@ class SubmissionPolicy
     {
         if ($user->id === $submission->student_id) {
             return true;
+        }
+
+        // Un borrador solo lo ve su autor (también protege sus adjuntos).
+        if ($submission->status === 'draft') {
+            return false;
         }
 
         if ($user->hasRole('parent') && $user->isGuardianOf($submission->student)) {
@@ -62,6 +68,12 @@ class SubmissionPolicy
     public function update(User $user, Submission $submission): bool
     {
         return $user->id === $submission->student_id
-            && $submission->status === 'returned';
+            && in_array($submission->status, ['returned', 'draft'], true);
+    }
+
+    public function withdraw(User $user, Submission $submission): bool
+    {
+        return $user->id === $submission->student_id
+            && app(WithdrawSubmissionAction::class)->allows($submission);
     }
 }

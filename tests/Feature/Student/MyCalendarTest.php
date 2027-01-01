@@ -4,7 +4,11 @@ namespace Tests\Feature\Student;
 
 use App\Livewire\Student\MyCalendar;
 use App\Models\User;
+use App\Modules\Assessment\Models\Submission;
+use App\Modules\Institution\Models\Cycle;
+use App\Modules\Institution\Models\SchoolGrade;
 use App\Modules\Project\Models\ExpectedEvidence;
+use App\Modules\Project\Models\Phase;
 use App\Modules\Project\Models\Project;
 use App\Modules\Project\Models\StudentPhaseSchedule;
 use Database\Seeders\RoleLevelSeeder;
@@ -50,153 +54,100 @@ class MyCalendarTest extends TestCase
             ->assertForbidden();
     }
 
-    /**
-     * Aislamiento (mismo rigor que el resto del portal): un estudiante no ve
-     * marcas de entregas de otro estudiante, aunque caigan en el mismo mes.
-     */
-    public function test_student_does_not_see_another_students_pending_evidence(): void
+    /** Estudiante con grado y un proyecto publicado de su ciclo. */
+    private function studentWithProject(): array
     {
-        $student = User::factory()->create()->assignRole('student');
-        $otherStudent = User::factory()->create()->assignRole('student');
+        $cycle = Cycle::factory()->create();
+        $grade = SchoolGrade::factory()->create(['cycle_id' => $cycle->id]);
+        $student = User::factory()->create(['school_grade_id' => $grade->id])->assignRole('student');
 
-        $project = Project::factory()->create();
-        $phase = $project->phases()->first();
-        ExpectedEvidence::factory()->create(['phase_id' => $phase->id, 'description' => 'Entrega ajena']);
+        return [$student, Project::factory()->create(['cycle_id' => $cycle->id])];
+    }
+
+    private function activity(User $student, Project $project, string $name, string $due, ?string $status = null): ExpectedEvidence
+    {
+        $phase = Phase::factory()->create(['project_id' => $project->id]);
+        $evidence = ExpectedEvidence::factory()->create(['phase_id' => $phase->id, 'description' => $name]);
         StudentPhaseSchedule::factory()->create([
-            'student_id' => $otherStudent->id,
+            'student_id' => $student->id,
             'phase_id' => $phase->id,
-            'end_date' => '2026-03-20',
+            'start_date' => '2026-01-01',
+            'end_date' => $due,
         ]);
+
+        if ($status !== null) {
+            Submission::factory()->create([
+                'expected_evidence_id' => $evidence->id, 'student_id' => $student->id, 'status' => $status,
+            ]);
+        }
+
+        return $evidence;
+    }
+
+    public function test_student_does_not_see_another_students_activities(): void
+    {
+        [$student, $project] = $this->studentWithProject();
+        $other = User::factory()->create(['school_grade_id' => $student->school_grade_id])->assignRole('student');
+        $this->activity($other, $project, 'Entrega ajena', '2026-03-20');
+
+        Livewire::actingAs($student)->test(MyCalendar::class)->assertDontSee('Entrega ajena');
+    }
+
+    public function test_each_day_gets_the_color_of_its_state(): void
+    {
+        [$student, $project] = $this->studentWithProject();
+        $this->activity($student, $project, 'Vencida', '2026-03-10');
+        $this->activity($student, $project, 'Para hoy', '2026-03-15');
+        $this->activity($student, $project, 'Para después', '2026-03-20');
+        $this->activity($student, $project, 'Ya entregada', '2026-03-25', 'submitted');
+        $this->activity($student, $project, 'Devuelta vieja', '2026-03-11', 'returned');
+
+        $component = Livewire::actingAs($student)->test(MyCalendar::class);
+        $kinds = $component->instance()->monthEntries()->mapWithKeys(fn (array $a) => [$a['evidence']->description => $a['kind']]);
+
+        $this->assertEquals([
+            'Vencida' => 'overdue', 'Devuelta vieja' => 'overdue', 'Para hoy' => 'immediate',
+            'Para después' => 'upcoming', 'Ya entregada' => 'delivered',
+        ], $kinds->all());
+
+        $component->assertSee('10 de marzo: 1 vencida')->assertSee('25 de marzo: 1 entregada');
+    }
+
+    public function test_clicking_a_day_opens_its_tasks_linking_to_the_activity(): void
+    {
+        [$student, $project] = $this->studentWithProject();
+        $evidence = $this->activity($student, $project, 'Maqueta final', '2026-03-22', 'submitted');
+
+        $url = route('student.evidence.show', ['project' => $project, 'evidence' => $evidence]).'#tu-entrega';
 
         Livewire::actingAs($student)->test(MyCalendar::class)
-            ->assertDontSee('Entrega ajena');
+            ->assertDontSee('Tareas de este día')
+            ->assertSee('No tienes tareas por entregar este mes.')
+            ->call('selectDate', '2026-03-22')
+            ->assertSee(['Tareas de este día', 'Domingo 22 de marzo', 'Maqueta final', 'Ver tarea'])
+            ->assertSee($url, false)
+            ->call('closeDay')
+            ->assertDontSee('Tareas de este día');
     }
 
-    /**
-     * Marca "vencido" (rojo) para un end_date ya pasado dentro del mes
-     * visible que sigue sin resolver; "próximo" (ámbar) para uno futuro --
-     * dos entregas del mismo estudiante, en días distintos del mismo mes.
-     */
-    public function test_marks_overdue_and_upcoming_days_with_different_colors(): void
+    public function test_changing_month_and_year_shows_only_that_month(): void
     {
-        $student = User::factory()->create()->assignRole('student');
-
-        $project = Project::factory()->create();
-        $phase = $project->phases()->first();
-        ExpectedEvidence::factory()->create(['phase_id' => $phase->id, 'description' => 'Evidencia vencida']);
-        StudentPhaseSchedule::factory()->create([
-            'student_id' => $student->id,
-            'phase_id' => $phase->id,
-            'start_date' => '2026-03-01',
-            'end_date' => '2026-03-10',
-        ]);
-
-        $secondPhase = $project->phases()->skip(1)->first();
-        ExpectedEvidence::factory()->create(['phase_id' => $secondPhase->id, 'description' => 'Evidencia próxima']);
-        StudentPhaseSchedule::factory()->create([
-            'student_id' => $student->id,
-            'phase_id' => $secondPhase->id,
-            'start_date' => '2026-03-15',
-            'end_date' => '2026-03-20',
-        ]);
-
-        $pendingByDate = Livewire::actingAs($student)->test(MyCalendar::class)
-            ->instance()
-            ->pendingByDate();
-
-        $this->assertTrue($pendingByDate->get('2026-03-10')->first()['due_date']->isPast());
-        $this->assertFalse($pendingByDate->get('2026-03-20')->first()['due_date']->isPast());
-    }
-
-    /**
-     * Clic en un día muestra la lista de evidencias de ese día, cada una
-     * enlazando a su EvidenceShow real.
-     */
-    public function test_clicking_a_day_shows_its_evidence_linking_to_evidence_show(): void
-    {
-        $student = User::factory()->create()->assignRole('student');
-
-        $project = Project::factory()->create();
-        $phase = $project->phases()->first();
-        $evidence = ExpectedEvidence::factory()->create(['phase_id' => $phase->id, 'description' => 'Maqueta final']);
-        $dueDate = '2026-03-22';
-        StudentPhaseSchedule::factory()->create([
-            'student_id' => $student->id,
-            'phase_id' => $phase->id,
-            'end_date' => $dueDate,
-        ]);
-
-        $expectedUrl = route('student.evidence.show', ['project' => $project, 'evidence' => $evidence]);
-
-        Livewire::actingAs($student)->test(MyCalendar::class)
-            ->call('selectDate', $dueDate)
-            ->assertSee('Maqueta final')
-            ->assertSee($expectedUrl, false);
-    }
-
-    /**
-     * Por defecto (sin día seleccionado) la columna lateral muestra TODAS
-     * las entregas pendientes del mes visible, no solo las de un día --
-     * pedido explícito de este hito (antes solo aparecían al hacer clic).
-     */
-    public function test_shows_all_month_entries_by_default_without_selecting_a_day(): void
-    {
-        $student = User::factory()->create()->assignRole('student');
-
-        $project = Project::factory()->create();
-        $phase = $project->phases()->first();
-        ExpectedEvidence::factory()->create(['phase_id' => $phase->id, 'description' => 'Bitacora de campo']);
-        StudentPhaseSchedule::factory()->create([
-            'student_id' => $student->id,
-            'phase_id' => $phase->id,
-            'end_date' => '2026-03-20',
-        ]);
-
-        Livewire::actingAs($student)->test(MyCalendar::class)
-            ->assertSee('Entregas de marzo')
-            ->assertSee('Bitacora de campo');
-    }
-
-    /**
-     * Si el mes visible no tiene ninguna entrega pendiente, la columna
-     * lateral se oculta por completo -- sin mensaje "sin entregas", pedido
-     * explícito de este hito.
-     */
-    public function test_hides_the_activities_panel_when_the_month_has_no_pending_entries(): void
-    {
-        $student = User::factory()->create()->assignRole('student');
-
-        Livewire::actingAs($student)->test(MyCalendar::class)
-            ->assertDontSee('Entregas de marzo');
-    }
-
-    /**
-     * Con un día seleccionado, la columna lateral se filtra a ese día y
-     * ofrece un link para volver a la vista de todo el mes (reutiliza
-     * selectDate(), que ya deselecciona si se llama dos veces con la misma
-     * fecha -- mismo mecanismo, no un método nuevo).
-     */
-    public function test_selecting_a_day_offers_a_link_back_to_the_full_month(): void
-    {
-        $student = User::factory()->create()->assignRole('student');
-
-        $project = Project::factory()->create();
-        $phase = $project->phases()->first();
-        ExpectedEvidence::factory()->create(['phase_id' => $phase->id, 'description' => 'Maqueta final']);
-        $dueDate = '2026-03-22';
-        StudentPhaseSchedule::factory()->create([
-            'student_id' => $student->id,
-            'phase_id' => $phase->id,
-            'end_date' => $dueDate,
-        ]);
+        [$student, $project] = $this->studentWithProject();
+        $this->activity($student, $project, 'Bitácora de marzo', '2026-03-20');
+        $this->activity($student, $project, 'Cierre de diciembre', '2025-12-10');
 
         $component = Livewire::actingAs($student)->test(MyCalendar::class)
-            ->call('selectDate', $dueDate)
-            ->assertSee('Ver todo el mes')
-            ->assertDontSee('Entregas de marzo');
+            ->assertSee('Bitácora de marzo')
+            ->assertDontSee('Cierre de diciembre');
 
-        $component->call('selectDate', $dueDate)
-            ->assertSee('Entregas de marzo')
-            ->assertDontSee('Ver todo el mes');
+        foreach (range(1, 3) as $i) {
+            $component->call('previousMonth');
+        }
+
+        $component->assertSet('year', 2025)->assertSet('month', 12)
+            ->assertSee('Cierre de diciembre')
+            ->assertDontSee('Bitácora de marzo')
+            ->call('nextMonth')
+            ->assertSet('year', 2026)->assertSet('month', 1);
     }
 }

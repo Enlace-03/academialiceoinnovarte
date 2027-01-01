@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Identity;
 
-use App\Livewire\Parent\ParentDashboard;
+use App\Livewire\Parent\ChildProfile;
 use App\Livewire\Shared\PortalHome;
 use App\Models\User;
 use App\Modules\Identity\Actions\RemoveStudentPhotoAction;
@@ -194,10 +194,8 @@ class StudentPhotoUploadTest extends TestCase
      * Livewire (por eso pasa el $this->validate() del primer paso) pero con
      * dimensiones de pixel demasiado grandes para procesarse con la memoria
      * disponible -- justo lo que CompressUploadedImageAction rechaza con su
-     * propia ValidationException, bajo la clave 'photo', no 'photoUploads.
-     * {id}'. Antes de este fix esa excepción se perdía sin ningún mensaje
-     * visible en la tarjeta del hijo correcto; PortalHome::uploadPhoto()
-     * ahora la re-lanza remapeada. Mismo generador de JPEG "grande en
+     * propia ValidationException, bajo la clave 'photo', que la ventana de
+     * ChildProfile muestra. Mismo generador de JPEG "grande en
      * píxeles, chico en bytes" que PhotoCompressionTest (relleno sólido).
      */
     public function test_shows_a_clear_error_when_the_action_rejects_the_upload(): void
@@ -217,20 +215,13 @@ class StudentPhotoUploadTest extends TestCase
         file_put_contents($tmpPath, $binary);
         $this->assertLessThan(8192 * 1024, filesize($tmpPath));
 
-        $file = new UploadedFile($tmpPath, 'foto-enorme.jpg', 'image/jpeg', null, true);
+        $file = UploadedFile::fake()->createWithContent('foto-enorme.jpg', $binary);
 
-        // ->set() con un Illuminate\Http\UploadedFile crudo no aplica acá:
-        // Livewire espera el objeto ya resuelto por su propio mecanismo de
-        // subida (TemporaryUploadedFile) para esa vía. Se asigna la
-        // propiedad directo sobre la instancia -- exactamente el estado en
-        // el que ya está $this->photoUploads[$id] en un request real para
-        // cuando uploadPhoto() corre, sin re-probar el transporte de subida
-        // de Livewire (no es lo que este test verifica).
-        $component = Livewire::actingAs($guardian)->test(ParentDashboard::class);
-        $component->instance()->photoUploads[$student->id] = $file;
-
-        $component->call('uploadPhoto', $student->id)
-            ->assertHasErrors(["photoUploads.{$student->id}"]);
+        Livewire::actingAs($guardian)->test(ChildProfile::class)
+            ->call('open')
+            ->set('photo', $file)
+            ->call('savePhoto')
+            ->assertHasErrors(['photo']);
 
         $student->refresh();
         $this->assertFalse($student->hasPhoto());

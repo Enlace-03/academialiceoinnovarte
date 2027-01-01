@@ -44,6 +44,9 @@
     --color-innov-yellow-chip: #fff0c2;
     --color-innov-teal: #19bfb7;
     --color-innov-amber: #ffc200;
+    --color-innov-red: #d44344;
+    --color-innov-red-soft: #ffe1e1;
+    --color-innov-drop: #fbf7ff;
 }
 
 @layer base {

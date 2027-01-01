@@ -5,49 +5,75 @@ declare(strict_types=1);
 namespace App\Livewire\Student;
 
 use App\Modules\Assessment\Models\RubricLevel;
+use App\Modules\Project\Actions\ResolveStudentActivitiesAction;
 use App\Modules\Project\Models\ExpectedEvidence;
 use App\Modules\Project\Models\Project;
 use App\Modules\Project\Models\ProjectTeam;
+use App\Modules\Project\Support\ProjectActivitySummary;
+use App\Modules\Project\Support\ProjectResourceCards;
+use App\Modules\Project\Support\TeacherComments;
 use App\Modules\Tracking\Models\PerformanceSnapshot;
 use App\Modules\Tracking\Models\StudentProgress;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection as SupportCollection;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Component;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * Solo lectura (Hito 3b-1): fases, guías, recursos y el estado de las
- * propias evidencias esperadas del estudiante. Subir evidencia queda fuera
- * de alcance (ver TODO.md) — la entrega la sigue registrando el docente.
- *
- * Sin Policies propias para Phase/Guide/Resource/ExpectedEvidence (decisión
- * confirmada del Hito 3b-1): se autoriza una sola vez a nivel de Project
- * (mount) y se consultan los hijos directamente, mismo criterio que ya usan
- * ForumThreadPolicy/ForumPostPolicy.
- *
- * hasRole('student') explícito (Hito 3b-2, mismo patrón que GroupChat):
- * válido sin ambigüedad porque el mecanismo de entrega de sesión es
- * auth-switch real (Auth::loginUsingId) -- auth()->user() durante una
- * sesión entregada ES el estudiante, no hay "delegación" que distinguir.
- *
- * maxWidth (hito de layout ancho): pide un contenedor más ancho al layout
- * portal vía el segundo parámetro de #[Layout] (mecanismo idiomático de
- * Livewire 3 -- BaseLayout::$params se pasa como datos al @component() de
- * la vista, ver vendor/livewire/livewire/src/Features/SupportPageComponents),
- * para que quepa el grid de dos columnas (fases | foro+chats) sin apretarlo
- * dentro del max-w-3xl por defecto del resto del portal.
+ * Proyecto abierto. Lo abren dos rutas: la del proyecto y la de una
+ * actividad (esta última usada por notificaciones guardadas). La entrega de
+ * la actividad abierta es el componente anidado Student\EvidenceShow.
  */
-#[Layout('layouts.portal', ['maxWidth' => 'max-w-6xl'])]
+#[Layout('layouts.portal', ['maxWidth' => 'max-w-[1010px]'])]
 class ProjectShow extends Component
 {
     public Project $project;
 
-    public function mount(Project $project): void
+    /**
+     * Fija desde mount(): si se recalculara en cada render, al entregar se
+     * saltaría a la siguiente actividad y se cerraría la ventana de entrega.
+     */
+    #[Locked]
+    public ?int $openEvidenceId = null;
+
+    public function mount(Project $project, ?ExpectedEvidence $evidence = null): void
     {
         abort_unless(auth()->user()->hasRole('student'), 403);
 
         $this->authorize('view', $project);
 
         $this->project = $project;
+
+        if ($evidence !== null && $evidence->exists) {
+            if ($evidence->phase->project_id !== $project->id) {
+                throw new NotFoundHttpException;
+            }
+
+            $this->openEvidenceId = $evidence->id;
+
+            return;
+        }
+
+        $activities = $this->activities();
+        $default = $activities->first(fn (array $a): bool => ! in_array($a['state'], ['delivered', 'graded'], true))
+            ?? $activities->last();
+
+        $this->openEvidenceId = $default['evidence']->id ?? null;
+    }
+
+    #[On('submission-changed')]
+    public function refreshActivities(): void
+    {
+        // Solo vuelve a dibujar la lista, el encabezado y los comentarios.
+    }
+
+    public function activities(): SupportCollection
+    {
+        return app(ResolveStudentActivitiesAction::class)
+            ->execute(auth()->user(), new Collection([$this->project]));
     }
 
     public function phases(): Collection
@@ -56,45 +82,13 @@ class ProjectShow extends Component
             ->with([
                 'guides.resources',
                 'resources' => fn ($query) => $query->whereNull('guide_id'),
-                'expectedEvidences.rubric',
             ])
             ->get();
     }
 
     /**
-     * @return array{status: string, level?: \App\Modules\Assessment\Models\RubricLevel|null, feedback?: string|null}
-     */
-    public function evidenceStatus(ExpectedEvidence $evidence): array
-    {
-        $submission = $evidence->submissions()
-            ->where('student_id', auth()->id())
-            ->with(['evaluations' => fn ($query) => $query->where('evaluator_type', 'teacher')])
-            ->first();
-
-        if ($submission === null) {
-            return ['status' => 'pendiente'];
-        }
-
-        $evaluation = $submission->evaluations->first();
-
-        if ($evaluation === null) {
-            return ['status' => 'entregada'];
-        }
-
-        return [
-            'status' => 'evaluada',
-            'level' => $evaluation->consolidatedLevel(),
-            'feedback' => $evaluation->feedback,
-            'feedback_attachment' => $evaluation->attachment,
-        ];
-    }
-
-    /**
-     * Lee de las tablas ya precalculadas por Tracking (Hito 4), nunca
-     * recalcula en vivo -- mismo criterio que evidenceStatus() con las
-     * evaluaciones. Dos valores separados a propósito (progress_pct
-     * mecánico + nivel cualitativo aparte), nunca fusionados en un número
-     * que represente calidad.
+     * Lee de las tablas ya precalculadas por Tracking, nunca recalcula en
+     * vivo. Avance mecánico y nivel cualitativo van separados a propósito.
      *
      * @return array{pct: int, level: ?RubricLevel}
      */
@@ -121,13 +115,7 @@ class ProjectShow extends Component
     }
 
     /**
-     * Chat de equipo (Hito de chat privado): solo se ofrece si el propio
-     * estudiante es integrante de ALGÚN ProjectTeam de este proyecto -- un
-     * proyecto puede tener varios equipos (uno por grupo, o varios dentro
-     * del mismo grupo), y un estudiante nunca pertenece a más de uno en el
-     * mismo proyecto en la práctica actual (ProjectTeamsRelationManager no
-     * impide duplicar la membresía, pero first() basta: si algún día
-     * ocurriera, se muestra el primero, nunca un error).
+     * Chat de equipo: solo si el estudiante integra algún equipo del proyecto.
      */
     public function myTeam(): ?ProjectTeam
     {
@@ -139,9 +127,25 @@ class ProjectShow extends Component
 
     public function render()
     {
+        $activities = $this->activities();
+        $phases = $this->phases();
+        $open = $activities->first(fn (array $a): bool => $a['evidence']->id === $this->openEvidenceId);
+
+        $openPhase = $open !== null ? $phases->firstWhere('id', $open['phase']->id) : null;
+        $download = $openPhase?->guides->flatMap->resources->concat($openPhase->resources)
+            ->first(fn ($resource): bool => $resource->type === 'pdf' && $resource->hasHttpUrl());
+
         return view('livewire.student.project-show', [
-            'phases' => $this->phases(),
+            'phases' => $phases,
+            'activities' => $activities->groupBy(fn (array $a): int => $a['phase']->id),
+            'open' => $open,
+            'nextUpcomingId' => $activities->where('state', 'upcoming')->sortBy('due_date')->first()['evidence']->id ?? null,
+            'summary' => ProjectActivitySummary::from($activities),
             'progressSummary' => $this->progressSummary(),
+            'thinkingFields' => $this->project->thinkingFields,
+            'resourceCards' => ProjectResourceCards::from($phases),
+            'download' => $download,
+            'comments' => TeacherComments::from($activities),
             'myTeam' => $this->myTeam(),
         ]);
     }

@@ -111,6 +111,7 @@ final class RecalculateStudentProgressAction
         $total = $phase->expectedEvidences()->count();
 
         $submitted = Submission::query()
+            ->delivered()
             ->where('student_id', $student->id)
             ->whereIn('expected_evidence_id', $phase->expectedEvidences()->pluck('id'))
             ->count();
@@ -239,6 +240,7 @@ final class RecalculateStudentProgressAction
     private function lastSubmissionAt(User $student, Project $project): ?Carbon
     {
         $max = Submission::query()
+            ->delivered()
             ->where('student_id', $student->id)
             ->whereHas('expectedEvidence.phase', fn ($query) => $query->where('project_id', $project->id))
             ->max('submitted_at');

@@ -12,6 +12,7 @@ use App\Modules\Assessment\Models\SubmissionAttachment;
 use App\Modules\Project\Models\ExpectedEvidence;
 use App\Rules\ValidDocumentUpload;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Placeholder;
@@ -19,6 +20,7 @@ use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
@@ -68,9 +70,9 @@ class ExpectedEvidencesRelationManager extends RelationManager
                     ->label('Rúbrica')
                     ->placeholder('Sin rúbrica'),
 
-                TextColumn::make('submissions_count')
+                TextColumn::make('delivered_submissions_count')
                     ->label('Entregas')
-                    ->counts('submissions'),
+                    ->counts('deliveredSubmissions'),
             ])
             ->recordActions([
                 self::registerSubmissionAction()
@@ -78,7 +80,7 @@ class ExpectedEvidencesRelationManager extends RelationManager
 
                 self::evaluateSubmissionsAction()
                     ->visible(fn (ExpectedEvidence $record): bool => $record->rubric_id !== null
-                        && $record->submissions()->exists()
+                        && $record->deliveredSubmissions()->exists()
                         && auth()->user()->hasPermissionTo('submissions.evaluate')
                         && Gate::allows('update', $record->phase->project)),
             ]);
@@ -97,7 +99,9 @@ class ExpectedEvidencesRelationManager extends RelationManager
                     ->searchable()
                     ->live()
                     ->afterStateUpdated(function (?string $state, Set $set) use ($record): void {
-                        $existing = Submission::where('expected_evidence_id', $record->id)
+                        // Un borrador solo lo ve su autor: no se precarga nada de él.
+                        $set('replace_draft', false);
+                        $existing = $record->deliveredSubmissions()
                             ->where('student_id', $state)
                             ->with('attachments')
                             ->first();
@@ -109,6 +113,13 @@ class ExpectedEvidencesRelationManager extends RelationManager
                             'url' => $attachment->url,
                         ])->all() ?? []);
                     }),
+
+                Checkbox::make('replace_draft')
+                    ->label('Reemplazar el borrador del estudiante')
+                    ->helperText('Este estudiante tiene un borrador sin entregar. Si registras la entrega, su borrador se borra y no se puede recuperar.')
+                    ->visible(fn (Get $get): bool => self::hasDraft($record, $get('student_id')))
+                    ->accepted()
+                    ->validationMessages(['accepted' => 'Marca la casilla para reemplazar el borrador, o cancela.']),
 
                 Textarea::make('text_content')
                     ->label('Contenido (si la evidencia es de texto)')
@@ -197,6 +208,14 @@ class ExpectedEvidencesRelationManager extends RelationManager
                     'attachments' => $attachments,
                 ]);
             });
+    }
+
+    private static function hasDraft(ExpectedEvidence $evidence, mixed $studentId): bool
+    {
+        return filled($studentId) && $evidence->submissions()
+            ->where('student_id', $studentId)
+            ->where('status', 'draft')
+            ->exists();
     }
 
     protected static function evaluateSubmissionsAction(): Action
@@ -291,7 +310,7 @@ class ExpectedEvidencesRelationManager extends RelationManager
                         ->columns(2)
                         ->addable(false)
                         ->deletable(false)
-                        ->default(fn (): array => $record->submissions()
+                        ->default(fn (): array => $record->deliveredSubmissions()
                             ->with(['evaluations' => fn ($query) => $query->where('evaluator_type', 'teacher')])
                             ->get()
                             ->map(function (Submission $submission): array {
@@ -309,8 +328,18 @@ class ExpectedEvidencesRelationManager extends RelationManager
                 ];
             })
             ->action(function (array $data): void {
+                // Anuladas por el estudiante con la ventana abierta: se saltan
+                // y se guardan las demás.
+                $withdrawn = 0;
+
                 foreach ($data['submissions'] as $row) {
                     $submission = Submission::findOrFail($row['submission_id']);
+
+                    if ($submission->status === 'draft') {
+                        $withdrawn++;
+
+                        continue;
+                    }
 
                     Gate::authorize('create', [Evaluation::class, $submission]);
 
@@ -328,6 +357,15 @@ class ExpectedEvidencesRelationManager extends RelationManager
                             ]
                             : null,
                     );
+                }
+
+                if ($withdrawn > 0) {
+                    Notification::make()
+                        ->warning()
+                        ->title($withdrawn === 1
+                            ? '1 entrega fue anulada y no se evaluó'
+                            : $withdrawn.' entregas fueron anuladas y no se evaluaron')
+                        ->send();
                 }
             });
     }

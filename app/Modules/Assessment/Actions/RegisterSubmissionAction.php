@@ -68,7 +68,35 @@ final class RegisterSubmissionAction
             ]);
         }
 
-        $submission = DB::transaction(function () use ($expectedEvidence, $student, $data) {
+        $status = $data['status'] ?? 'submitted';
+
+        // Solo el flujo del estudiante lo pide: el docente puede registrar una
+        // entrega sin contenido (p. ej. algo presentado en clase).
+        if (($data['require_content'] ?? false) && $status !== 'draft'
+            && trim((string) ($data['text_content'] ?? '')) === '' && ($attachments ?? []) === []) {
+            throw ValidationException::withMessages([
+                'attachments' => 'Agrega un texto, un archivo, una foto o un enlace antes de entregar.',
+            ]);
+        }
+
+        $submission = DB::transaction(function () use ($expectedEvidence, $student, $data, $status) {
+            if ($status === 'draft') {
+                // Guardar como borrador una entrega devuelta ocultaría el
+                // comentario del docente; una entregada o calificada tampoco
+                // vuelve a borrador por aquí.
+                $current = Submission::query()
+                    ->where('expected_evidence_id', $expectedEvidence->id)
+                    ->where('student_id', $student->id)
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($current !== null && $current->status !== 'draft') {
+                    throw ValidationException::withMessages([
+                        'submission' => 'Esta entrega ya no se puede guardar como borrador.',
+                    ]);
+                }
+            }
+
             $submission = Submission::updateOrCreate(
                 [
                     'expected_evidence_id' => $expectedEvidence->id,
@@ -76,8 +104,8 @@ final class RegisterSubmissionAction
                 ],
                 [
                     'text_content' => $data['text_content'] ?? null,
-                    'status' => $data['status'] ?? 'submitted',
-                    'submitted_at' => $data['submitted_at'] ?? now(),
+                    'status' => $status,
+                    'submitted_at' => $status === 'draft' ? null : ($data['submitted_at'] ?? now()),
                 ],
             );
 
@@ -88,7 +116,10 @@ final class RegisterSubmissionAction
             return $submission;
         });
 
-        event(new SubmissionRegistered($submission));
+        // Un borrador no existe para nadie más: sin aviso al docente ni avance.
+        if ($status !== 'draft') {
+            event(new SubmissionRegistered($submission));
+        }
 
         return $submission;
     }

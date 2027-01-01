@@ -3,13 +3,14 @@
 use App\Http\Middleware\SandboxPrivateFileResponse;
 use App\Livewire\Parent\ChildEvidenceShow;
 use App\Livewire\Parent\ChildFieldProjects;
+use App\Livewire\Parent\ChildProfile;
+use App\Livewire\Parent\ChildProjects;
 use App\Livewire\Parent\ChildProjectShow;
 use App\Livewire\Parent\ChildThinkingFields;
 use App\Livewire\Shared\Gallery;
 use App\Livewire\Shared\Login;
 use App\Livewire\Shared\MyProfile;
 use App\Livewire\Shared\PortalHome;
-use App\Livewire\Student\EvidenceShow;
 use App\Livewire\Student\ForumThreadShow;
 use App\Livewire\Student\GroupChat;
 use App\Livewire\Student\MyCalendar;
@@ -250,10 +251,10 @@ Route::middleware(['auth', 'expire-delivered-session', 'role:student'])->group(f
      * ExpectedEvidence no cuelga de Project por una relación de nombre
      * adivinable ('evidences()' no existe), y ni siquiera cuelga
      * directamente -- va por Phase. Se resuelve 'evidence' por su propio
-     * uuid; EvidenceShow::mount() verifica a mano que
+     * uuid; ProjectShow::mount() verifica a mano que
      * $evidence->phase->project->id === $project->id (404 si no coincide).
      */
-    Route::get('/mis-proyectos/{project:uuid}/evidencias/{evidence:uuid}', EvidenceShow::class)
+    Route::get('/mis-proyectos/{project:uuid}/evidencias/{evidence:uuid}', ProjectShow::class)
         ->name('student.evidence.show')
         ->withoutScopedBindings();
     Route::get('/mi-grupo/chat', GroupChat::class)->name('student.chat');
@@ -283,6 +284,9 @@ Route::middleware(['auth', 'expire-delivered-session', 'role:student'])->group(f
  * estudiante de arriba.
  */
 Route::middleware(['auth', 'expire-delivered-session', 'role:parent'])->group(function () {
+    Route::get('/hijos/proyectos', ChildProjects::class)->name('parent.projects.index');
+    Route::get('/hijos/perfil', ChildProfile::class)->name('parent.profile');
+
     Route::get('/hijos/{child:uuid}/campos', ChildThinkingFields::class)
         ->name('parent.child.fields');
 
