@@ -7,53 +7,44 @@ namespace App\Modules\Community\Policies;
 use App\Models\User;
 use App\Modules\Community\Models\ForumPost;
 use App\Modules\Community\Models\ForumThread;
-use App\Modules\Project\Policies\ProjectPolicy;
 
-/**
- * Likes: el conteo (likes()->count()) es público para cualquiera que pueda
- * ver el post; el LISTADO de quién dio like (viewLikers) es solo para
- * personal — nunca para estudiantes, ni siquiera de su propio proyecto.
- *
- * El atajo "es personal, ve todo" usa ProjectPolicy::viewAsStaff(), NO
- * view() completo — view() ya incluye la rama student (Hito 3b-1); usar
- * view() aquí dejaría a un estudiante colarse por el atajo y ver posts/hilos
- * ocultos, o incluso la lista de likers (viewLikers), saltándose los
- * chequeos de abajo.
- */
+/** Todo delega en el hilo. Responder y "me gusta" exigen además que esté abierto. */
 class ForumPostPolicy
 {
     public function view(User $user, ForumPost $post): bool
     {
-        if (app(ProjectPolicy::class)->viewAsStaff($user, $post->thread->project)) {
+        $thread = $post->thread;
+
+        if ($thread === null || ! app(ForumThreadPolicy::class)->view($user, $thread)) {
+            return false;
+        }
+
+        if ($user->isStaff()) {
             return true;
         }
 
-        return ! $post->is_hidden
-            && ! $post->thread->is_hidden
-            && $user->canAccessProject($post->thread->project);
+        return ! $post->is_hidden && ! ($post->parentPost?->is_hidden ?? false);
     }
 
     public function create(User $user, ForumThread $thread): bool
     {
-        if (app(ProjectPolicy::class)->viewAsStaff($user, $thread->project)) {
-            return true;
-        }
-
-        return ! $thread->is_hidden && $user->canAccessProject($thread->project);
+        return ! $thread->isClosed()
+            && ! $thread->trashed()
+            && app(ForumThreadPolicy::class)->view($user, $thread);
     }
 
     public function hide(User $user, ForumPost $post): bool
     {
-        return app(ProjectPolicy::class)->update($user, $post->thread->project);
+        return $post->thread !== null && app(ForumThreadPolicy::class)->hide($user, $post->thread);
     }
 
     public function like(User $user, ForumPost $post): bool
     {
-        return $this->view($user, $post);
+        return $this->view($user, $post) && ! $post->thread->isClosed();
     }
 
     public function viewLikers(User $user, ForumPost $post): bool
     {
-        return app(ProjectPolicy::class)->viewAsStaff($user, $post->thread->project);
+        return $user->isStaff() && $this->view($user, $post);
     }
 }

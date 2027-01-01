@@ -21,7 +21,7 @@ use App\Modules\Project\Models\ExpectedEvidence;
 use App\Modules\Project\Models\Project;
 use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\RubricLevelSeeder;
-use Filament\Notifications\DatabaseNotification;
+use App\Modules\Communication\Notifications\ForumActivity;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
@@ -85,7 +85,7 @@ class NotificationIsolationTest extends TestCase
 
         app(CreateForumPostAction::class)->execute($thread, $student, ['content' => 'pregunta']);
 
-        Notification::assertSentTo($teacherWithAuthority, DatabaseNotification::class);
+        Notification::assertSentTo($teacherWithAuthority, ForumActivity::class);
         Notification::assertNothingSentTo($unrelatedTeacher);
     }
 

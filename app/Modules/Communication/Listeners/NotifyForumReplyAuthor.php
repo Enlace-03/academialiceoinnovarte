@@ -6,6 +6,7 @@ namespace App\Modules\Communication\Listeners;
 
 use App\Modules\Communication\Notifications\ForumReplyReceived;
 use App\Modules\Community\Events\ForumPostCreated;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Correo + plataforma solo para respuestas directas (parent_post_id no
@@ -25,6 +26,11 @@ final class NotifyForumReplyAuthor
         $parentPost = $post->parentPost;
 
         if ($parentPost === null || $parentPost->user_id === $post->user_id) {
+            return;
+        }
+
+        // Quien ya no puede ver el foro no recibe el aviso.
+        if (! Gate::forUser($parentPost->user)->allows('view', $post->thread)) {
             return;
         }
 

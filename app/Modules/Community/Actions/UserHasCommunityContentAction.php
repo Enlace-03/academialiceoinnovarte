@@ -9,6 +9,8 @@ use App\Modules\Community\Models\ChatMessage;
 use App\Modules\Community\Models\ForumPost;
 use App\Modules\Community\Models\ForumThread;
 use App\Modules\Community\Models\PrivateChatMessage;
+use App\Modules\Community\Models\StaffPost;
+use App\Modules\Community\Models\StaffPostReply;
 
 /**
  * user_id/created_by de estas cuatro tablas usan restrictOnDelete() (ver
@@ -22,7 +24,9 @@ final class UserHasCommunityContentAction
     {
         return ChatMessage::where('user_id', $user->id)->exists()
             || PrivateChatMessage::where('user_id', $user->id)->exists()
-            || ForumPost::where('user_id', $user->id)->exists()
-            || ForumThread::where('created_by', $user->id)->exists();
+            || ForumPost::withTrashed()->where('user_id', $user->id)->exists()
+            || ForumThread::withTrashed()->where('created_by', $user->id)->exists()
+            || StaffPost::withTrashed()->where('created_by_user_id', $user->id)->exists()
+            || StaffPostReply::withTrashed()->where('user_id', $user->id)->exists();
     }
 }

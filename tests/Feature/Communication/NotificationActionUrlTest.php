@@ -57,9 +57,10 @@ class NotificationActionUrlTest extends TestCase
 
     public function test_forum_reply_received_links_to_the_real_thread(): void
     {
-        $rootAuthor = User::factory()->create()->assignRole('student');
-        $replier = User::factory()->create()->assignRole('student');
         $thread = ForumThread::factory()->create();
+        $grade = SchoolGrade::factory()->create(['cycle_id' => $thread->project->cycle_id]);
+        $rootAuthor = User::factory()->create(['school_grade_id' => $grade->id])->assignRole('student');
+        $replier = User::factory()->create(['school_grade_id' => $grade->id])->assignRole('student');
         $rootPost = ForumPost::factory()->create(['forum_thread_id' => $thread->id, 'user_id' => $rootAuthor->id]);
 
         Notification::fake();
@@ -69,7 +70,7 @@ class NotificationActionUrlTest extends TestCase
             'parent_post_id' => $rootPost->id,
         ]);
 
-        $expectedUrl = route('student.forum.show', ['project' => $thread->project->uuid, 'thread' => $thread->uuid]);
+        $expectedUrl = url('/foros/'.$thread->uuid);
 
         Notification::assertSentTo($rootAuthor, ForumReplyReceived::class, function (ForumReplyReceived $notification) use ($rootAuthor, $expectedUrl) {
             return $notification->toArray($rootAuthor)['action_url'] === $expectedUrl;

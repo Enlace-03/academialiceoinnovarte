@@ -31,7 +31,10 @@ final class ForumReplyReceived extends Notification implements ShouldQueue
 
     public function via(object $notifiable): array
     {
-        return ['mail', 'database'];
+        // Correo solo en foros y solo a estudiantes; en mesas, solo campanita.
+        return $notifiable->hasRole('student') && ! $this->reply->thread->isTable()
+            ? ['mail', 'database']
+            : ['database'];
     }
 
     public function toMail(object $notifiable): MailMessage
@@ -60,6 +63,6 @@ final class ForumReplyReceived extends Notification implements ShouldQueue
     {
         $thread = $this->reply->thread;
 
-        return route('student.forum.show', ['project' => $thread->project->uuid, 'thread' => $thread->uuid]);
+        return url(($thread->isTable() ? '/mesas/' : '/foros/').$thread->uuid);
     }
 }
