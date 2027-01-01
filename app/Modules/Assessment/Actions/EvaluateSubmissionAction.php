@@ -58,6 +58,13 @@ final class EvaluateSubmissionAction
         $replacedFile = null;
 
         $evaluation = DB::transaction(function () use ($evaluator, $submission, $criteriaResults, $feedback, $evaluatorType, $feedbackDocument, &$replacedFile) {
+            // Con bloqueo: el estudiante puede estar anulando la entrega.
+            if (Submission::query()->lockForUpdate()->findOrFail($submission->id)->status === 'draft') {
+                throw ValidationException::withMessages([
+                    'submission' => 'La entrega fue anulada y no se puede evaluar.',
+                ]);
+            }
+
             $evaluation = Evaluation::updateOrCreate(
                 [
                     'submission_id' => $submission->id,

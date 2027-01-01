@@ -24,4 +24,9 @@ class SubmissionFactory extends Factory
             'submitted_at' => now(),
         ];
     }
+
+    public function draft(): static
+    {
+        return $this->state(fn (): array => ['status' => 'draft', 'submitted_at' => null]);
+    }
 }

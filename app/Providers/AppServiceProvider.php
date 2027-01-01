@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\User;
 use App\Modules\Assessment\Events\SubmissionEvaluated;
 use App\Modules\Assessment\Events\SubmissionRegistered;
+use App\Modules\Assessment\Events\SubmissionWithdrawn;
 use App\Modules\Assessment\Models\Evaluation;
 use App\Modules\Assessment\Models\EvaluationAttachment;
 use App\Modules\Assessment\Models\Observation;
@@ -54,6 +55,7 @@ use App\Modules\Tracking\Listeners\RecordForumPostLiked;
 use App\Modules\Tracking\Listeners\RecordForumPostUnliked;
 use App\Modules\Tracking\Listeners\RecordSubmissionEvaluated;
 use App\Modules\Tracking\Listeners\RecordSubmissionRegistered;
+use App\Modules\Tracking\Listeners\RecordSubmissionWithdrawn;
 use App\Http\Middleware\ExpireDeliveredStudentSession;
 use App\Policies\UserPolicy;
 use Illuminate\Support\Facades\Event;
@@ -114,6 +116,7 @@ class AppServiceProvider extends ServiceProvider
         // bajo app/Modules/, no en app/Listeners).
         Event::listen(SubmissionEvaluated::class, RecordSubmissionEvaluated::class);
         Event::listen(SubmissionRegistered::class, RecordSubmissionRegistered::class);
+        Event::listen(SubmissionWithdrawn::class, RecordSubmissionWithdrawn::class);
         Event::listen(ForumPostCreated::class, RecordForumPostCreated::class);
         Event::listen(ChatMessageSent::class, RecordChatMessageSent::class);
         Event::listen(ForumPostLiked::class, RecordForumPostLiked::class);

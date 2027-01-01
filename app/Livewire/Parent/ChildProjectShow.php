@@ -68,7 +68,7 @@ class ChildProjectShow extends Component
      */
     public function evidenceStatus(ExpectedEvidence $evidence): array
     {
-        $submission = $evidence->submissions()
+        $submission = $evidence->deliveredSubmissions()
             ->where('student_id', $this->child->id)
             ->with(['evaluations' => fn ($query) => $query->where('evaluator_type', 'teacher')])
             ->first();

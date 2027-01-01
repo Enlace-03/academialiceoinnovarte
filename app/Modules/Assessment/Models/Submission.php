@@ -9,6 +9,7 @@ use App\Modules\Community\Models\ForumPost;
 use App\Modules\Project\Models\ExpectedEvidence;
 use Database\Factories\SubmissionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -34,6 +35,7 @@ class Submission extends Model
     use HasFactory, HasUuids, SoftDeletes;
 
     public const STATUSES = [
+        'draft' => 'Borrador',
         'submitted' => 'Entregado',
         'evaluated' => 'Evaluado',
         'returned' => 'Devuelto',
@@ -42,6 +44,12 @@ class Submission extends Model
     protected $casts = [
         'submitted_at' => 'datetime',
     ];
+
+    /** Entregas que existen para alguien más que su autor: todo menos los borradores. */
+    public function scopeDelivered(Builder $query): Builder
+    {
+        return $query->where($query->qualifyColumn('status'), '!=', 'draft');
+    }
 
     protected static function newFactory(): SubmissionFactory
     {

@@ -62,7 +62,7 @@ class ChildEvidenceShow extends Component
 
     public function submission(): ?Submission
     {
-        return $this->evidence->submissions()
+        return $this->evidence->deliveredSubmissions()
             ->where('student_id', $this->child->id)
             ->with([
                 'attachments',

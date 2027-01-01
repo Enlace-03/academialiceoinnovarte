@@ -19,6 +19,7 @@ use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
@@ -68,9 +69,9 @@ class ExpectedEvidencesRelationManager extends RelationManager
                     ->label('Rúbrica')
                     ->placeholder('Sin rúbrica'),
 
-                TextColumn::make('submissions_count')
+                TextColumn::make('delivered_submissions_count')
                     ->label('Entregas')
-                    ->counts('submissions'),
+                    ->counts('deliveredSubmissions'),
             ])
             ->recordActions([
                 self::registerSubmissionAction()
@@ -78,7 +79,7 @@ class ExpectedEvidencesRelationManager extends RelationManager
 
                 self::evaluateSubmissionsAction()
                     ->visible(fn (ExpectedEvidence $record): bool => $record->rubric_id !== null
-                        && $record->submissions()->exists()
+                        && $record->deliveredSubmissions()->exists()
                         && auth()->user()->hasPermissionTo('submissions.evaluate')
                         && Gate::allows('update', $record->phase->project)),
             ]);
@@ -291,7 +292,7 @@ class ExpectedEvidencesRelationManager extends RelationManager
                         ->columns(2)
                         ->addable(false)
                         ->deletable(false)
-                        ->default(fn (): array => $record->submissions()
+                        ->default(fn (): array => $record->deliveredSubmissions()
                             ->with(['evaluations' => fn ($query) => $query->where('evaluator_type', 'teacher')])
                             ->get()
                             ->map(function (Submission $submission): array {
@@ -309,8 +310,18 @@ class ExpectedEvidencesRelationManager extends RelationManager
                 ];
             })
             ->action(function (array $data): void {
+                // Anuladas por el estudiante con la ventana abierta: se saltan
+                // y se guardan las demás.
+                $withdrawn = 0;
+
                 foreach ($data['submissions'] as $row) {
                     $submission = Submission::findOrFail($row['submission_id']);
+
+                    if ($submission->status === 'draft') {
+                        $withdrawn++;
+
+                        continue;
+                    }
 
                     Gate::authorize('create', [Evaluation::class, $submission]);
 
@@ -328,6 +339,15 @@ class ExpectedEvidencesRelationManager extends RelationManager
                             ]
                             : null,
                     );
+                }
+
+                if ($withdrawn > 0) {
+                    Notification::make()
+                        ->warning()
+                        ->title($withdrawn === 1
+                            ? '1 entrega fue anulada y no se evaluó'
+                            : $withdrawn.' entregas fueron anuladas y no se evaluaron')
+                        ->send();
                 }
             });
     }

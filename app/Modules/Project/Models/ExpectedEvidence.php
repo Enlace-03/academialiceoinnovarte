@@ -71,6 +71,12 @@ class ExpectedEvidence extends Model
         return $this->hasMany(Submission::class);
     }
 
+    /** Sin borradores: lo único que ve el personal. */
+    public function deliveredSubmissions(): HasMany
+    {
+        return $this->submissions()->delivered();
+    }
+
     /**
      * Las demás evidencias de la misma fase con el mismo alternative_group
      * (excluyéndose a sí misma). Vacío si alternative_group es null.
