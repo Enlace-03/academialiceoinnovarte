@@ -33,6 +33,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // 'web'). Ver el docblock de EnsureUserIsActive.
         $middleware->web(append: [EnsureUserIsActive::class]);
 
+        // Al cambiar la contraseña se cierran las demás sesiones (Mi perfil).
+        // La entrega de sesión no se rompe: loginUsingId() actualiza la huella.
+        $middleware->authenticateSessions();
+
         // Un invitado que entra a la raíz ('/') ve la bienvenida; cualquier
         // otra ruta protegida lo manda al login, como siempre.
         $middleware->redirectGuestsTo(

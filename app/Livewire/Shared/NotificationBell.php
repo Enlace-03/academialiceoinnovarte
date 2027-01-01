@@ -23,6 +23,13 @@ class NotificationBell extends Component
 {
     private const PAGE_SIZE = 10;
 
+    /** Filtros por tema: data->type de las notificaciones del portal. */
+    public const CATEGORIES = [
+        'forum' => ['forum_reply_received'],
+        'chat' => ['private_chat_message_received'],
+        'dates' => ['submission_deadline_reminder'],
+    ];
+
     public bool $open = false;
 
     public string $filter = 'all';
@@ -36,7 +43,7 @@ class NotificationBell extends Component
 
     public function setFilter(string $filter): void
     {
-        $this->filter = in_array($filter, ['all', 'unread'], true) ? $filter : 'all';
+        $this->filter = in_array($filter, ['all', 'unread', ...array_keys(self::CATEGORIES)], true) ? $filter : 'all';
         $this->perPage = self::PAGE_SIZE;
     }
 
@@ -64,7 +71,8 @@ class NotificationBell extends Component
 
         $notification->markAsRead();
 
-        $url = $notification->data['action_url'] ?? null;
+        // Las de Filament (avisos al personal) guardan la url dentro de 'actions'.
+        $url = $notification->data['action_url'] ?? $notification->data['actions'][0]['url'] ?? null;
 
         if ($url !== null) {
             // navigate:true (SPA, sin recarga) NO dispara el scroll nativo
@@ -105,6 +113,10 @@ class NotificationBell extends Component
 
         if ($this->filter === 'unread') {
             $query->whereNull('read_at');
+        }
+
+        if (isset(self::CATEGORIES[$this->filter])) {
+            $query->whereIn('data->type', self::CATEGORIES[$this->filter]);
         }
 
         return $query;

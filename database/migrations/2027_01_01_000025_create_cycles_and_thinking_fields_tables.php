@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('cycles', function (Blueprint $table) {
             $table->id();
             $table->foreignId('institution_id')->constrained()->cascadeOnDelete();
-            $table->string('name', 60); // "Exploratorio", "Conceptual", "Contextual", "Proyectivo"
+            $table->string('name', 60); // "Proyectivo", "Contextual", "Conceptual", "Exploratorio"
             $table->unsignedTinyInteger('order'); // 1..4
             $table->text('description')->nullable(); // habilidad central del ciclo
             $table->timestamps();

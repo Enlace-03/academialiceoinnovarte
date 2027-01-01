@@ -54,16 +54,16 @@ class InstitutionSeederTest extends TestCase
     public static function gradeCycleProvider(): array
     {
         return [
-            'grado 0 -> ciclo 1 (Exploratorio)' => [0, 1],
-            'grado 1 -> ciclo 1 (Exploratorio)' => [1, 1],
-            'grado 2 -> ciclo 1 (Exploratorio)' => [2, 1],
-            'grado 3 -> ciclo 2 (Conceptual)' => [3, 2],
-            'grado 4 -> ciclo 2 (Conceptual)' => [4, 2],
-            'grado 5 -> ciclo 2 (Conceptual)' => [5, 2],
-            'grado 6 -> ciclo 3 (Contextual)' => [6, 3],
-            'grado 7 -> ciclo 3 (Contextual)' => [7, 3],
-            'grado 8 -> ciclo 4 (Proyectivo)' => [8, 4],
-            'grado 9 -> ciclo 4 (Proyectivo)' => [9, 4],
+            'grado 0 -> ciclo 1 (Proyectivo)' => [0, 1],
+            'grado 1 -> ciclo 1 (Proyectivo)' => [1, 1],
+            'grado 2 -> ciclo 1 (Proyectivo)' => [2, 1],
+            'grado 3 -> ciclo 2 (Contextual)' => [3, 2],
+            'grado 4 -> ciclo 2 (Contextual)' => [4, 2],
+            'grado 5 -> ciclo 2 (Contextual)' => [5, 2],
+            'grado 6 -> ciclo 3 (Conceptual)' => [6, 3],
+            'grado 7 -> ciclo 3 (Conceptual)' => [7, 3],
+            'grado 8 -> ciclo 4 (Exploratorio)' => [8, 4],
+            'grado 9 -> ciclo 4 (Exploratorio)' => [9, 4],
         ];
     }
 
@@ -83,10 +83,10 @@ class InstitutionSeederTest extends TestCase
 
     public function test_group_name_matches_its_cycle_name(): void
     {
-        $exploratorio = Cycle::where('order', 1)->firstOrFail();
+        $firstCycle = Cycle::where('order', 1)->firstOrFail();
 
-        $names = Group::where('cycle_id', $exploratorio->id)->pluck('name')->all();
+        $names = Group::where('cycle_id', $firstCycle->id)->pluck('name')->all();
 
-        $this->assertSame(['Exploratorio'], $names);
+        $this->assertSame(['Proyectivo'], $names);
     }
 }

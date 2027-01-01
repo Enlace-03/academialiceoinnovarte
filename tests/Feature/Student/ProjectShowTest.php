@@ -208,7 +208,7 @@ class ProjectShowTest extends TestCase
     }
 
     /**
-     * Hito de estrellas: ciclos 1-2 (Exploratorio, Conceptual) ven
+     * Hito de estrellas: ciclos 1-2 (Proyectivo, Contextual) ven
      * <x-progress-stars>, nunca la barra ni el "{{ pct }}%" al mismo tiempo
      * -- User::isInEarlyCycle(). 47% (no múltiplo de 10) confirma también
      * el relleno parcial vía aria-label.

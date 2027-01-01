@@ -20,7 +20,7 @@
     MyProjects) sí lo pasan, calculado una sola vez vía User::isInEarlyCycle()
     -- nunca ambas representaciones a la vez, ver <x-progress-stars>.
 --}}
-@props(['fields', 'useStars' => false])
+@props(['fields', 'useStars' => false, 'portal' => false])
 
 @if ($fields->isNotEmpty())
     <div class="space-y-4">
@@ -31,6 +31,11 @@
                         <span class="font-medium text-gray-700">{{ $entry['thinkingField']->name }}</span>
                     </div>
                     <x-progress-stars :percent="$entry['progressPct']" />
+                @elseif ($portal)
+                    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                        <span class="text-lg font-medium">{{ $entry['thinkingField']->name }}</span>
+                        <x-portal.progress-bar :percent="$entry['progressPct']" :label="$entry['thinkingField']->name" class="w-full lg:w-1/2" />
+                    </div>
                 @else
                     <div class="flex items-center justify-between text-sm mb-1">
                         <span class="font-medium text-gray-700">{{ $entry['thinkingField']->name }}</span>

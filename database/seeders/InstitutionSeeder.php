@@ -33,14 +33,14 @@ class InstitutionSeeder extends Seeder
         // ------------------------------------------------------------------
         // 2. Ciclos de desarrollo del pensamiento (1–4)
         // ------------------------------------------------------------------
-        // Nombres y descripciones: placeholders pendientes de confirmación
-        // institucional (roadmap Hito 1A). Fáciles de renombrar aquí, nunca
+        // Nombres confirmados por el colegio (2026-12-31). Las descripciones
+        // siguen siendo provisionales. Fáciles de renombrar aquí, nunca
         // hardcodeados en lógica de negocio.
         $cycles = [
-            1 => ['name' => 'Exploratorio', 'description' => 'Desarrollo de la curiosidad, la exploración sensorial y el reconocimiento del entorno inmediato.'],
-            2 => ['name' => 'Conceptual', 'description' => 'Construcción de conceptos y relaciones a partir de la exploración estructurada.'],
-            3 => ['name' => 'Contextual', 'description' => 'Aplicación de conceptos en contextos reales, con mayor autonomía frente al proyecto.'],
-            4 => ['name' => 'Proyectivo', 'description' => 'Diseño y ejecución de proyectos propios, con proyección a la vida y al entorno social.'],
+            1 => ['name' => 'Proyectivo', 'description' => 'Diseño y ejecución de proyectos propios, con proyección a la vida y al entorno social.'],
+            2 => ['name' => 'Contextual', 'description' => 'Aplicación de conceptos en contextos reales, con mayor autonomía frente al proyecto.'],
+            3 => ['name' => 'Conceptual', 'description' => 'Construcción de conceptos y relaciones a partir de la exploración estructurada.'],
+            4 => ['name' => 'Exploratorio', 'description' => 'Desarrollo de la curiosidad, la exploración sensorial y el reconocimiento del entorno inmediato.'],
         ];
 
         $cycleIds = [];

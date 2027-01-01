@@ -113,7 +113,7 @@ class User extends Authenticatable implements FilamentUser
     }
 
     /**
-     * Ciclos 1-2 (Exploratorio, Conceptual): único punto de verdad para
+     * Ciclos 1-2 (Proyectivo, Contextual): único punto de verdad para
      * decidir estrellas vs. barra de avance en el portal (Hito de estrellas)
      * -- consultado desde cada vista de estudiante/acudiente que hoy muestra
      * progress_pct, nunca duplicado por vista. Deliberadamente NO reutilizado

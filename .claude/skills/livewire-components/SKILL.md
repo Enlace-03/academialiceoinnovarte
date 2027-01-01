@@ -10,8 +10,9 @@ description: Cargar esta skill cuando se construyan componentes Livewire para el
 | Livewire + Blade | Filament |
 |---|---|
 | Pantallas del estudiante | Pantallas del admin |
-| Pantallas del padre | Pantallas del rector |
-| Avatar dock (todos los roles) | Pantallas del profesor |
+| Pantallas del padre | `/academia` actual, hasta que cada pantalla tenga reemplazo |
+| Pantallas nuevas de directivos y docentes | |
+| Avatar dock (todos los roles) | |
 
 ## Estructura de archivos
 

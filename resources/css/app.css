@@ -37,6 +37,13 @@
     --color-innov-green-ink: #4d7a08;
     --color-innov-teal-soft: #d3f4f2;
     --color-innov-teal-ink: #0f766e;
+
+    /* Portal con sesión (fase 1). */
+    --color-innov-muted: #747272;
+    --color-innov-line: #d9d9d9;
+    --color-innov-yellow-chip: #fff0c2;
+    --color-innov-teal: #19bfb7;
+    --color-innov-amber: #ffc200;
 }
 
 @layer base {

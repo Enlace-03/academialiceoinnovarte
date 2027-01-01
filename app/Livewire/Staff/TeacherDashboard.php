@@ -1,0 +1,79 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Livewire\Staff;
+
+use App\Filament\Academic\Pages\GroupChatModeration;
+use App\Filament\Academic\Pages\PrivateChats;
+use App\Filament\Academic\Resources\Groups\GroupResource;
+use App\Filament\Academic\Resources\Projects\ProjectResource;
+use App\Filament\Academic\Resources\Rubrics\RubricResource;
+use App\Models\User;
+use App\Modules\Community\Models\ForumThread;
+use App\Modules\Community\Models\PrivateChatThread;
+use App\Modules\Institution\Models\Cycle;
+use App\Modules\Shared\Support\PortalNavigation;
+use Illuminate\Support\Facades\Gate;
+use Livewire\Component;
+
+/**
+ * Escritorio del docente. Cada enlace va a su pantalla en /academia mientras no
+ * exista la nueva, y solo aparece si la Policy lo permite.
+ */
+class TeacherDashboard extends Component
+{
+    protected string $role = 'teacher';
+
+    public function render()
+    {
+        $user = auth()->user();
+        $navigation = app(PortalNavigation::class);
+        abort_unless($navigation->roleKey($user) === $this->role, 403);
+
+        $director = $this->role === 'director';
+        $projectUrl = fn (int $id): ?string => ProjectResource::canAccess()
+            ? ProjectResource::getUrl('index', panel: 'academic').'/'.$id
+            : null;
+
+        $threads = ForumThread::query()
+            ->unless($director, fn ($q) => $q->whereHas('project', fn ($p) => $p->where('created_by_user_id', $user->id)))
+            ->with('project')
+            ->withMax('posts', 'created_at')
+            ->orderByDesc('posts_max_created_at')
+            ->orderByDesc('created_at')
+            ->limit(2)
+            ->get()
+            ->filter(fn (ForumThread $thread) => Gate::allows('view', $thread));
+
+        // Los chats privados pasan por su Policy: un directivo sin permiso no los ve.
+        $chats = PrivateChatThread::query()
+            ->unless($director, fn ($q) => $q->whereHas('project', fn ($p) => $p->where('created_by_user_id', $user->id)))
+            ->whereHas('messages')
+            ->with('project', 'student', 'team', 'messages')
+            ->withMax('messages', 'created_at')
+            ->orderByDesc('messages_max_created_at')
+            ->limit(10)
+            ->get()
+            ->filter(fn (PrivateChatThread $thread) => Gate::allows('view', $thread))
+            ->take(2);
+
+        return view('livewire.staff.dashboard', [
+            'role' => $this->role,
+            'video' => config("innovartec.desktop_videos.{$this->role}"),
+            'links' => array_filter([
+                'Rúbricas creadas' => $navigation->academicUrl(RubricResource::class),
+                'Crear rúbrica' => RubricResource::canCreate() ? $navigation->academicUrl(RubricResource::class, 'create') : null,
+            ]),
+            'teachers' => $director
+                ? User::role('teacher')->where('is_active', true)->orderBy('name')->limit(3)->get()
+                : collect(),
+            'cycles' => Cycle::query()->with(['schoolGrades' => fn ($q) => $q->orderBy('level')])->orderBy('order')->get(),
+            'groupsUrl' => $navigation->academicUrl(GroupResource::class),
+            'threads' => $threads,
+            'projectUrl' => $projectUrl,
+            'chats' => $chats,
+            'chatUrl' => $navigation->academicUrl(PrivateChats::class) ?? $navigation->academicUrl(GroupChatModeration::class),
+        ]);
+    }
+}

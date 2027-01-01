@@ -20,15 +20,15 @@ app/Modules/{Nombre}/
 ```
 
 Los módulos NO contienen controladores, vistas ni componentes de UI.
-La UI vive en `app/Filament/` (admin/académico) o en `app/Livewire/` (estudiante/padre).
+La UI vive en `app/Filament/` (admin y `/academia` actual) o en `app/Livewire/` (los demás roles).
 
 ## Decisión: ¿Filament Resource o Livewire Component?
 
 | ¿Quién lo usa? | ¿Qué tipo de pantalla? | → Usar |
 |---|---|---|
-| Admin o rectora | CRUD completo | Filament Resource en `Filament/Admin/` |
-| Profesor | CRUD, evaluar, observar | Filament Resource en `Filament/Academic/` |
-| Profesor | Dashboard con KPIs | Filament Widget en `Filament/Academic/` |
+| Admin | CRUD completo | Filament Resource en `Filament/Admin/` |
+| Directivo o docente | Cualquier pantalla nueva | Livewire Component en `Livewire/Staff/` (ver `docs/planes/fase-1-roles.md`) |
+| Directivo o docente | Arreglo de algo que ya existe en `/academia` | Filament en `Filament/Academic/`, hasta que tenga reemplazo |
 | Estudiante | Ver contenido, entregar, foro | Livewire Component en `Livewire/Student/` |
 | Padre | Ver avance del hijo | Livewire Component en `Livewire/Parent/` |
 | Ambos (estud/padre) | Avatar dock | Livewire Component en `Livewire/Shared/` |
@@ -43,8 +43,8 @@ La UI vive en `app/Filament/` (admin/académico) o en `app/Livewire/` (estudiant
    evento de dominio al final.
 5. **Event + Listeners** en módulos de Tracking/Prediction/Communication.
 6. **UI**:
-   - Si es para admin/profe/rectora → Filament Resource (skill `filament-conventions`).
-   - Si es para estudiante/padre → Livewire Component + vista Blade.
+   - Si es para admin → Filament Resource (skill `filament-conventions`).
+   - Si es para directivo/docente/estudiante/padre → Livewire Component + vista Blade.
 7. **Feature test** en Pest: caso feliz + autorización.
 
 ## Reglas que rompen el build
