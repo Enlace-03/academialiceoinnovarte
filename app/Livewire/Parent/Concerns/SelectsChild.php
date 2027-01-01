@@ -27,7 +27,7 @@ trait SelectsChild
 
     protected function ownChildren(): Collection
     {
-        return auth()->user()->children()->with('schoolGrade.cycle')->orderBy('name')->get()->toBase();
+        return auth()->user()->children()->active()->with('schoolGrade.cycle')->orderBy('name')->get()->toBase();
     }
 
     protected function selectedChild(?Collection $children = null): ?User

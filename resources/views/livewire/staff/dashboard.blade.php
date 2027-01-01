@@ -7,6 +7,10 @@
 
     <x-portal.message-banner :role="$role" />
 
+    @if ($pendingAuthorizations)
+        <a href="{{ route('profile.show') }}#autorizaciones" wire:navigate class="rounded-[10px] border border-innov-orange bg-[#fff6e6] px-4 py-3 font-extrabold">Tienes autorizaciones por responder</a>
+    @endif
+
     <div class="grid items-start gap-5 md:grid-cols-2">
         <x-portal.card title="Calendario escolar" icon="calendar" :href="route('portal.calendar')">
             <x-portal.mini-calendar :marks="$monthMarks" />
@@ -38,24 +42,24 @@
                 </div>
             </x-portal.card>
 
-            <x-portal.card title="Docentes" icon="groups">
+            <x-portal.card title="Docentes" icon="teacher" :href="route('portal.teachers')">
                 @forelse ($teachers as $teacher)
-                    <div class="flex items-center gap-3">
+                    <a href="{{ route('portal.teachers.show', $teacher) }}" wire:navigate class="flex items-center gap-3 rounded-lg hover:bg-innov-bg">
                         <x-portal.avatar :user="$teacher" class="size-10" />
                         <span class="font-extrabold">{{ $teacher->name }}</span>
-                    </div>
+                    </a>
                 @empty
                     <x-portal.empty-state>Todavía no hay docentes activos.</x-portal.empty-state>
                 @endforelse
             </x-portal.card>
         @endif
 
-        <x-portal.card title="Grupos" icon="groups" :href="$groupsUrl" :navigate="false">
+        <x-portal.card title="Grupos" icon="groups" :href="route('portal.groups')">
             @foreach ($cycles as $cycle)
-                <div class="flex items-center justify-between gap-3 rounded-[5px] border px-3 py-1 font-extrabold {{ [1 => 'border-innov-blue bg-innov-blue-soft text-innov-blue-ink', 2 => 'border-innov-orange bg-innov-orange-soft text-innov-orange-strong', 3 => 'border-innov-green bg-innov-green-soft text-innov-green-ink', 4 => 'border-innov-teal bg-innov-teal-soft text-innov-teal-ink'][$cycle->order] ?? 'border-innov-line' }}">
-                    <span>{{ $cycle->name }}</span>
-                    <span class="text-innov-ink">{{ $cycle->schoolGrades->pluck('level')->join(', ') }}</span>
-                </div>
+                @php $first = $cycle->schoolGrades->first(); @endphp
+                <a href="{{ route('portal.groups', $first ? ['grado' => $first->level] : []) }}" wire:navigate class="rounded-[5px] hover:opacity-80">
+                    <x-portal.cycle-row :cycle="$cycle" :grades="$cycle->schoolGrades->pluck('level')->join(', ')" />
+                </a>
             @endforeach
         </x-portal.card>
 

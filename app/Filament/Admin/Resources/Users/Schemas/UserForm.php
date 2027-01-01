@@ -45,9 +45,16 @@ class UserForm
                     TextInput::make('email')
                         ->label('Correo institucional')
                         ->email()
-                        ->required()
+                        // Un estudiante puede no tener correo: entra con su usuario.
+                        ->required(fn (Get $get): bool => ! in_array($studentRoleId, $get('roles') ?? []))
                         ->unique(ignoreRecord: true)
                         ->maxLength(255),
+
+                    TextInput::make('username')
+                        ->label('Usuario')
+                        ->disabled()
+                        ->dehydrated(false)
+                        ->visible(fn (?User $record): bool => filled($record?->username)),
 
                     TextInput::make('document_number')
                         ->label('Documento de identidad')

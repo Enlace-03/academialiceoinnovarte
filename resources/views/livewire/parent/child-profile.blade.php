@@ -27,6 +27,9 @@
                         <x-portal.status-chip tone="lilac">{{ $value ?? 'Sin asignar' }}</x-portal.status-chip>
                     </div>
                 @endforeach
+                @if ($director)
+                    <p class="font-extrabold text-innov-purple">Docente asignado: {{ $director }}</p>
+                @endif
             </div>
         </section>
 

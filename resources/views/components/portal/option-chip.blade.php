@@ -5,7 +5,8 @@
     @if ($icon)
         <x-portal.icon :name="$icon" class="size-4 text-innov-purple" />
     @else
-        <x-portal.icon name="check" class="hidden size-3.5 group-has-checked:inline-block" />
+        {{-- El envoltorio oculta: el ícono trae su propio `inline-block`, que le gana a `hidden`. --}}
+        <span class="hidden group-has-checked:inline-flex"><x-portal.icon name="check" class="size-3.5" /></span>
     @endif
     {{ $slot }}
 </label>

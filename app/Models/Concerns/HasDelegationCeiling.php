@@ -62,15 +62,13 @@ trait HasDelegationCeiling
             return Role::query()->whereIn('name', ['student', 'parent'])->get();
         }
 
-        $ownPermissions = $this->getAllPermissions()->pluck('name');
-
         return Role::with('permissions')->get()
-            ->filter(function (Role $role) use ($ownPermissions) {
+            ->filter(function (Role $role) {
                 if ($role->name === self::SUPER_ADMIN_ROLE) {
                     return false;
                 }
 
-                return $role->permissions->pluck('name')->diff($ownPermissions)->isEmpty();
+                return $this->missingFrom($role->permissions->pluck('name'))->isEmpty();
             })
             ->values();
     }
@@ -110,9 +108,22 @@ trait HasDelegationCeiling
             return false;
         }
 
-        $targetPermissions = $target->getAllPermissions()->pluck('name');
-        $ownPermissions = $this->getAllPermissions()->pluck('name');
+        return $this->missingFrom($target->getAllPermissions()->pluck('name'))->isEmpty();
+    }
 
-        return $targetPermissions->diff($ownPermissions)->isEmpty();
+    /**
+     * Permisos de $required que esta persona no tiene. La única equivalencia es
+     * que `X.all` cubre `X.own` (la rectora tiene las versiones .all de lo que
+     * un docente tiene como .own). `.scoped` no se toca, y `.own` nunca cubre `.all`.
+     */
+    private function missingFrom(Collection $required): Collection
+    {
+        $own = $this->getAllPermissions()->pluck('name');
+        $covered = $own->merge(
+            $own->filter(fn (string $name): bool => str_ends_with($name, '.all'))
+                ->map(fn (string $name): string => substr($name, 0, -4).'.own')
+        );
+
+        return $required->diff($covered)->values();
     }
 }

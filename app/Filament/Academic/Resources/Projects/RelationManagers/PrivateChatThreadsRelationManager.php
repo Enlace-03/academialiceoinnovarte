@@ -96,6 +96,7 @@ class PrivateChatThreadsRelationManager extends RelationManager
                     ->label('Estudiante')
                     ->options(fn (): array => User::query()
                         ->role('student')
+                        ->active()
                         ->whereHas('schoolGrade', fn ($query) => $query->where('cycle_id', $livewire->getOwnerRecord()->cycle_id))
                         ->pluck('name', 'id')
                         ->all())

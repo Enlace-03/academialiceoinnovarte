@@ -27,7 +27,7 @@ class SchoolEventPolicy
         $includes = fn (iterable $ids): bool => $grades->isEmpty() || $grades->intersect($ids)->isNotEmpty();
 
         return ($user->hasRole('teacher') && $event->for_teachers)
-            || ($user->hasRole('parent') && $event->for_families && $includes($user->children()->pluck('school_grade_id')->filter()))
+            || ($user->hasRole('parent') && $event->for_families && $includes($user->children()->active()->pluck('school_grade_id')->filter()))
             || ($user->hasRole('student') && $event->for_students && $includes(array_filter([$user->school_grade_id])));
     }
 

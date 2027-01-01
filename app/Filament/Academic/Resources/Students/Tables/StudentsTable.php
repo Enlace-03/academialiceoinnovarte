@@ -33,6 +33,7 @@ class StudentsTable
                     ->sortable(),
 
                 TextColumn::make('email')
+                    ->placeholder('Sin correo')
                     ->label('Correo')
                     ->searchable(),
 

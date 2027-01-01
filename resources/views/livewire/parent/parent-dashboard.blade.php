@@ -24,6 +24,9 @@
                     <div>
                         <p class="font-extrabold">{{ $child->name }}</p>
                         <p class="text-sm font-medium">{{ collect([$child->schoolGrade?->cycle?->name, $child->schoolGrade?->name])->filter()->join(' · ') }}</p>
+                        @if ($director = \App\Modules\Identity\Models\TeacherGradeAssignment::directorOf($child->school_grade_id))
+                            <p class="text-sm font-extrabold text-innov-purple">Docente asignado: {{ $director->name }}</p>
+                        @endif
                     </div>
                 </div>
 

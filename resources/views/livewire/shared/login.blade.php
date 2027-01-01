@@ -74,7 +74,7 @@
                 <label for="login-email" class="mb-2 block text-lg font-bold leading-6">Usuario</label>
                 <div class="relative">
                     <img src="{{ $img('icon-usuario.svg') }}" alt="" class="pointer-events-none absolute left-[14px] top-1/2 size-[34px] -translate-y-1/2">
-                    <input id="login-email" type="email" wire:model="email" autocomplete="username" placeholder="Escribe tu correo" class="{{ $inputClass }} pr-3">
+                    <input id="login-email" type="text" wire:model="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Escribe tu correo o tu usuario" class="{{ $inputClass }} pr-3">
                 </div>
                 @error('email') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
             </div>

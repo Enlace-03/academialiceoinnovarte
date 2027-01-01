@@ -6,10 +6,11 @@ Se puede seguir sin leer la conversación que lo originó.
 - **Figma:** `fileKey = jaM56T0PktVaiRKUWDVpND`
 - **Índice de las 240 pantallas** (id, rol y entrega): `fase-1-pantallas.md`
 - **Detalle por entrega:** `fase-1-entrega-1.md` (fusionada, PR #3), `fase-1-entrega-2.md` (fusionada, PR #4),
-  `fase-1-entrega-3.md` (fusionada, PR #5) y `fase-1-entrega-4.md` (lista para implementar)
-- **Punto de partida:** `main` en `e3a5d98` (inicio, login y entregas 1 a 3 ya fusionados)
+  `fase-1-entrega-3.md` (fusionada, PR #5), `fase-1-entrega-4.md` (revisada, PR #6) y
+  `fase-1-entrega-5.md` (lista para implementar)
+- **Punto de partida de la entrega 5:** `main` con el PR #6 ya fusionado
 
-Cada entrega es una rama y un PR. Antes de empezar las entregas 5 a 10 hay que escribir su
+Cada entrega es una rama y un PR. Antes de empezar las entregas 6 a 10 hay que escribir su
 detalle (`fase-1-entrega-N.md`) con el mismo formato que la primera.
 
 ## 1. Qué hay en Figma
@@ -97,8 +98,8 @@ Al resolverse una decisión, pasarla a la tabla de arriba con su fecha.
 |---|---|---|
 | Eventos del colegio | `school_events`: uuid, título, tipo (`reunion`, `actividad`, `fecha_clave`), fechas y horas de inicio y fin, lugar o enlace, descripción, autor, quiénes participan (docentes, familias, estudiantes), ciclos o grados, un archivo y un link. Detalle en `fase-1-entrega-3.md`, sección 3 | E3 |
 | Biblioteca y documentos | **Una sola tabla** `library_items` para biblioteca, metas, SIE, PEI, ABP, talleres y cátedra: tipo, sección, espacio fijo (`slot`), archivo o url, visibilidad por rol y estado (`publicado`, `en_revision`, `no_aprobado`). Los temas de metas y cátedra **no** son los `thinking_fields`. Detalle en `fase-1-entrega-4.md`, sección 3 | E4 |
-| Docente y grados | `teacher_grade_assignments`: docente, grado, campo de pensamiento opcional, director de grupo, año. Tabla **nueva**: `teacher_assignments` va por materia y grupo, no tiene datos ni código, y se deja quieta. Título y biografía en `teacher_profiles` | E5 |
-| Permisos del acudiente | `guardian_authorizations`: estudiante, acudiente, tipo (`imagen`, `informacion`, `datos`, `publicacion`), estado, fecha, quién registró. `DataTreatmentConsent` sigue siendo el registro legal | E5 |
+| Docente y grados | `teacher_grade_assignments`: docente, grado, director de grupo, año. Tabla **nueva**: `teacher_assignments` va por materia y grupo, no tiene datos ni código, y se deja quieta. Título, biografía y campo de pensamiento en `teacher_profiles`. Detalle en `fase-1-entrega-5.md`, sección 3 | E5 |
+| Permisos del acudiente | `data_authorizations`, para estudiantes y docentes: de quién, quién autoriza, tipo (`imagen`, `informacion`, `datos`, `publicacion`), si autoriza y quién registró; cada cambio es una fila nueva. Los `datos` de un estudiante se leen de `DataTreatmentConsent`, que sigue siendo el registro legal | E5 |
 | Proyectos | En `projects`: `type` (`abp`, `taller`, `catedra`; por defecto `abp`), `school_grade_id` nullable (vacío = todo el ciclo, como hoy), fechas, portada, `rubric_id` | E6 |
 | Actividades | Una actividad de Figma = **una fase + una evidencia esperada**. En `expected_evidences`: `accepted_formats` (JSON) y `due_date` | E6 |
 | Borrador de entrega | Estado `draft` en `submissions`. "Anular entrega" vuelve a `draft` si no está calificada. Un borrador no cuenta ni lo ve nadie más: lista de lugares en `fase-1-entrega-2.md`, sección 3.3 | E2 |

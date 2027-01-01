@@ -146,6 +146,8 @@ Backlog centralizado de deuda técnica y trabajo diferido conscientemente. Cada 
 
 **Cuándo retomarlo:** si el volumen de solicitudes de recuperación manual se vuelve una carga operativa real para secretaría, evaluar un flujo de "olvidé mi contraseña" por correo — hoy no se justifica por el tamaño de la población (~200 estudiantes).
 
+**Avance (entrega 5, fase 1):** sigue sin haber recuperación autoservicio, pero ya hay un camino real: rectoría (portal) y secretaría (`/admin`) generan una contraseña temporal, que se muestra una vez, llega por correo (la del estudiante, al acudiente), vence en 15 días y obliga a cambiarla al entrar.
+
 ## 15. Acceso de docente al chat de grupo: aproximación pragmática sin `teacher_assignments` real (Hito 3)
 
 **Estado:** decisión consciente, documentada como imprecisa a propósito — no es un bug, es la mejor opción disponible sin resucitar `teacher_assignments`.
@@ -157,6 +159,8 @@ Backlog centralizado de deuda técnica y trabajo diferido conscientemente. Cada 
 **Cuándo retomarlo:** cuando `teacher_assignments` se implemente de verdad (Model + Actions + UI de asignación), reescribir `ChatMessagePolicy::view()`/`create()` para exigir que el docente tenga una asignación real sobre el grupo del mensaje, en vez de la puerta abierta a cualquier staff.
 
 **Consumidor nuevo de este mismo riesgo (Hito 3b-2):** la acción "Entregar sesión" (`GroupsTable::grantSessionAction()`, panel `/academia`) reutiliza exactamente este criterio (`Gate::allows('create', [ChatMessage::class, $group])`) para decidir quién puede entregar la sesión de un grupo — a propósito, para no crear un permiso paralelo. Efecto directo: **cualquier docente puede entregar sesión en cualquier grupo, no solo el suyo**, mismo riesgo ya conocido de este punto, no uno nuevo. Cuando `teacher_assignments` se resuelva de verdad, la corrección beneficia a ambos consumidores a la vez.
+
+**Avance (entrega 5, fase 1):** ya existe el dato de docente y grado (`teacher_grade_assignments`, por año, con director de grupo). Falta usarlo para limitar chats, entrega de sesión y eventos de los docentes; hoy solo se muestra.
 
 ## 16. `chat_messages` sin segmentación por proyecto (Hito 3)
 
@@ -308,6 +312,8 @@ En ambos casos, la propia documentación de la regla ya lo advierte (`GroupRequi
 
 **Cuándo retomarlo:** junto con el texto legal definitivo de tratamiento de datos (mismo hito que #12), antes de que la galería tenga uso real con fotos de estudiantes en producción — no antes de eso, pero tampoco después.
 
+**Avance (entrega 5, fase 1):** las autorizaciones de uso de imagen, información, datos y publicación se registran (`data_authorizations`) y se muestran, pero no bloquean nada por sí solas, salvo la foto de perfil del estudiante, que exige "Uso de imagen". Los textos que responde cada docente (`config/legal.php`) son un borrador que el colegio debe revisar.
+
 ## 28. Patrón: un Action compartido entre Filament y Livewire recibe archivos en formas distintas (Hito 3b-3)
 
 **Estado:** identificado y resuelto para `RegisterSubmissionAction` — documentado como patrón para reconocerlo más rápido si una futura Action también sirve a ambos lados (Filament admin/académico y Livewire estudiante/acudiente).
@@ -390,11 +396,7 @@ En ambos casos, la propia documentación de la regla ya lo advierte (`GroupRequi
 
 ## 36. Acceso con nombre de usuario además del correo (inicio, fase 1)
 
-**Estado:** no iniciado, aplazado por Diego el 2026-12-31 para no retrasar el rediseño del inicio.
-
-**Contexto:** el diseño del login en Figma dice "Escribe tu usuario", pero `users` no tiene ningún campo de usuario: `App\Livewire\Shared\Login` valida `email` y solo autentica por correo. Por eso el campo dice "Escribe tu correo".
-
-**Cuándo retomarlo:** si se quiere que los estudiantes entren sin correo. Falta decidir cómo se genera el usuario y quién lo asigna, y si aplica también a `/admin` y `/academia`, que tienen su propio login de Filament. Requiere una columna única en `users`, su campo en `/admin`, y revisar el límite de intentos de `Login`, que hoy usa la pareja correo+IP.
+**Estado:** hecho para el portal (entrega 5, fase 1). Todo estudiante creado en el portal recibe un usuario (`nombre.1234`, sin apellido) y el login acepta correo o usuario. `/admin` y `/academia` siguen solo con correo: los estudiantes no usan esos paneles.
 
 ## 37. Fechas de entregas en UTC: de noche "hoy" ya es mañana
 
@@ -418,3 +420,10 @@ En ambos casos, la propia documentación de la regla ya lo advierte (`GroupRequi
 
 **Cuándo retomarlo:** antes de cargar las metas reales. Si la lista correcta es una sola, hay que decidir cuál y ajustar los `slot` de las metas ya subidas.
 
+## 39. Al cambiar el año lectivo hay que volver a asignar grados y directores
+
+**Estado:** pendiente.
+
+**Contexto:** `teacher_grade_assignments` guarda el año. El 1 de enero el directorio, "Director de grupo" y "Docente asignado" quedan vacíos hasta que rectoría edite cada docente. Los grupos (`groups.year`) tienen el mismo efecto al crear estudiantes: sin grupo del año, quedan sin grupo.
+
+**Cuándo retomarlo:** antes del primer cambio de año en producción. Opciones: copiar las asignaciones del año anterior con un comando que rectoría confirme, o una pantalla de apertura de año.

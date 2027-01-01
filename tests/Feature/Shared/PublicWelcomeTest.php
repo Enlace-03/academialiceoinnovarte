@@ -88,7 +88,7 @@ class PublicWelcomeTest extends TestCase
         $this->get(route('login'))
             ->assertOk()
             ->assertSeeText('¡Qué alegría verte!')
-            ->assertSee('placeholder="Escribe tu correo"', false)
+            ->assertSee('placeholder="Escribe tu correo o tu usuario"', false)
             ->assertSee('href="'.route('welcome').'"', false);
     }
 

@@ -25,6 +25,10 @@ use App\Modules\Community\Models\ForumPostPhoto;
 use App\Modules\Community\Models\GalleryPhoto;
 use App\Modules\Community\Models\SchoolEvent;
 use App\Modules\Library\Models\LibraryItem;
+use App\Livewire\Directory\GroupDirectory;
+use App\Livewire\Directory\StudentProfileShow;
+use App\Livewire\Directory\TeacherDirectory;
+use App\Livewire\Directory\TeacherProfileShow;
 use App\Livewire\Library\LibraryHome;
 use App\Livewire\Library\LibraryItemShow;
 use App\Livewire\Library\LibraryList;
@@ -199,6 +203,11 @@ Route::middleware(['auth', 'expire-delivered-session'])->group(function () {
     Route::get('/metas', LearningGoals::class)->name('portal.goals');
     Route::get('/metas/{item}', LibraryItemShow::class)->name('portal.goals.show');
     Route::get('/sistema-de-evaluacion', EvaluationSystem::class)->name('portal.evaluation');
+    // Directorio (directivos y docentes): la Policy decide quién entra.
+    Route::get('/docentes', TeacherDirectory::class)->name('portal.teachers');
+    Route::get('/docentes/{user:uuid}', TeacherProfileShow::class)->name('portal.teachers.show');
+    Route::get('/grupos', GroupDirectory::class)->name('portal.groups');
+    Route::get('/grupos/estudiantes/{user:uuid}', StudentProfileShow::class)->name('portal.students.show');
 });
 
 // Archivo de la biblioteca. response()->file() atiende peticiones por partes (Range):

@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Livewire\Shared;
 
 use App\Modules\Identity\Actions\ChangeOwnPasswordAction;
+use App\Modules\Identity\Actions\RecordAuthorizationsAction;
 use App\Modules\Identity\Actions\UpdateOwnPhotoAction;
+use App\Modules\Identity\Actions\UpdateOwnTeacherProfileAction;
+use App\Modules\Identity\Models\DataAuthorization;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
@@ -38,9 +41,55 @@ class MyProfile extends Component
 
     public bool $saved = false;
 
+    public string $title = '';
+
+    public string $bio = '';
+
+    /** @var array<string, string> tipo => 'si' | 'no' */
+    public array $authorizations = [];
+
+    public ?string $notice = null;
+
+    public function mount(): void
+    {
+        $this->fillTeacherForm();
+    }
+
     private function blockDeliveredSession(): void
     {
         abort_if(session('active_grant_id') !== null, 403);
+    }
+
+    public function saveTeacherProfile(): void
+    {
+        $this->blockDeliveredSession();
+        $this->validate(['title' => ['nullable', 'string', 'max:150'], 'bio' => ['nullable', 'string', 'max:1000']], [], ['title' => 'título', 'bio' => 'descripción']);
+
+        app(UpdateOwnTeacherProfileAction::class)->execute(auth()->user(), $this->title, $this->bio);
+        $this->notice = 'Tu perfil se actualizó.';
+    }
+
+    public function saveAuthorizations(): void
+    {
+        $this->blockDeliveredSession();
+        $this->validate(['authorizations' => ['array'], 'authorizations.*' => ['in:si,no']]);
+
+        $user = auth()->user();
+        app(RecordAuthorizationsAction::class)->execute($user, $user, array_map(fn (string $v) => $v === 'si', $this->authorizations), $user);
+        $this->notice = 'Tus autorizaciones se guardaron.';
+    }
+
+    private function fillTeacherForm(): void
+    {
+        $user = auth()->user();
+
+        if (! $user->hasRole('teacher')) {
+            return;
+        }
+
+        $this->title = (string) $user->teacherProfile?->title;
+        $this->bio = (string) $user->teacherProfile?->bio;
+        $this->authorizations = array_map(fn ($row) => $row->granted ? 'si' : 'no', DataAuthorization::current($user, $user));
     }
 
     public function open(string $dialog): void
@@ -53,6 +102,11 @@ class MyProfile extends Component
 
     public function close(): void
     {
+        // Con contraseña temporal la ventana no se puede cerrar.
+        if (auth()->user()->hasTemporaryPassword()) {
+            return;
+        }
+
         $this->resetValidation();
         $this->reset('dialog', 'photo', 'currentPassword', 'newPassword', 'newPassword_confirmation');
     }
@@ -105,6 +159,7 @@ class MyProfile extends Component
 
         app(ChangeOwnPasswordAction::class)->execute(auth()->user(), $this->currentPassword, $this->newPassword);
 
+        // Ya no es temporal: close() la puede cerrar.
         $this->close();
         $this->saved = true;
     }
@@ -112,6 +167,11 @@ class MyProfile extends Component
     public function render()
     {
         $user = auth()->user()->load('schoolGrade.cycle', 'children');
+        $mustChange = $user->hasTemporaryPassword() && session('active_grant_id') === null;
+
+        if ($mustChange) {
+            $this->dialog = 'clave';
+        }
 
         $role = match (true) {
             $user->hasRole('student') => 'Estudiante',
@@ -126,6 +186,7 @@ class MyProfile extends Component
             'user' => $user,
             'role' => $role,
             'delivered' => session('active_grant_id') !== null,
+            'mustChange' => $mustChange,
             'canPhoto' => $user->can('updateOwnPhoto', $user),
         ]);
     }

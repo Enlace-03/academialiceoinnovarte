@@ -134,6 +134,64 @@ class UserPolicy
         return $user->is($target) || $user->isStaff();
     }
 
+    /** Directorio de docentes y grupos (portal): directivos y docentes. */
+    public function viewDirectory(User $user): bool
+    {
+        return $user->hasAnyRole(['rector', 'coordinator', 'teacher', 'super_admin']);
+    }
+
+    public function createTeacher(User $user): bool
+    {
+        return $user->can('users.create')
+            && $user->can('teacher-assignments.manage')
+            && $user->assignableRoles()->contains('name', 'teacher');
+    }
+
+    public function updateTeacher(User $user, User $target): bool
+    {
+        return $target->hasRole('teacher')
+            && $user->can('users.update')
+            && $user->can('teacher-assignments.manage')
+            && $user->canManageUser($target);
+    }
+
+    public function deactivateTeacher(User $user, User $target): bool
+    {
+        return ! $user->is($target) && $this->updateTeacher($user, $target);
+    }
+
+    public function viewStudentProfile(User $user, User $student): bool
+    {
+        return $this->viewDirectory($user) && $user->can('students.view') && $student->hasRole('student');
+    }
+
+    public function createStudent(User $user): bool
+    {
+        return $user->can('students.create');
+    }
+
+    public function updateStudent(User $user, User $student): bool
+    {
+        return $user->can('students.update') && $student->hasRole('student');
+    }
+
+    public function deactivateStudent(User $user, User $student): bool
+    {
+        return $this->updateStudent($user, $student);
+    }
+
+    /** Generar una contraseña temporal para otra persona (portal y /admin). */
+    public function resetPassword(User $user, User $target): bool
+    {
+        if ($user->is($target) || ! $target->is_active || ($target->email === null && $target->username === null && ! $target->hasRole('student'))) {
+            return false;
+        }
+
+        return $target->hasAnyRole(['student', 'parent'])
+            ? $user->can('students.update')
+            : $this->update($user, $target);
+    }
+
     private function isEligibleGuardianForPhoto(User $user, User $student): bool
     {
         $cycleOrder = $student->schoolGrade?->cycle?->order;

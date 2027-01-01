@@ -5,16 +5,20 @@ namespace App\Filament\Admin\Resources\Users\Pages;
 use App\Filament\Admin\Resources\Users\UserResource;
 use App\Models\User;
 use App\Modules\Community\Actions\UserHasCommunityContentAction;
+use App\Modules\Identity\Actions\ResetAccessAction;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\QueryException;
 
 class EditUser extends EditRecord
 {
     protected static string $resource = UserResource::class;
+
+    protected ?array $access = null;
 
     private const CANNOT_DELETE_MESSAGE = 'No se puede eliminar: este usuario tiene contenido asociado: mensajes, publicaciones o boletines. Desactívalo en su lugar.';
 
@@ -59,6 +63,16 @@ class EditUser extends EditRecord
 
         return [
             ...$formActions,
+            Action::make('resetAccess')
+                ->label('Restablecer contraseña')
+                ->color('gray')
+                ->requiresConfirmation()
+                ->modalDescription('Se creará una contraseña temporal y se cerrarán las sesiones abiertas.')
+                ->visible(fn (): bool => auth()->user()->can('resetPassword', $this->record))
+                ->action(function (): void {
+                    // Propiedad protegida: la contraseña solo existe en esta respuesta.
+                    $this->access = app(ResetAccessAction::class)->execute(auth()->user(), $this->record);
+                }),
             DeleteAction::make()
                 ->visible(fn () => $this->record->id !== auth()->id())
                 // chat_messages/private_chat_messages/forum_posts/forum_threads
@@ -94,6 +108,11 @@ class EditUser extends EditRecord
     /**
      * @return array<Action|ActionGroup>
      */
+    public function getFooter(): ?View
+    {
+        return $this->access === null ? null : view('filament.access-window', ['access' => $this->access]);
+    }
+
     protected function getFormActions(): array
     {
         return [];
