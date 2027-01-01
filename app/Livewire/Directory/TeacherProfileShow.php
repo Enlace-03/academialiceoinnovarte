@@ -62,6 +62,7 @@ class TeacherProfileShow extends Component
                 'url' => ProjectResource::canAccess() && Gate::allows('view', $p) ? ProjectResource::getUrl('index', panel: 'academic').'/'.$p->id : null,
             ]),
             'moreProjects' => max(0, $total - self::MAX_PROJECTS),
+            'canReset' => $viewer->can('resetPassword', $teacher),
             'authorizations' => $canSeePermissions ? AuthorizationSummary::forTeacher($teacher) : null,
         ]);
     }

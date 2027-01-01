@@ -5,6 +5,10 @@
         <p role="status" class="rounded-[10px] bg-innov-green-soft px-4 py-3 font-extrabold">Tu contraseña se actualizó.</p>
     @endif
 
+    @if ($mustChange)
+        <p role="status" class="rounded-[10px] border border-innov-orange bg-[#fff6e6] px-4 py-3 font-extrabold">Cambia tu contraseña temporal para continuar.</p>
+    @endif
+
     <section class="flex flex-wrap items-center gap-5 rounded-[10px] border border-innov-ink bg-white p-5">
         <x-portal.avatar :user="$user" class="size-24 text-4xl" />
         <div class="min-w-0 flex-1">

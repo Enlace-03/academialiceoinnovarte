@@ -53,6 +53,11 @@ class MyProfile extends Component
 
     public function close(): void
     {
+        // Con contraseña temporal la ventana no se puede cerrar.
+        if (auth()->user()->hasTemporaryPassword()) {
+            return;
+        }
+
         $this->resetValidation();
         $this->reset('dialog', 'photo', 'currentPassword', 'newPassword', 'newPassword_confirmation');
     }
@@ -105,6 +110,7 @@ class MyProfile extends Component
 
         app(ChangeOwnPasswordAction::class)->execute(auth()->user(), $this->currentPassword, $this->newPassword);
 
+        // Ya no es temporal: close() la puede cerrar.
         $this->close();
         $this->saved = true;
     }
@@ -112,6 +118,11 @@ class MyProfile extends Component
     public function render()
     {
         $user = auth()->user()->load('schoolGrade.cycle', 'children');
+        $mustChange = $user->hasTemporaryPassword() && session('active_grant_id') === null;
+
+        if ($mustChange) {
+            $this->dialog = 'clave';
+        }
 
         $role = match (true) {
             $user->hasRole('student') => 'Estudiante',
@@ -126,6 +137,7 @@ class MyProfile extends Component
             'user' => $user,
             'role' => $role,
             'delivered' => session('active_grant_id') !== null,
+            'mustChange' => $mustChange,
             'canPhoto' => $user->can('updateOwnPhoto', $user),
         ]);
     }

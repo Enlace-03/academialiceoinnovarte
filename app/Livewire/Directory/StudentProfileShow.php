@@ -62,6 +62,7 @@ class StudentProfileShow extends Component
             'projects' => $projects,
             'progress' => StudentProgress::query()->where('student_id', $student->id)->whereIn('project_id', $projects->pluck('id'))
                 ->whereNull('phase_id')->get()->keyBy('project_id'),
+            'canReset' => auth()->user()->can('resetPassword', $student) || ($primary !== null && auth()->user()->can('resetPassword', $primary)),
             'authorizations' => AuthorizationSummary::forStudent($student, $primary),
         ]);
     }

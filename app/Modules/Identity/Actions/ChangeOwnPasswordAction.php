@@ -19,7 +19,11 @@ final class ChangeOwnPasswordAction
             throw ValidationException::withMessages(['currentPassword' => 'La contraseña actual no es correcta.']);
         }
 
-        $user->forceFill(['password' => Hash::make($newPassword)])->save();
+        if ($currentPassword === $newPassword) {
+            throw ValidationException::withMessages(['newPassword' => 'Usa una contraseña distinta a la actual.']);
+        }
+
+        $user->forceFill(['password' => Hash::make($newPassword), 'temporary_password_expires_at' => null])->save();
 
         Auth::logoutOtherDevices($newPassword);
 

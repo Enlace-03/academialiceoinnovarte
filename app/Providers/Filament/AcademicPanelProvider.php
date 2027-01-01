@@ -60,6 +60,7 @@ class AcademicPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
+                \App\Http\Middleware\RequirePasswordChange::class,
             ])
             ->authGuard('web');
     }

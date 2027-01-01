@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\ExpireDeliveredStudentSession;
+use App\Http\Middleware\RequirePasswordChange;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -31,7 +32,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Grupo 'web', no global: necesita la sesión (StartSession va en
         // 'web'). Ver el docblock de EnsureUserIsActive.
-        $middleware->web(append: [EnsureUserIsActive::class]);
+        $middleware->web(append: [EnsureUserIsActive::class, RequirePasswordChange::class]);
 
         // Al cambiar la contraseña se cierran las demás sesiones (Mi perfil).
         // La entrega de sesión no se rompe: loginUsingId() actualiza la huella.

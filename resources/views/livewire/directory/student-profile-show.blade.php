@@ -13,8 +13,17 @@
             @if ($director)
                 <p class="font-extrabold text-innov-purple">Director de grupo: {{ $director->name }}</p>
             @endif
+            <div class="flex flex-wrap gap-3">
+                @if ($canReset)
+                    <x-portal.button variant="secondary" size="md" x-on:click="$dispatch('reset-access')" class="max-sm:min-h-11">Restablecer contraseña</x-portal.button>
+                @endif
+            </div>
         </div>
     </section>
+
+    @if ($canReset)
+        <livewire:directory.access-reset :subject="$student->uuid" :key="'acceso-'.$student->id" />
+    @endif
 
     <div class="grid items-start gap-5 md:grid-cols-2">
         <x-portal.card title="Acudiente">

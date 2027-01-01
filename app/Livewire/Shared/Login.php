@@ -40,6 +40,7 @@ class Login extends Component
 
     private const DECAY_SECONDS = 60;
 
+    /** Correo o usuario (conserva el nombre por compatibilidad). */
     public string $email = '';
 
     public string $password = '';
@@ -51,9 +52,13 @@ class Login extends Component
         $this->errorMessage = '';
 
         $this->validate([
-            'email' => ['required', 'email'],
+            'email' => ['required', 'string', 'max:191'],
             'password' => ['required', 'string'],
         ]);
+
+        // Con @ es un correo; sin @, un usuario (los estudiantes pueden no tener correo).
+        $this->email = Str::lower(trim($this->email));
+        $column = str_contains($this->email, '@') ? 'email' : 'username';
 
         $throttleKey = $this->throttleKey();
 
@@ -63,7 +68,7 @@ class Login extends Component
             return;
         }
 
-        if (! Auth::validate(['email' => $this->email, 'password' => $this->password])) {
+        if (! Auth::validate([$column => $this->email, 'password' => $this->password])) {
             RateLimiter::hit($throttleKey, self::DECAY_SECONDS);
 
             $this->errorMessage = 'Estas credenciales no coinciden con nuestros registros.';
@@ -73,13 +78,19 @@ class Login extends Component
 
         RateLimiter::clear($throttleKey);
 
-        $user = User::where('email', $this->email)->firstOrFail();
+        $user = User::where($column, $this->email)->firstOrFail();
 
         // Cuenta desactivada desde /admin: la contraseña es correcta, pero no
         // se inicia sesión. EnsureUserIsActive corta además cualquier sesión
         // ya abierta (incluida la cookie "recordarme" de acudientes).
         if (! $user->is_active) {
             $this->errorMessage = 'Tu cuenta está desactivada. Comunícate con secretaría.';
+
+            return;
+        }
+
+        if ($user->temporaryPasswordExpired()) {
+            $this->errorMessage = 'Tu contraseña temporal venció. Pídele otra al colegio.';
 
             return;
         }
