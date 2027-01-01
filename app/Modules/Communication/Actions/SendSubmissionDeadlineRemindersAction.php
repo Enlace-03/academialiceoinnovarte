@@ -44,6 +44,7 @@ final class SendSubmissionDeadlineRemindersAction
 
             $schedules = StudentPhaseSchedule::query()
                 ->whereDate('end_date', $targetDate)
+                ->whereHas('student', fn ($student) => $student->active())
                 ->with(['student.schoolGrade.cycle', 'student.guardians', 'phase.expectedEvidences'])
                 ->get();
 

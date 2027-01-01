@@ -32,7 +32,7 @@ final class ResolveSchoolEventRecipientsAction
                 if ($event->for_families) {
                     $any->orWhere(fn (Builder $q) => $role($q, 'parent')->when(
                         $grades !== [],
-                        fn (Builder $p) => $p->whereHas('children', fn (Builder $c) => $c->whereIn('school_grade_id', $grades)),
+                        fn (Builder $p) => $p->whereHas('children', fn (Builder $c) => $c->active()->whereIn('school_grade_id', $grades)),
                     ));
                 }
 

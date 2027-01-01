@@ -80,7 +80,7 @@ class SchoolEvent extends Model
             }
 
             if ($user->hasRole('parent')) {
-                $grades = $user->children()->pluck('school_grade_id')->filter()->all();
+                $grades = $user->children()->active()->pluck('school_grade_id')->filter()->all();
                 $any->orWhere(fn (Builder $q) => $q->where('for_families', true)->forGrades($grades));
             }
 

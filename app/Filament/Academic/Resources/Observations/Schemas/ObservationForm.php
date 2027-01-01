@@ -16,7 +16,9 @@ class ObservationForm
         return $schema->components([
             Select::make('student_id')
                 ->label('Estudiante')
-                ->options(fn () => User::query()->role('student')->pluck('name', 'id'))
+                ->options(fn (?string $state) => User::query()->role('student')
+                    ->where(fn ($query) => $query->active()->orWhere('id', $state))
+                    ->pluck('name', 'id'))
                 ->required()
                 ->searchable(),
 
