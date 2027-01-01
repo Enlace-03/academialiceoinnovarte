@@ -85,7 +85,7 @@
     @endif
 
     @if (! $delivered && $dialog === 'clave')
-        <x-portal.modal title="Cambiar contraseña" close="$wire.close()">
+        <x-portal.modal title="Cambiar contraseña" close="$wire.close()" :closable="! $mustChange">
             <form wire:submit="changePassword" class="flex flex-col gap-[18px]">
                 @foreach ([
                     'currentPassword' => ['Contraseña actual *', 'Escribe tu contraseña actual', 'current-password'],
@@ -108,10 +108,18 @@
                 @endforeach
                 <p class="text-sm text-innov-muted">Usa al menos 8 caracteres, con letras y números.</p>
                 <div class="flex flex-wrap justify-end gap-3">
-                    <x-portal.button variant="secondary" size="md" wire:click="close">Cancelar</x-portal.button>
+                    @if ($mustChange)
+                        <x-portal.button variant="secondary" size="md" type="submit" form="salir">Cerrar sesión</x-portal.button>
+                    @else
+                        <x-portal.button variant="secondary" size="md" wire:click="close">Cancelar</x-portal.button>
+                    @endif
                     <x-portal.button type="submit" size="md" wire:loading.attr="disabled">Guardar contraseña</x-portal.button>
                 </div>
             </form>
+            @if ($mustChange)
+                <p class="text-sm font-extrabold">Cambia tu contraseña temporal para continuar.</p>
+                <form id="salir" method="POST" action="{{ route('logout') }}">@csrf</form>
+            @endif
         </x-portal.modal>
     @endif
 

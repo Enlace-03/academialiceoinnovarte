@@ -2,7 +2,7 @@
     <div class="flex flex-wrap items-center justify-between gap-3">
         <x-portal.breadcrumb :items="['Institución' => route('portal.home')]" current="Docentes" />
         <div class="flex flex-wrap items-center gap-3">
-            <x-portal.search-input label="Buscar docente" class="max-w-xs" />
+            <x-portal.search-input label="Buscar docente" class="max-w-xs sm:w-64" />
             @can('createTeacher', \App\Models\User::class)
                 <x-portal.button size="md" x-on:click="$dispatch('teacher-form')" class="gap-2 max-sm:min-h-11"><x-portal.icon name="plus" class="size-3" /> Agregar docente</x-portal.button>
             @endcan
