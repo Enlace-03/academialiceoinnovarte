@@ -33,6 +33,10 @@ use App\Modules\Community\Events\PrivateChatMessageSent;
 use App\Modules\Community\Events\SchoolEventCreated;
 use App\Modules\Community\Events\SchoolEventDeleted;
 use App\Modules\Community\Events\SchoolEventRescheduled;
+use App\Modules\Community\Events\StaffPostPublished;
+use App\Modules\Community\Events\StaffPostReplyCreated;
+use App\Modules\Communication\Listeners\NotifyStaffReplyAuthor;
+use App\Modules\Communication\Listeners\NotifyTeachersOfStaffPost;
 use App\Modules\Communication\Listeners\NotifySchoolEventCancelled;
 use App\Modules\Communication\Listeners\NotifySchoolEventParticipants;
 use App\Modules\Communication\Listeners\NotifySchoolEventRescheduled;
@@ -166,6 +170,8 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(SchoolEventCreated::class, NotifySchoolEventParticipants::class);
         Event::listen(SchoolEventRescheduled::class, NotifySchoolEventRescheduled::class);
         Event::listen(SchoolEventDeleted::class, NotifySchoolEventCancelled::class);
+        Event::listen(StaffPostPublished::class, NotifyTeachersOfStaffPost::class);
+        Event::listen(StaffPostReplyCreated::class, NotifyStaffReplyAuthor::class);
         Event::listen(LibraryItemReviewed::class, NotifyLibraryItemReviewed::class);
     }
 }
