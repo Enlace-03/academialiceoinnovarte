@@ -6,7 +6,8 @@ namespace App\Modules\Assessment\Actions;
 
 use App\Modules\Assessment\Events\SubmissionWithdrawn;
 use App\Modules\Assessment\Models\Submission;
-use App\Modules\Project\Models\StudentPhaseSchedule;
+use App\Modules\Project\Support\ActivityDueDate;
+use App\Modules\Shared\Support\SchoolClock;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -28,13 +29,13 @@ final class WithdrawSubmissionAction
             return false;
         }
 
-        $dueDate = StudentPhaseSchedule::query()
-            ->where('student_id', $submission->student_id)
-            ->where('phase_id', $submission->expectedEvidence->phase_id)
-            ->first()
-            ?->end_date;
+        if ($submission->expectedEvidence->phase->project->isClosed()) {
+            return false;
+        }
 
-        return $dueDate === null || ! $dueDate->lt(today());
+        $dueDate = ActivityDueDate::forStudent($submission->expectedEvidence, $submission->student_id);
+
+        return $dueDate === null || $dueDate->toDateString() >= SchoolClock::today()->toDateString();
     }
 
     public function execute(Submission $submission): Submission

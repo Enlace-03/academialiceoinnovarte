@@ -29,7 +29,7 @@ class NotificationBell extends Component
         'chat' => ['private_chat_message_received'],
         'dates' => [
             'submission_deadline_reminder', 'school_event_created', 'school_event_updated',
-            'school_event_cancelled', 'school_event_reminder',
+            'school_event_cancelled', 'school_event_reminder', 'project_closing',
         ],
     ];
 

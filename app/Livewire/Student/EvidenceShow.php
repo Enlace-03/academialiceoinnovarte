@@ -9,7 +9,7 @@ use App\Modules\Assessment\Actions\WithdrawSubmissionAction;
 use App\Modules\Assessment\Models\Submission;
 use App\Modules\Project\Models\ExpectedEvidence;
 use App\Modules\Project\Models\Project;
-use App\Modules\Project\Models\StudentPhaseSchedule;
+use App\Modules\Project\Support\ActivityDueDate;
 use App\Modules\Shared\Support\YoutubeUrlDetector;
 use App\Rules\ValidDocumentUpload;
 use Livewire\Attributes\Locked;
@@ -397,11 +397,7 @@ class EvidenceShow extends Component
     public function render()
     {
         $submission = $this->submission();
-        $dueDate = StudentPhaseSchedule::query()
-            ->where('student_id', auth()->id())
-            ->where('phase_id', $this->evidence->phase_id)
-            ->first()
-            ?->end_date;
+        $dueDate = ActivityDueDate::forStudent($this->evidence, auth()->id());
 
         $rows = $this->editing ? $this->formRows() : [];
         $deliveredTypes = $submission?->attachments->map(fn ($a): string => $a->type === 'link'

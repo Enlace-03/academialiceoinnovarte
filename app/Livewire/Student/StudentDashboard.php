@@ -31,7 +31,8 @@ class StudentDashboard extends Component
 
         $pending = app(ResolvePendingEvidencesForStudentAction::class);
         $upcoming = $pending->execute($student);
-        $month = $pending->execute($student, now()->startOfMonth(), now()->endOfMonth());
+        $today = \Illuminate\Support\Carbon::parse(\App\Modules\Shared\Support\SchoolClock::today()->toDateString());
+        $month = $pending->execute($student, $today->copy()->startOfMonth(), $today->copy()->endOfMonth());
 
         return view('livewire.student.student-dashboard', [
             'student' => $student,

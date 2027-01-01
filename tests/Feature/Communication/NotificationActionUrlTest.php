@@ -132,7 +132,7 @@ class NotificationActionUrlTest extends TestCase
             'end_date' => now()->addDays(3)->toDateString(),
         ]);
 
-        $notification = new SubmissionDeadlineReminder($schedule, 3);
+        $notification = new SubmissionDeadlineReminder($schedule->phase, $student, $schedule->end_date->toDateString(), 3);
         $expectedUrl = route('student.projects.show', $project->uuid).'#fase-'.$phase->id;
 
         $this->assertSame($expectedUrl, $notification->toArray($student)['action_url']);
@@ -150,7 +150,7 @@ class NotificationActionUrlTest extends TestCase
             'end_date' => now()->addDays(3)->toDateString(),
         ]);
 
-        $notification = new SubmissionDeadlineReminder($schedule, 3);
+        $notification = new SubmissionDeadlineReminder($schedule->phase, $student, $schedule->end_date->toDateString(), 3);
 
         $this->assertSame(route('portal.home'), $notification->toArray($guardian)['action_url']);
     }

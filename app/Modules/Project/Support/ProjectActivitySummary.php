@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Project\Support;
 
 use App\Modules\Project\Actions\ResolveStudentActivitiesAction;
+use App\Modules\Shared\Support\SchoolClock;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -49,7 +50,7 @@ final class ProjectActivitySummary
             return null;
         }
 
-        $days = (int) today()->diffInDays($this->nextDue);
+        $days = (int) Carbon::parse(SchoolClock::today()->toDateString())->diffInDays(Carbon::parse($this->nextDue->toDateString()));
 
         return match (app(ResolveStudentActivitiesAction::class)->dateState($this->nextDue)) {
             'overdue' => ['tone' => 'red', 'label' => 'Ya venció'],

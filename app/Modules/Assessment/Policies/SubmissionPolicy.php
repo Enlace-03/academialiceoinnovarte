@@ -62,13 +62,15 @@ class SubmissionPolicy
     public function create(User $user, ExpectedEvidence $expectedEvidence): bool
     {
         return $user->hasRole('student')
-            && $user->canAccessProject($expectedEvidence->phase->project);
+            && $user->canAccessProject($expectedEvidence->phase->project)
+            && ! $expectedEvidence->phase->project->isClosed();
     }
 
     public function update(User $user, Submission $submission): bool
     {
         return $user->id === $submission->student_id
-            && in_array($submission->status, ['returned', 'draft'], true);
+            && ($submission->status === 'returned'
+                || ($submission->status === 'draft' && ! $submission->expectedEvidence->phase->project->isClosed()));
     }
 
     public function withdraw(User $user, Submission $submission): bool
