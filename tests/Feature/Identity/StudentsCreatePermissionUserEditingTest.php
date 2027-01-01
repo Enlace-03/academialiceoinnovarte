@@ -90,10 +90,8 @@ class StudentsCreatePermissionUserEditingTest extends TestCase
     {
         $rector = User::factory()->create()->assignRole('rector');
         // El conjunto de permisos de secretary es subconjunto pleno del de
-        // rector (a diferencia de teacher, que usa projects.*.own en vez de
-        // projects.*.all -- canManageUser() los ve como distintos aunque
-        // semánticamente rector tenga más autoridad, subtileza preexistente
-        // y ajena a este cambio).
+        // rector. El caso de teacher (.own cubierto por .all) está en
+        // DelegationCeilingTest.
         $secretary = User::factory()->create()->assignRole('secretary');
 
         $this->assertTrue($rector->can('update', $secretary));
