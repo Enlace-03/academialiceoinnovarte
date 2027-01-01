@@ -35,6 +35,8 @@ use App\Modules\Community\Models\ForumThread;
 use App\Modules\Community\Models\GalleryPost;
 use App\Modules\Community\Models\PrivateChatThread;
 use App\Modules\Community\Models\SchoolEvent;
+use App\Modules\Library\Models\LibraryItem;
+use App\Modules\Library\Policies\LibraryItemPolicy;
 use App\Modules\Community\Policies\SchoolEventPolicy;
 use App\Modules\Community\Policies\ChatMessagePolicy;
 use App\Modules\Community\Policies\ForumPostPolicy;
@@ -107,6 +109,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(GalleryPost::class, GalleryPostPolicy::class);
         Gate::policy(PrivateChatThread::class, PrivateChatThreadPolicy::class);
         Gate::policy(SchoolEvent::class, SchoolEventPolicy::class);
+        Gate::policy(LibraryItem::class, LibraryItemPolicy::class);
         Gate::before(fn ($user, $ability) => $user->hasRole('super_admin') ? true : null);
 
         Project::observe(ProjectObserver::class);

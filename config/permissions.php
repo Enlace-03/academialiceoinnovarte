@@ -102,6 +102,13 @@ return [
             'private_chats.moderate' => 'Ocultar mensajes de chat privado de cualquier proyecto',
         ],
 
+        'Biblioteca' => [
+            'library.upload'          => 'Subir recursos a la biblioteca',
+            'library.review'          => 'Aprobar recursos de estudiantes',
+            'library.delete.all'      => 'Eliminar cualquier recurso',
+            'library.official.manage' => 'Subir, reemplazar y eliminar documentos oficiales y metas',
+        ],
+
         'Sistema' => [
             'settings.manage'       => 'Gestionar configuración del sistema',
             'activity-logs.view'    => 'Ver registros de auditoría',
@@ -138,6 +145,7 @@ return [
             'chat.moderate',
             'gallery.publish', 'gallery.update.all',
             'events.create', 'events.update.all',
+            'library.upload', 'library.review', 'library.delete.all', 'library.official.manage',
             // Lectura institucional + moderación (protección infantil, Ley 1620) --
             // la escritura real en un chat puntual ya viene dada arriba por
             // projects.update.all, NO por estos dos permisos. Ver la nota junto a
@@ -164,6 +172,7 @@ return [
             'chat.moderate',
             'gallery.publish', 'gallery.update.all',
             'events.create', 'events.update.all',
+            'library.upload', 'library.review', 'library.delete.all', 'library.official.manage',
             // Lectura institucional + moderación (protección infantil, Ley 1620) --
             // la escritura real en un chat puntual ya viene dada arriba por
             // projects.update.all, NO por estos dos permisos. Ver la nota junto a
@@ -184,6 +193,7 @@ return [
             'rubrics.manage', 'submissions.evaluate', 'observations.write.own',
             'gallery.publish', 'gallery.update.own',
             'events.create', 'events.update.own',
+            'library.upload', 'library.review',
             // "Cualquier docente" por falta de teacher_assignments real (ver
             // ReportCardPolicy); secretary NO lo tiene a propósito.
             'report_cards.view',
