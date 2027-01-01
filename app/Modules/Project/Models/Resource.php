@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 /**
  * type: pdf | video | enlace — catálogo simple, no ENUM de BD.
  */
-#[Fillable(['phase_id', 'guide_id', 'title', 'type', 'url_or_path'])]
+#[Fillable(['phase_id', 'guide_id', 'project_id', 'title', 'type', 'url_or_path', 'file_disk', 'file_path', 'original_filename', 'mime_type'])]
 class Resource extends Model
 {
     use HasFactory, HasUuids, SoftDeletes;
@@ -34,6 +34,16 @@ class Resource extends Model
     public function uniqueIds(): array
     {
         return ['uuid'];
+    }
+
+    public function hasFile(): bool
+    {
+        return $this->file_path !== null;
+    }
+
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
     }
 
     public function phase(): BelongsTo
@@ -55,6 +65,6 @@ class Resource extends Model
      */
     public function hasHttpUrl(): bool
     {
-        return str_starts_with($this->url_or_path, 'http://') || str_starts_with($this->url_or_path, 'https://');
+        return str_starts_with((string) $this->url_or_path, 'http://') || str_starts_with((string) $this->url_or_path, 'https://');
     }
 }
