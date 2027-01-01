@@ -78,6 +78,7 @@ class ChildEvidenceShowTest extends TestCase
         $submission = Submission::factory()->create([
             'expected_evidence_id' => $this->evidence->id,
             'student_id' => $this->child->id,
+            'status' => 'evaluated',
             'text_content' => 'Aquí está mi entrega.',
         ]);
         SubmissionAttachment::factory()->photo()->create(['submission_id' => $submission->id, 'original_filename' => 'foto-entrega.jpg']);
@@ -108,6 +109,7 @@ class ChildEvidenceShowTest extends TestCase
         $submission = Submission::factory()->create([
             'expected_evidence_id' => $this->evidence->id,
             'student_id' => $this->child->id,
+            'status' => 'evaluated',
         ]);
         $evaluation = Evaluation::factory()->create([
             'submission_id' => $submission->id,

@@ -6,11 +6,16 @@ namespace App\Livewire\Parent;
 
 use App\Models\User;
 use App\Modules\Assessment\Models\RubricLevel;
-use App\Modules\Project\Models\ExpectedEvidence;
+use App\Modules\Project\Actions\ResolveStudentActivitiesAction;
 use App\Modules\Project\Models\Project;
+use App\Modules\Project\Models\StudentPhaseSchedule;
+use App\Modules\Project\Support\ProjectActivitySummary;
+use App\Modules\Project\Support\ProjectResourceCards;
+use App\Modules\Project\Support\TeacherComments;
 use App\Modules\Tracking\Models\PerformanceSnapshot;
 use App\Modules\Tracking\Models\StudentProgress;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection as SupportCollection;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -35,7 +40,7 @@ use Livewire\Component;
  * (confirmado explícitamente por reflection en
  * ChildProjectShowTest::test_component_has_no_writable_public_methods()).
  */
-#[Layout('layouts.portal')]
+#[Layout('layouts.portal', ['maxWidth' => 'max-w-[1010px]'])]
 class ChildProjectShow extends Component
 {
     public User $child;
@@ -58,42 +63,43 @@ class ChildProjectShow extends Component
             ->with([
                 'guides.resources',
                 'resources' => fn ($query) => $query->whereNull('guide_id'),
-                'expectedEvidences.rubric',
             ])
             ->get();
     }
 
     /**
-     * @return array{status: string, level?: ?RubricLevel, feedback?: ?string}
+     * Estado de cada actividad para el acudiente. Un borrador no existe: su
+     * entrega no viaja, y los estados sin entregar salen solo de las fechas.
      */
-    public function evidenceStatus(ExpectedEvidence $evidence): array
+    public function activities(): SupportCollection
     {
-        $submission = $evidence->deliveredSubmissions()
+        $activities = app(ResolveStudentActivitiesAction::class)
+            ->execute($this->child, new Collection([$this->project]));
+
+        $startDates = StudentPhaseSchedule::query()
             ->where('student_id', $this->child->id)
-            ->with(['evaluations' => fn ($query) => $query->where('evaluator_type', 'teacher')])
-            ->first();
+            ->whereIn('phase_id', $activities->pluck('phase.id'))
+            ->get()
+            ->pluck('start_date', 'phase_id');
 
-        if ($submission === null) {
-            return ['status' => 'pendiente'];
-        }
+        return $activities->map(function (array $a) use ($startDates): array {
+            $a['submission'] = $a['submission']?->status === 'draft' ? null : $a['submission'];
+            $start = $startDates->get($a['phase']->id);
 
-        $evaluation = $submission->evaluations->first();
+            [$a['tone'], $a['label']] = match ($a['state']) {
+                'graded' => ['green', 'Calificada'],
+                'delivered' => ['green', 'Entregada'],
+                'returned' => ['orange', 'Devuelta para corregir'],
+                'overdue' => ['red', 'Ya venció'],
+                default => $start !== null && $start->lte(today()) && $a['due_date'] !== null
+                    ? ['yellow', 'En desarrollo']
+                    : ['gray', 'Por empezar'],
+            };
 
-        if ($evaluation === null) {
-            return ['status' => 'entregada'];
-        }
-
-        return [
-            'status' => 'evaluada',
-            'level' => $evaluation->consolidatedLevel(),
-            'feedback' => $evaluation->feedback,
-            'feedback_attachment' => $evaluation->attachment,
-        ];
+            return $a;
+        });
     }
 
-    /**
-     * @return array{pct: int, level: ?RubricLevel}
-     */
     public function progressSummary(): array
     {
         $progress = StudentProgress::query()
@@ -118,8 +124,15 @@ class ChildProjectShow extends Component
 
     public function render()
     {
+        $phases = $this->phases();
+        $activities = $this->activities();
+
         return view('livewire.parent.child-project-show', [
-            'phases' => $this->phases(),
+            'phases' => $phases,
+            'activities' => $activities->groupBy(fn (array $a): int => $a['phase']->id),
+            'summary' => ProjectActivitySummary::from($activities),
+            'comments' => TeacherComments::from($activities),
+            'resourceCards' => ProjectResourceCards::from($phases),
             'progressSummary' => $this->progressSummary(),
         ]);
     }

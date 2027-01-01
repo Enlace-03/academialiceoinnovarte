@@ -82,53 +82,68 @@ class ChildProjectShowTest extends TestCase
         $response->assertSee('Video introductorio');
     }
 
-    public function test_evidence_status_reflects_the_childs_own_submission_not_the_guardians(): void
+    private function activitiesSeenByGuardian()
+    {
+        return Livewire::actingAs($this->guardian)
+            ->test(ChildProjectShow::class, ['child' => $this->child, 'project' => $this->project])
+            ->instance()
+            ->activities();
+    }
+
+    public function test_graded_activity_shows_the_childs_own_level_and_feedback(): void
     {
         $this->seed(RubricLevelSeeder::class);
 
-        $phase = $this->project->phases()->first();
-        $evidence = ExpectedEvidence::factory()->create(['phase_id' => $phase->id]);
+        $evidence = ExpectedEvidence::factory()->create(['phase_id' => $this->project->phases()->first()->id]);
         $submission = Submission::factory()->create([
             'expected_evidence_id' => $evidence->id,
             'student_id' => $this->child->id,
+            'status' => 'evaluated',
         ]);
         $evaluation = Evaluation::factory()->create([
             'submission_id' => $submission->id,
             'evaluator_type' => 'teacher',
             'feedback' => 'Excelente trabajo en equipo.',
         ]);
-        $level = RubricLevel::where('key', 'logro_destacado')->firstOrFail();
         EvaluationResult::factory()->create([
             'evaluation_id' => $evaluation->id,
-            'rubric_level_id' => $level->id,
+            'rubric_level_id' => RubricLevel::where('key', 'logro_destacado')->firstOrFail()->id,
         ]);
 
-        $this->actingAs($this->guardian);
-        $component = Livewire::test(ChildProjectShow::class, ['child' => $this->child, 'project' => $this->project]);
-
-        $status = $component->instance()->evidenceStatus($evidence);
-
-        $this->assertSame('evaluada', $status['status']);
-        $this->assertTrue($status['level']->is($level));
-        $this->assertSame('Excelente trabajo en equipo.', $status['feedback']);
+        $this->actingAs($this->guardian)
+            ->get(route('parent.child.project.show', ['child' => $this->child, 'project' => $this->project]))
+            ->assertSee(['Calificada', 'Logro destacado', 'Excelente trabajo en equipo.']);
     }
 
-    public function test_evidence_status_of_another_students_submission_does_not_leak(): void
+    public function test_activity_of_another_students_submission_does_not_leak(): void
     {
         $otherStudent = User::factory()->create(['school_grade_id' => $this->child->school_grade_id])->assignRole('student');
-        $phase = $this->project->phases()->first();
-        $evidence = ExpectedEvidence::factory()->create(['phase_id' => $phase->id]);
+        $evidence = ExpectedEvidence::factory()->create(['phase_id' => $this->project->phases()->first()->id]);
         Submission::factory()->create([
             'expected_evidence_id' => $evidence->id,
             'student_id' => $otherStudent->id,
         ]);
 
-        $this->actingAs($this->guardian);
-        $component = Livewire::test(ChildProjectShow::class, ['child' => $this->child, 'project' => $this->project]);
+        $this->assertNull($this->activitiesSeenByGuardian()->first()['submission']);
+    }
 
-        $status = $component->instance()->evidenceStatus($evidence);
+    public function test_a_draft_does_not_exist_for_the_guardian(): void
+    {
+        $evidence = ExpectedEvidence::factory()->create(['phase_id' => $this->project->phases()->first()->id]);
+        Submission::factory()->draft()->create([
+            'expected_evidence_id' => $evidence->id,
+            'student_id' => $this->child->id,
+            'text_content' => 'Texto que solo ve su autor.',
+        ]);
 
-        $this->assertSame('pendiente', $status['status']);
+        $activity = $this->activitiesSeenByGuardian()->first();
+
+        $this->assertNull($activity['submission']);
+        $this->assertSame('Por empezar', $activity['label']);
+        $this->actingAs($this->guardian)
+            ->get(route('parent.child.evidence.show', [$this->child, $this->project, $evidence]))
+            ->assertOk()
+            ->assertDontSee('Texto que solo ve su autor.');
     }
 
     public function test_guardian_cannot_access_a_child_that_is_not_theirs_via_direct_url(): void
@@ -182,8 +197,8 @@ class ChildProjectShowTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('aria-label="47% de avance"', false);
-        $response->assertDontSee('<span class="text-gray-500">47%</span>', false);
-        $response->assertDontSee('bg-emerald-500 h-2.5 rounded-full', false);
+        $response->assertDontSee('47 %');
+        $response->assertDontSee('role="progressbar"', false);
     }
 
     public function test_guardian_still_sees_the_numeric_bar_for_a_child_in_a_late_cycle(): void
@@ -204,8 +219,8 @@ class ChildProjectShowTest extends TestCase
             ->get(route('parent.child.project.show', ['child' => $child, 'project' => $project]));
 
         $response->assertOk();
-        $response->assertSee('<span class="text-gray-500">47%</span>', false);
-        $response->assertSee('bg-emerald-500 h-2.5 rounded-full', false);
+        $response->assertSee('47 %');
+        $response->assertSee('role="progressbar"', false);
         $response->assertDontSee('aria-label="47% de avance"', false);
     }
 
@@ -231,7 +246,7 @@ class ChildProjectShowTest extends TestCase
             ->all();
 
         $this->assertEqualsCanonicalizing(
-            ['mount', 'phases', 'evidenceStatus', 'progressSummary', 'render'],
+            ['mount', 'phases', 'activities', 'progressSummary', 'render'],
             $publicMethods
         );
     }

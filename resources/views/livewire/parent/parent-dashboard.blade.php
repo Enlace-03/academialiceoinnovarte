@@ -11,16 +11,7 @@
     @if (! $child)
         <x-portal.empty-state>No tienes estudiantes vinculados todavía.</x-portal.empty-state>
     @else
-        @if ($children->count() > 1)
-            <label class="flex flex-wrap items-center gap-3 font-extrabold">
-                Estudiante
-                <select wire:model.live="childUuid" class="rounded-[10px] border border-innov-muted bg-white px-3.5 py-2 font-medium">
-                    @foreach ($children as $option)
-                        <option value="{{ $option->uuid }}" @selected($option->is($child))>{{ $option->name }}</option>
-                    @endforeach
-                </select>
-            </label>
-        @endif
+        <x-portal.child-selector :children="$children" :child="$child" />
 
         <div class="grid gap-5 md:grid-cols-2">
             <x-portal.card title="Calendario" icon="calendar">
@@ -36,28 +27,7 @@
                     </div>
                 </div>
 
-                @if ($canManagePhoto)
-                    @if ($child->photo_upload_blocked)
-                        <p class="text-xs text-innov-muted">La subida de foto está deshabilitada para este estudiante.</p>
-                    @else
-                        <div class="flex flex-wrap items-center gap-3 text-sm font-extrabold" wire:loading.class="opacity-50" wire:target="uploadPhoto({{ $child->id }})">
-                            <label class="cursor-pointer text-innov-purple hover:underline">
-                                {{ $child->hasPhoto() ? 'Cambiar foto' : 'Agregar foto' }}
-                                <input type="file" wire:model="photoUploads.{{ $child->id }}" accept="image/*" class="sr-only">
-                            </label>
-                            {{-- El archivo ya subió a temporal al elegirlo; este botón hace el guardado. --}}
-                            @if ($photoUploads[$child->id] ?? null)
-                                <button type="button" wire:click="uploadPhoto({{ $child->id }})" class="text-innov-purple hover:underline">Guardar foto</button>
-                            @endif
-                            @if ($child->hasPhoto())
-                                <button type="button" wire:click="removePhoto({{ $child->id }})" wire:confirm="¿Quitar la foto de {{ $child->name }}?" class="text-red-600 hover:underline">Quitar foto</button>
-                            @endif
-                        </div>
-                        @error('photoUploads.' . $child->id)
-                            <p class="text-xs text-red-600">{{ $message }}</p>
-                        @enderror
-                    @endif
-                @endif
+                <x-portal.button variant="secondary" size="md" :href="route('parent.profile', ['hijo' => $child->uuid])" class="max-sm:min-h-11">Ver perfil</x-portal.button>
             </x-portal.card>
         </div>
 

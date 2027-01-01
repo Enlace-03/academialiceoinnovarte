@@ -7,10 +7,11 @@ namespace App\Livewire\Student;
 use App\Modules\Assessment\Models\RubricLevel;
 use App\Modules\Project\Actions\ResolveStudentActivitiesAction;
 use App\Modules\Project\Models\ExpectedEvidence;
-use App\Modules\Project\Models\Phase;
 use App\Modules\Project\Models\Project;
 use App\Modules\Project\Models\ProjectTeam;
 use App\Modules\Project\Support\ProjectActivitySummary;
+use App\Modules\Project\Support\ProjectResourceCards;
+use App\Modules\Project\Support\TeacherComments;
 use App\Modules\Tracking\Models\PerformanceSnapshot;
 use App\Modules\Tracking\Models\StudentProgress;
 use Illuminate\Database\Eloquent\Collection;
@@ -86,42 +87,6 @@ class ProjectShow extends Component
     }
 
     /**
-     * Guías y recursos de todas las fases, como tarjetas. Los recursos de una
-     * guía van aparte de la guía.
-     */
-    private function resourceCards(Collection $phases): SupportCollection
-    {
-        return $phases->flatMap(function (Phase $phase): SupportCollection {
-            $guides = $phase->guides->map(fn ($guide): array => [
-                'key' => 'guia-'.$guide->id, 'type' => 'guide', 'name' => $guide->title,
-                'meta' => 'Guía · '.$phase->name, 'url' => null, 'text' => $guide->content,
-            ]);
-
-            $resources = $phase->guides->flatMap->resources->concat($phase->resources)
-                ->map(fn ($resource): array => [
-                    'key' => 'recurso-'.$resource->id, 'type' => $resource->type, 'name' => $resource->title,
-                    'meta' => (\App\Modules\Project\Models\Resource::TYPES[$resource->type] ?? $resource->type).' · '.$phase->name,
-                    'url' => $resource->hasHttpUrl() ? $resource->url_or_path : null, 'text' => null,
-                ]);
-
-            return collect($guides->all())->concat($resources->all());
-        })->values();
-    }
-
-    /**
-     * Comentarios y documentos del docente, del más nuevo al más viejo.
-     */
-    private function teacherComments(SupportCollection $activities): SupportCollection
-    {
-        return $activities
-            ->map(fn (array $a): array => ['activity' => $a['evidence'], 'evaluation' => $a['submission']?->evaluations->first()])
-            ->filter(fn (array $c): bool => $c['evaluation'] !== null
-                && (filled($c['evaluation']->feedback) || $c['evaluation']->attachment !== null))
-            ->sortByDesc(fn (array $c) => $c['evaluation']->evaluated_at)
-            ->values();
-    }
-
-    /**
      * Lee de las tablas ya precalculadas por Tracking, nunca recalcula en
      * vivo. Avance mecánico y nivel cualitativo van separados a propósito.
      *
@@ -178,9 +143,9 @@ class ProjectShow extends Component
             'summary' => ProjectActivitySummary::from($activities),
             'progressSummary' => $this->progressSummary(),
             'thinkingFields' => $this->project->thinkingFields,
-            'resourceCards' => $this->resourceCards($phases),
+            'resourceCards' => ProjectResourceCards::from($phases),
             'download' => $download,
-            'comments' => $this->teacherComments($activities),
+            'comments' => TeacherComments::from($activities),
             'myTeam' => $this->myTeam(),
         ]);
     }

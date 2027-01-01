@@ -1,11 +1,9 @@
 <div>
-    <a href="{{ route('portal.home') }}" wire:navigate class="text-sm text-emerald-700 hover:underline">
+    <a href="{{ route('portal.home') }}" wire:navigate class="text-sm text-innov-purple hover:underline">
         &larr; Inicio
     </a>
 
-    <h1 class="text-xl font-semibold mt-2">Campos de pensamiento de {{ $child->name }}</h1>
-
-    @php $useStars = $child->isInEarlyCycle(); @endphp
+    <h1 class="text-xl font-extrabold mt-2">Campos de pensamiento de {{ $child->name }}</h1>
 
     @if ($fields->isEmpty())
         <p class="text-sm text-gray-500 mt-4">
@@ -16,19 +14,9 @@
             @foreach ($fields as $entry)
                 <a href="{{ route('parent.child.field.projects', ['child' => $child, 'field' => $entry['thinkingField']]) }}"
                    wire:navigate
-                   class="block bg-white rounded-lg shadow p-4 hover:shadow-md transition-shadow">
-                    @if ($useStars)
-                        <div class="text-sm font-medium text-gray-700 mb-1">{{ $entry['thinkingField']->name }}</div>
-                        <x-progress-stars :percent="$entry['progressPct']" />
-                    @else
-                        <div class="flex items-center justify-between text-sm mb-1">
-                            <span class="font-medium text-gray-700">{{ $entry['thinkingField']->name }}</span>
-                            <span class="text-gray-500">{{ $entry['progressPct'] }}%</span>
-                        </div>
-                        <div class="w-full bg-gray-200 rounded-full h-2.5">
-                            <div class="bg-emerald-500 h-2.5 rounded-full transition-all" style="width: {{ $entry['progressPct'] }}%"></div>
-                        </div>
-                    @endif
+                   class="block rounded-[10px] border border-innov-ink bg-white p-4 hover:bg-innov-bg">
+                    <div class="mb-1 text-sm font-medium">{{ $entry['thinkingField']->name }}</div>
+                    <x-portal.project-progress :student="$child" :percent="$entry['progressPct']" />
                 </a>
             @endforeach
         </div>

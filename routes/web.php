@@ -3,6 +3,8 @@
 use App\Http\Middleware\SandboxPrivateFileResponse;
 use App\Livewire\Parent\ChildEvidenceShow;
 use App\Livewire\Parent\ChildFieldProjects;
+use App\Livewire\Parent\ChildProfile;
+use App\Livewire\Parent\ChildProjects;
 use App\Livewire\Parent\ChildProjectShow;
 use App\Livewire\Parent\ChildThinkingFields;
 use App\Livewire\Shared\Gallery;
@@ -282,6 +284,9 @@ Route::middleware(['auth', 'expire-delivered-session', 'role:student'])->group(f
  * estudiante de arriba.
  */
 Route::middleware(['auth', 'expire-delivered-session', 'role:parent'])->group(function () {
+    Route::get('/hijos/proyectos', ChildProjects::class)->name('parent.projects.index');
+    Route::get('/hijos/perfil', ChildProfile::class)->name('parent.profile');
+
     Route::get('/hijos/{child:uuid}/campos', ChildThinkingFields::class)
         ->name('parent.child.fields');
 
