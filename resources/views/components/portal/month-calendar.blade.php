@@ -9,7 +9,7 @@
     $monthName = $monthStart->copy()->locale('es')->translatedFormat('F');
     $day = $monthStart->copy()->startOfWeek(\Carbon\CarbonInterface::MONDAY);
     $gridEnd = $monthStart->copy()->endOfMonth()->endOfWeek(\Carbon\CarbonInterface::SUNDAY);
-    $nav = 'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[40px] bg-innov-title px-3 py-[9px] text-xs font-extrabold text-white hover:bg-innov-purple sm:min-h-0 sm:px-6 [&_span]:bg-white';
+    $nav = 'inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-[40px] bg-innov-title px-2 py-[9px] sm:gap-2 text-xs font-extrabold text-white hover:bg-innov-purple sm:min-h-0 sm:px-6 [&_span]:bg-white';
     $cell = 'flex h-[52px] min-w-0 flex-col items-start gap-1 rounded-[5px] border border-innov-line p-1 text-left sm:h-[84px] sm:px-[9px] sm:py-2';
 @endphp
 <section class="flex flex-col gap-[17px] rounded-[10px] border border-innov-ink bg-white px-2 py-4 sm:px-[27px] sm:py-[30px]">
