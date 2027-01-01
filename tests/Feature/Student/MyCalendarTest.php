@@ -42,7 +42,7 @@ class MyCalendarTest extends TestCase
 
     public function test_guest_is_redirected_to_login(): void
     {
-        $this->get(route('student.calendar'))->assertRedirect(route('login'));
+        $this->get(route('portal.calendar'))->assertRedirect(route('login'));
     }
 
     public function test_teacher_cannot_access_the_student_calendar(): void
@@ -50,7 +50,7 @@ class MyCalendarTest extends TestCase
         $teacher = User::factory()->create()->assignRole('teacher');
 
         $this->actingAs($teacher)
-            ->get(route('student.calendar'))
+            ->get(route('portal.calendar'))
             ->assertForbidden();
     }
 

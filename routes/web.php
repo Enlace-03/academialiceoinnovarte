@@ -271,7 +271,7 @@ Route::middleware(['auth', 'expire-delivered-session', 'role:student'])->group(f
         ->name('student.evidence.show')
         ->withoutScopedBindings();
     Route::get('/mi-grupo/chat', GroupChat::class)->name('student.chat');
-    Route::get('/calendario', MyCalendar::class)->name('student.calendar');
+    Route::get('/calendario', MyCalendar::class)->name('portal.calendar');
 });
 
 /**

@@ -23,6 +23,12 @@ use App\Modules\Community\Events\ForumPostCreated;
 use App\Modules\Community\Events\ForumPostLiked;
 use App\Modules\Community\Events\ForumPostUnliked;
 use App\Modules\Community\Events\PrivateChatMessageSent;
+use App\Modules\Community\Events\SchoolEventCreated;
+use App\Modules\Community\Events\SchoolEventDeleted;
+use App\Modules\Community\Events\SchoolEventRescheduled;
+use App\Modules\Communication\Listeners\NotifySchoolEventCancelled;
+use App\Modules\Communication\Listeners\NotifySchoolEventParticipants;
+use App\Modules\Communication\Listeners\NotifySchoolEventRescheduled;
 use App\Modules\Community\Models\ChatMessage;
 use App\Modules\Community\Models\ForumPost;
 use App\Modules\Community\Models\ForumThread;
@@ -135,5 +141,8 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(SubmissionRegistered::class, NotifyTeacherOfNewSubmission::class);
         Event::listen(SubmissionEvaluated::class, NotifyStudentOfEvaluation::class);
         Event::listen(PrivateChatMessageSent::class, NotifyPrivateChatParticipants::class);
+        Event::listen(SchoolEventCreated::class, NotifySchoolEventParticipants::class);
+        Event::listen(SchoolEventRescheduled::class, NotifySchoolEventRescheduled::class);
+        Event::listen(SchoolEventDeleted::class, NotifySchoolEventCancelled::class);
     }
 }

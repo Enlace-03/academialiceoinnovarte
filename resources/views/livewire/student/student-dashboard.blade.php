@@ -25,11 +25,11 @@
                 <p class="text-xl font-extrabold">No tienes entregas pendientes</p>
             @endif
         </div>
-        <x-portal.button :href="route('student.calendar')" size="md">Ver calendario</x-portal.button>
+        <x-portal.button :href="route('portal.calendar')" size="md">Ver calendario</x-portal.button>
     </section>
 
     <div class="grid gap-5 md:grid-cols-2">
-        <x-portal.card title="Calendario" icon="calendar" :href="route('student.calendar')">
+        <x-portal.card title="Calendario" icon="calendar" :href="route('portal.calendar')">
             <x-portal.mini-calendar :dates="$monthDates" />
         </x-portal.card>
 

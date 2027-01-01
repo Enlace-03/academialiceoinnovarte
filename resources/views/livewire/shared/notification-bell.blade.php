@@ -16,8 +16,9 @@
                     @php
                         $filters = ['all' => 'Todas', 'unread' => 'No leídas'];
                         if (! auth()->user()->isStaff()) {
-                            $filters += ['forum' => 'Foros', 'chat' => 'Chat', 'dates' => 'Fechas'];
+                            $filters += ['forum' => 'Foros', 'chat' => 'Chat'];
                         }
+                        $filters['dates'] = 'Fechas';
                     @endphp
                     @foreach ($filters as $key => $label)
                         <button type="button" wire:click="setFilter('{{ $key }}')" aria-pressed="{{ $filter === $key ? 'true' : 'false' }}"
@@ -37,6 +38,22 @@
                             @switch($data['type'] ?? null)
                                 @case('submission_deadline_reminder')
                                     Tu entrega de la fase "{{ $data['phase_name'] }}" vence en {{ $data['threshold_days'] }} día(s).
+                                    @break
+                                @case('school_event_created')
+                                    <span class="block font-extrabold">Nuevo evento: {{ $data['title'] }}</span>
+                                    {{ $data['date_label'] }} · {{ $data['time_label'] }}
+                                    @break
+                                @case('school_event_updated')
+                                    <span class="block font-extrabold">Cambió de fecha: {{ $data['title'] }}</span>
+                                    Ahora: {{ $data['date_label'] }} · {{ $data['time_label'] }}
+                                    @break
+                                @case('school_event_cancelled')
+                                    <span class="block font-extrabold">Se canceló: {{ $data['title'] }}</span>
+                                    Era el {{ $data['date_label'] }}
+                                    @break
+                                @case('school_event_reminder')
+                                    <span class="block font-extrabold">Se acerca: {{ $data['title'] }}</span>
+                                    Faltan 2 días · {{ $data['date_label'] }} · {{ $data['time_label'] }}
                                     @break
                                 @case('forum_reply_received')
                                     {{ $data['author_name'] }} respondió a tu publicación en el foro.

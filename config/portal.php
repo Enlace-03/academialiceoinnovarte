@@ -30,7 +30,7 @@ return [
     'menus' => [
         'student' => [
             ['title' => 'Proyectos', 'items' => [
-                ['label' => 'Calendario', 'icon' => 'calendar', 'route' => 'student.calendar'],
+                ['label' => 'Calendario', 'icon' => 'calendar', 'route' => 'portal.calendar'],
                 ['label' => 'Mis proyectos', 'icon' => 'trophy', 'route' => 'student.projects.index', 'active' => ['student.projects.*', 'student.evidence.*', 'student.forum.*']],
             ]],
             ['title' => 'Aula Cocreativa', 'items' => [

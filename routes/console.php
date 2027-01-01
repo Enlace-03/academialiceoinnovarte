@@ -1,5 +1,6 @@
 <?php
 
+use App\Console\Commands\SendSchoolEventRemindersCommand;
 use App\Console\Commands\SendSubmissionDeadlineRemindersCommand;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -13,3 +14,5 @@ Artisan::command('inspire', function () {
 // -- todavía no configurado en cPanel (distinto del cron de queue:work ya
 // confirmado). Ver TODO.md.
 Schedule::command(SendSubmissionDeadlineRemindersCommand::class)->dailyAt('07:00');
+// 07:00 UTC son las 2 a. m. en Colombia: el aviso está al despertar.
+Schedule::command(SendSchoolEventRemindersCommand::class)->dailyAt('07:00');
