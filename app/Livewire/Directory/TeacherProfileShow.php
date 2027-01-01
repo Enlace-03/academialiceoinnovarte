@@ -12,6 +12,7 @@ use App\Modules\Project\Models\Project;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 #[Layout('layouts.portal', ['maxWidth' => 'max-w-[1010px]'])]
@@ -28,6 +29,9 @@ class TeacherProfileShow extends Component
         $this->uuid = $user->uuid;
         $this->teacher();
     }
+
+    #[On('directory-updated')]
+    public function refreshProfile(): void {}
 
     private function teacher(): User
     {

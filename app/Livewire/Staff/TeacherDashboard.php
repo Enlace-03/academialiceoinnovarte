@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Livewire\Staff;
 
+use App\Modules\Identity\Models\DataAuthorization;
 use App\Filament\Academic\Pages\GroupChatModeration;
 use App\Filament\Academic\Pages\PrivateChats;
 use App\Filament\Academic\Resources\Projects\ProjectResource;
@@ -60,6 +61,7 @@ class TeacherDashboard extends Component
             ->take(2);
 
         return view('livewire.staff.dashboard', [
+            'pendingAuthorizations' => $user->hasRole('teacher') && count(DataAuthorization::current($user, $user)) < count(DataAuthorization::TYPES),
             'role' => $this->role,
             'sie' => $director ? LibraryItem::where('slot', 'sie')->first() : null,
             'monthMarks' => app(ResolveMonthEventMarksAction::class)->execute($user, $this->role),

@@ -7,6 +7,10 @@
 
     <x-portal.message-banner :role="$role" />
 
+    @if ($pendingAuthorizations)
+        <a href="{{ route('profile.show') }}#autorizaciones" wire:navigate class="rounded-[10px] border border-innov-orange bg-[#fff6e6] px-4 py-3 font-extrabold">Tienes autorizaciones por responder</a>
+    @endif
+
     <div class="grid items-start gap-5 md:grid-cols-2">
         <x-portal.card title="Calendario escolar" icon="calendar" :href="route('portal.calendar')">
             <x-portal.mini-calendar :marks="$monthMarks" />

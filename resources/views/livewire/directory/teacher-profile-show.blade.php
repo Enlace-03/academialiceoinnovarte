@@ -12,12 +12,19 @@
                 <p class="font-extrabold text-innov-purple">Director de grupo: grado {{ $directed }}</p>
             @endif
             <div class="flex flex-wrap gap-3">
+                @can('updateTeacher', $teacher)
+                    <x-portal.button size="md" x-on:click="$dispatch('teacher-form', { uuid: '{{ $teacher->uuid }}' })" class="max-sm:min-h-11">Editar</x-portal.button>
+                @endcan
                 @if ($canReset)
                     <x-portal.button variant="secondary" size="md" x-on:click="$dispatch('reset-access')" class="max-sm:min-h-11">Restablecer contraseña</x-portal.button>
                 @endif
             </div>
         </div>
     </section>
+
+    @can('updateTeacher', $teacher)
+        <livewire:directory.teacher-form />
+    @endcan
 
     @if ($canReset)
         <livewire:directory.access-reset :subject="$teacher->uuid" :key="'acceso-'.$teacher->id" />

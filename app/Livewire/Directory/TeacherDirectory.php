@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Livewire\Directory;
 
 use App\Models\User;
+use App\Modules\Identity\Actions\DeactivateUserAction;
 use App\Modules\Institution\Support\AcademicYear;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
@@ -21,6 +24,37 @@ class TeacherDirectory extends Component
     public string $q = '';
 
     public int $perPage = self::PER_PAGE;
+
+    #[Locked]
+    public ?string $deleting = null;
+
+    #[On('directory-updated')]
+    public function refreshList(): void {}
+
+    private function deletable(string $uuid): User
+    {
+        $teacher = User::query()->where('uuid', $uuid)->active()->firstOrFail();
+        $this->authorize('deactivateTeacher', $teacher);
+
+        return $teacher;
+    }
+
+    public function askDelete(string $uuid): void
+    {
+        $this->deletable($uuid);
+        $this->deleting = $uuid;
+    }
+
+    public function close(): void
+    {
+        $this->deleting = null;
+    }
+
+    public function delete(): void
+    {
+        app(DeactivateUserAction::class)->execute(auth()->user(), $this->deletable((string) $this->deleting));
+        $this->deleting = null;
+    }
 
     public function mount(): void
     {
@@ -60,6 +94,11 @@ class TeacherDirectory extends Component
             ->limit($this->perPage)
             ->get();
 
-        return view('livewire.directory.teacher-directory', ['teachers' => $teachers, 'total' => $total, 'search' => $search]);
+        return view('livewire.directory.teacher-directory', [
+            'teachers' => $teachers,
+            'total' => $total,
+            'search' => $search,
+            'toDelete' => $this->deleting ? $this->deletable($this->deleting) : null,
+        ]);
     }
 }
