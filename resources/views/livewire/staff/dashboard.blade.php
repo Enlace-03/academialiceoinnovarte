@@ -52,10 +52,7 @@
 
         <x-portal.card title="Grupos" icon="groups" :href="$groupsUrl" :navigate="false">
             @foreach ($cycles as $cycle)
-                <div class="flex items-center justify-between gap-3 rounded-[5px] border px-3 py-1 font-extrabold {{ [1 => 'border-innov-blue bg-innov-blue-soft text-innov-blue-ink', 2 => 'border-innov-orange bg-innov-orange-soft text-innov-orange-strong', 3 => 'border-innov-green bg-innov-green-soft text-innov-green-ink', 4 => 'border-innov-teal bg-innov-teal-soft text-innov-teal-ink'][$cycle->order] ?? 'border-innov-line' }}">
-                    <span>{{ $cycle->name }}</span>
-                    <span class="text-innov-ink">{{ $cycle->schoolGrades->pluck('level')->join(', ') }}</span>
-                </div>
+                <x-portal.cycle-row :cycle="$cycle" :grades="$cycle->schoolGrades->pluck('level')->join(', ')" />
             @endforeach
         </x-portal.card>
 

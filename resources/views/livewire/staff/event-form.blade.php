@@ -96,18 +96,7 @@
                     @endforeach
                 </div>
                 @if ($gradeScope === 'some')
-                    @foreach ($cycles as $cycle)
-                        @php $cycleIds = $cycle->schoolGrades->pluck('id')->map(fn ($id) => (string) $id)->all(); @endphp
-                        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="{{ $cycle->name }}" wire:key="ciclo-{{ $cycle->id }}">
-                            <button type="button" wire:click="toggleCycle({{ $cycle->id }})" aria-pressed="{{ array_diff($cycleIds, $gradeIds) === [] ? 'true' : 'false' }}"
-                                class="min-h-11 w-full cursor-pointer rounded-[40px] border border-innov-muted px-3.5 py-1.5 text-left text-base font-extrabold aria-pressed:border-innov-purple aria-pressed:bg-innov-lilac aria-pressed:text-innov-purple sm:min-h-0 sm:w-36 sm:text-center">{{ $cycle->name }}</button>
-                            @foreach ($cycle->schoolGrades as $grade)
-                                <label class="{{ $pill }}" wire:key="grado-{{ $grade->id }}">
-                                    <input type="checkbox" value="{{ $grade->id }}" wire:model.live="gradeIds" class="sr-only"> {{ $grade->name }}
-                                </label>
-                            @endforeach
-                        </div>
-                    @endforeach
+                    <x-portal.grade-picker :cycles="$cycles" :selected="$gradeIds" />
                 @endif
                 @if ($forTeachers && $gradeScope === 'some')
                     <p class="text-sm font-medium text-innov-muted">Los grados limitan a familias y estudiantes; los docentes reciben todos.</p>
