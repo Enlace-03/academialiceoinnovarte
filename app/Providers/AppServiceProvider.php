@@ -23,11 +23,19 @@ use App\Modules\Community\Events\ForumPostCreated;
 use App\Modules\Community\Events\ForumPostLiked;
 use App\Modules\Community\Events\ForumPostUnliked;
 use App\Modules\Community\Events\PrivateChatMessageSent;
+use App\Modules\Community\Events\SchoolEventCreated;
+use App\Modules\Community\Events\SchoolEventDeleted;
+use App\Modules\Community\Events\SchoolEventRescheduled;
+use App\Modules\Communication\Listeners\NotifySchoolEventCancelled;
+use App\Modules\Communication\Listeners\NotifySchoolEventParticipants;
+use App\Modules\Communication\Listeners\NotifySchoolEventRescheduled;
 use App\Modules\Community\Models\ChatMessage;
 use App\Modules\Community\Models\ForumPost;
 use App\Modules\Community\Models\ForumThread;
 use App\Modules\Community\Models\GalleryPost;
 use App\Modules\Community\Models\PrivateChatThread;
+use App\Modules\Community\Models\SchoolEvent;
+use App\Modules\Community\Policies\SchoolEventPolicy;
 use App\Modules\Community\Policies\ChatMessagePolicy;
 use App\Modules\Community\Policies\ForumPostPolicy;
 use App\Modules\Community\Policies\ForumThreadPolicy;
@@ -98,6 +106,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(ChatMessage::class, ChatMessagePolicy::class);
         Gate::policy(GalleryPost::class, GalleryPostPolicy::class);
         Gate::policy(PrivateChatThread::class, PrivateChatThreadPolicy::class);
+        Gate::policy(SchoolEvent::class, SchoolEventPolicy::class);
         Gate::before(fn ($user, $ability) => $user->hasRole('super_admin') ? true : null);
 
         Project::observe(ProjectObserver::class);
@@ -132,5 +141,8 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(SubmissionRegistered::class, NotifyTeacherOfNewSubmission::class);
         Event::listen(SubmissionEvaluated::class, NotifyStudentOfEvaluation::class);
         Event::listen(PrivateChatMessageSent::class, NotifyPrivateChatParticipants::class);
+        Event::listen(SchoolEventCreated::class, NotifySchoolEventParticipants::class);
+        Event::listen(SchoolEventRescheduled::class, NotifySchoolEventRescheduled::class);
+        Event::listen(SchoolEventDeleted::class, NotifySchoolEventCancelled::class);
     }
 }

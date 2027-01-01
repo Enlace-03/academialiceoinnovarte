@@ -8,6 +8,10 @@
     <x-portal.message-banner :role="$role" />
 
     <div class="grid items-start gap-5 md:grid-cols-2">
+        <x-portal.card title="Calendario escolar" icon="calendar" :href="route('portal.calendar')">
+            <x-portal.mini-calendar :marks="$monthMarks" />
+        </x-portal.card>
+
         @if ($links !== [] && $role === 'teacher')
             <x-portal.card title="Sistema de evaluación" icon="file">
                 <div class="grid gap-2.5 sm:grid-cols-2">

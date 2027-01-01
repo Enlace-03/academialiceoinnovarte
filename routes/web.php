@@ -7,13 +7,13 @@ use App\Livewire\Parent\ChildProfile;
 use App\Livewire\Parent\ChildProjects;
 use App\Livewire\Parent\ChildProjectShow;
 use App\Livewire\Parent\ChildThinkingFields;
+use App\Livewire\Shared\CalendarPage;
 use App\Livewire\Shared\Gallery;
 use App\Livewire\Shared\Login;
 use App\Livewire\Shared\MyProfile;
 use App\Livewire\Shared\PortalHome;
 use App\Livewire\Student\ForumThreadShow;
 use App\Livewire\Student\GroupChat;
-use App\Livewire\Student\MyCalendar;
 use App\Livewire\Student\MyProjects;
 use App\Livewire\Student\ProjectShow;
 use App\Models\User;
@@ -23,6 +23,7 @@ use App\Modules\Assessment\Models\SubmissionAttachment;
 use App\Modules\Community\Models\ChatMessage;
 use App\Modules\Community\Models\ForumPostPhoto;
 use App\Modules\Community\Models\GalleryPhoto;
+use App\Modules\Community\Models\SchoolEvent;
 use App\Modules\Identity\Actions\EndStudentSessionAction;
 use App\Modules\Identity\Actions\GrantStudentSessionAction;
 use App\Modules\Institution\Models\Group;
@@ -164,6 +165,18 @@ Route::get('/entregas/adjuntos/{attachment:uuid}', function (SubmissionAttachmen
     return $disk->response($attachment->file_path);
 })->middleware(['auth', 'expire-delivered-session', SandboxPrivateFileResponse::class])->name('submissions.attachments.show');
 
+/** Foto o documento de un evento del calendario. La foto se muestra; el documento se descarga. */
+Route::get('/calendario/eventos/{event:uuid}/archivo', function (SchoolEvent $event) {
+    Gate::authorize('view', $event);
+    abort_if($event->file_path === null, 404);
+
+    $disk = Storage::disk($event->file_disk);
+
+    return $event->file_type === 'document'
+        ? $disk->download($event->file_path, SafeDownloadName::for($event->original_filename))
+        : $disk->response($event->file_path);
+})->middleware(['auth', 'expire-delivered-session', SandboxPrivateFileResponse::class])->name('events.file');
+
 /**
  * Documento de retroalimentación del docente (EvaluationAttachment), no
  * evidencia del estudiante. Misma forma que la ruta de arriba (UUID, disco
@@ -258,8 +271,12 @@ Route::middleware(['auth', 'expire-delivered-session', 'role:student'])->group(f
         ->name('student.evidence.show')
         ->withoutScopedBindings();
     Route::get('/mi-grupo/chat', GroupChat::class)->name('student.chat');
-    Route::get('/calendario', MyCalendar::class)->name('student.calendar');
 });
+
+/** Calendario escolar de los cuatro roles; el del estudiante incluye sus tareas. */
+Route::get('/calendario', CalendarPage::class)
+    ->middleware(['auth', 'expire-delivered-session', 'role:student|parent|teacher|rector|coordinator'])
+    ->name('portal.calendar');
 
 /**
  * Drill-down del acudiente (campo de pensamiento → proyectos → detalle de

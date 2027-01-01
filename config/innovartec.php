@@ -3,6 +3,9 @@
 // Enlaces públicos del colegio, usados por las pantallas de bienvenida y login.
 // Una red sin 'url' (null) no se muestra: agregar el enlace la activa.
 return [
+    // Zona del colegio para "hoy" en el calendario; la app corre en UTC.
+    'timezone' => 'America/Bogota',
+
     // Video de Misión y visión, relativo a public/. Con null solo se ve la portada.
     'mission_video' => 'videos/mision.mp4',
 

@@ -94,6 +94,10 @@ return [
             // PrivateChatThreadPolicyTest::test_institutional_viewer_with_only_view_all_can_read_but_not_write.
             // NO fusionar private_chats.view.all con ninguna autoridad de escritura
             // en un preset futuro sin revisar esta nota primero.
+            'events.create'     => 'Crear eventos del calendario escolar',
+            'events.update.own' => 'Editar y eliminar eventos propios',
+            'events.update.all' => 'Editar y eliminar cualquier evento',
+
             'private_chats.view.all' => 'Ver cualquier chat privado estudiante-docente (visibilidad institucional)',
             'private_chats.moderate' => 'Ocultar mensajes de chat privado de cualquier proyecto',
         ],
@@ -133,6 +137,7 @@ return [
             'avatar-messages.manage',
             'chat.moderate',
             'gallery.publish', 'gallery.update.all',
+            'events.create', 'events.update.all',
             // Lectura institucional + moderación (protección infantil, Ley 1620) --
             // la escritura real en un chat puntual ya viene dada arriba por
             // projects.update.all, NO por estos dos permisos. Ver la nota junto a
@@ -158,6 +163,7 @@ return [
             'tracking.settings.manage',
             'chat.moderate',
             'gallery.publish', 'gallery.update.all',
+            'events.create', 'events.update.all',
             // Lectura institucional + moderación (protección infantil, Ley 1620) --
             // la escritura real en un chat puntual ya viene dada arriba por
             // projects.update.all, NO por estos dos permisos. Ver la nota junto a
@@ -177,6 +183,7 @@ return [
             'phases.manage', 'resources.manage',
             'rubrics.manage', 'submissions.evaluate', 'observations.write.own',
             'gallery.publish', 'gallery.update.own',
+            'events.create', 'events.update.own',
             // "Cualquier docente" por falta de teacher_assignments real (ver
             // ReportCardPolicy); secretary NO lo tiene a propósito.
             'report_cards.view',
