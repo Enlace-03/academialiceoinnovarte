@@ -5,10 +5,10 @@ Se puede seguir sin leer la conversación que lo originó.
 
 - **Figma:** `fileKey = jaM56T0PktVaiRKUWDVpND`
 - **Índice de las 240 pantallas** (id, rol y entrega): `fase-1-pantallas.md`
-- **Detalle de la primera entrega:** `fase-1-entrega-1.md`
-- **Punto de partida:** `main` en `5686a25` (inicio y login ya fusionados)
+- **Detalle por entrega:** `fase-1-entrega-1.md` (fusionada, PR #3) y `fase-1-entrega-2.md` (lista para implementar)
+- **Punto de partida:** `main` en `abcca0a` (inicio, login y entrega 1 ya fusionados)
 
-Cada entrega es una rama y un PR. Antes de empezar las entregas 2 a 10 hay que escribir su
+Cada entrega es una rama y un PR. Antes de empezar las entregas 3 a 10 hay que escribir su
 detalle (`fase-1-entrega-N.md`) con el mismo formato que la primera.
 
 ## 1. Qué hay en Figma
@@ -100,7 +100,7 @@ Al resolverse una decisión, pasarla a la tabla de arriba con su fecha.
 | Permisos del acudiente | `guardian_authorizations`: estudiante, acudiente, tipo (`imagen`, `informacion`, `datos`, `publicacion`), estado, fecha, quién registró. `DataTreatmentConsent` sigue siendo el registro legal | E5 |
 | Proyectos | En `projects`: `type` (`abp`, `taller`, `catedra`; por defecto `abp`), `school_grade_id` nullable (vacío = todo el ciclo, como hoy), fechas, portada, `rubric_id` | E6 |
 | Actividades | Una actividad de Figma = **una fase + una evidencia esperada**. En `expected_evidences`: `accepted_formats` (JSON) y `due_date` | E6 |
-| Borrador de entrega | Estado `draft` en `submissions`. "Anular entrega" vuelve a `draft` si no está calificada. **Revisar todo lo que cuenta entregas** (avance, pendientes, avisos): un borrador no cuenta | E2 |
+| Borrador de entrega | Estado `draft` en `submissions`. "Anular entrega" vuelve a `draft` si no está calificada. Un borrador no cuenta ni lo ve nadie más: lista de lugares en `fase-1-entrega-2.md`, sección 3.3 | E2 |
 | Rúbricas | En `rubrics`: autor, tipo, ciclo, grado, periodo, orientaciones | E6 |
 | Foros y mesas | En `forum_threads`: `kind` (`proyecto`, `abierto`, `mesa`), `project_id` pasa a nullable, descripción, portada, `closes_at`, audiencia. Reutiliza respuestas, "me gusta", fotos y moderación | E7 |
 | Publicaciones de directivos | `staff_posts`: tipo (`publicacion`, `reunion_virtual`, `reunion_presencial`, `aviso`), fecha, lugar o enlace, cierre. `staff_post_responses`: respuesta, asistencia, leído. Una reunión crea también su evento | E7 |
