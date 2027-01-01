@@ -35,6 +35,7 @@ app/
     ├── Project/            # proyectos ABP, fases, guías, recursos
     ├── Assessment/         # entregas, rúbricas, evaluaciones
     ├── Community/          # foros, chat
+    ├── Library/            # biblioteca digital, documentos oficiales, metas
     ├── Tracking/           # progreso, métricas, learning_events
     ├── Analytics/          # dashboards, KPIs
     ├── Prediction/         # reglas de riesgo, alertas
