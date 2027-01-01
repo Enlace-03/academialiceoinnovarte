@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Modules\Communication\Listeners\NotifyStudentsOfNewProject;
+use App\Modules\Project\Events\ProjectPublished;
 use App\Models\User;
 use App\Modules\Assessment\Events\SubmissionEvaluated;
 use App\Modules\Assessment\Events\SubmissionRegistered;
@@ -128,6 +130,7 @@ class AppServiceProvider extends ServiceProvider
         // Tracking (Hito 4): registro explícito, igual que Policies/Observer
         // arriba -- este proyecto no usa auto-discovery de Listeners (viven
         // bajo app/Modules/, no en app/Listeners).
+        Event::listen(ProjectPublished::class, NotifyStudentsOfNewProject::class);
         Event::listen(SubmissionEvaluated::class, RecordSubmissionEvaluated::class);
         Event::listen(SubmissionRegistered::class, RecordSubmissionRegistered::class);
         Event::listen(SubmissionWithdrawn::class, RecordSubmissionWithdrawn::class);

@@ -26,6 +26,14 @@ class Resource extends Model
         'enlace' => 'Enlace',
     ];
 
+    /** Tipos de los archivos subidos desde el portal (no se eligen en /academia). */
+    public const FILE_TYPES = ['foto' => 'Foto', 'documento' => 'Documento'];
+
+    public function typeLabel(): string
+    {
+        return self::TYPES[$this->type] ?? self::FILE_TYPES[$this->type] ?? $this->type;
+    }
+
     protected static function newFactory(): ResourceFactory
     {
         return ResourceFactory::new();

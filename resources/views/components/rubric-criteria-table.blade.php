@@ -22,10 +22,10 @@
         'logro_destacado' => 'Logro destacado',
     ];
     $levelColorClasses = [
-        'inicio' => 'bg-red-100 text-red-700',
-        'en_proceso' => 'bg-orange-100 text-orange-700',
-        'logro_esperado' => 'bg-amber-100 text-amber-700',
-        'logro_destacado' => 'bg-green-100 text-green-700',
+        'inicio' => 'bg-innov-red-soft text-innov-ink',
+        'en_proceso' => 'bg-innov-blue-soft text-innov-ink',
+        'logro_esperado' => 'bg-innov-orange-soft text-innov-ink',
+        'logro_destacado' => 'bg-innov-green-soft text-innov-ink',
     ];
 @endphp
 

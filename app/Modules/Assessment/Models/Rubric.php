@@ -44,6 +44,16 @@ class Rubric extends Model
             ->exists();
     }
 
+    /** "Ciclo Proyectivo · Grado 1 · Primer periodo"; lo que no esté, se omite. */
+    public function metaLine(): string
+    {
+        return collect([
+            $this->cycle ? 'Ciclo '.$this->cycle->name : null,
+            $this->schoolGrade ? 'Grado '.$this->schoolGrade->level : null,
+            self::PERIODS[$this->semester] ?? null,
+        ])->filter()->implode(' · ');
+    }
+
     public function createdBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by_user_id');

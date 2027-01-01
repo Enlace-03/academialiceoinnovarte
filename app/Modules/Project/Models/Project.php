@@ -69,6 +69,40 @@ class Project extends Model
                 ->orWhere($q->qualifyColumn('school_grade_id'), $grade->id));
     }
 
+    /** Los proyectos que la persona puede editar (y evaluar): todos con .all, si no los suyos. */
+    public function scopeEditableBy(Builder $query, User $user): void
+    {
+        if ($user->hasPermissionTo('projects.update.all')) {
+            return;
+        }
+
+        $query->where($query->qualifyColumn('created_by_user_id'), $user->hasPermissionTo('projects.update.own') ? $user->id : 0);
+    }
+
+    /**
+     * ¿Se puede editar en el formulario del portal sin perder datos? Si no, se
+     * edita en /academia.
+     */
+    public function fitsSimpleForm(): bool
+    {
+        $phases = $this->phases()->with('expectedEvidences')->get();
+        $evidences = $phases->flatMap->expectedEvidences;
+
+        $simple = $evidences->count() >= 1 && $evidences->count() <= 10
+            && $this->rubric_id !== null
+            && $evidences->every(fn ($e) => $e->due_date !== null && $e->rubric_id === $this->rubric_id
+                && $e->alternative_group === null && $e->type !== 'participacion_foro')
+            && $this->thinkingFields()->count() <= 1;
+
+        if (! $simple) {
+            return false;
+        }
+
+        return $this->structure === 'libre'
+            ? $phases->every(fn ($phase) => $phase->expectedEvidences->count() === 1)
+            : $phases->pluck('order')->sort()->values()->all() === array_keys(Phase::INSTITUTIONAL_NAMES);
+    }
+
     public function isClosed(): bool
     {
         return $this->closes_on !== null && $this->closes_on->toDateString() < SchoolClock::today()->toDateString();

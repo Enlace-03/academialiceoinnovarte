@@ -59,6 +59,10 @@
                                     <span class="block font-extrabold">Se acerca el cierre</span>
                                     {{ $data['message'] }}
                                     @break
+                                @case('project_published')
+                                    <span class="block font-extrabold">Proyecto nuevo: {{ $data['title'] }}</span>
+                                    {{ $data['student_name'] ? 'Para '.$data['student_name'] : 'Ya está en Mis proyectos.' }}
+                                    @break
                                 @case('library_item_approved')
                                     <span class="block font-extrabold">Ya está en la biblioteca: {{ $data['title'] }}</span>
                                     @break

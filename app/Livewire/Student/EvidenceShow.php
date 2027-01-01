@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Livewire\Student;
 
+use App\Modules\Assessment\Support\SubmissionSummary;
 use App\Modules\Assessment\Actions\RegisterSubmissionAction;
 use App\Modules\Assessment\Actions\WithdrawSubmissionAction;
 use App\Modules\Assessment\Models\Submission;
@@ -38,7 +39,7 @@ class EvidenceShow extends Component
      */
     private const MAX_DOCUMENT_KB = 10240;
 
-    private const ATTACHMENT_LABELS = ['photo' => 'Foto', 'document' => 'Archivo'];
+    private const ATTACHMENT_LABELS = SubmissionSummary::ATTACHMENT_LABELS;
 
     public Project $project;
 
@@ -377,32 +378,13 @@ class EvidenceShow extends Component
         return $rows;
     }
 
-    /** "1 texto, 2 archivos y 1 link". */
-    private function summaryOf(bool $hasText, array $types): string
-    {
-        $counts = array_count_values($types);
-        $parts = $hasText ? ['1 texto'] : [];
-
-        foreach (['Archivo' => 'archivo', 'Foto' => 'foto', 'Video' => 'video', 'Link' => 'link'] as $type => $word) {
-            if ($n = $counts[$type] ?? 0) {
-                $parts[] = $n.' '.$word.($n === 1 ? '' : 's');
-            }
-        }
-
-        $last = array_pop($parts);
-
-        return $parts === [] ? (string) $last : implode(', ', $parts).' y '.$last;
-    }
-
     public function render()
     {
         $submission = $this->submission();
         $dueDate = ActivityDueDate::forStudent($this->evidence, auth()->id());
 
         $rows = $this->editing ? $this->formRows() : [];
-        $deliveredTypes = $submission?->attachments->map(fn ($a): string => $a->type === 'link'
-            ? ($a->is_youtube ? 'Video' : 'Link')
-            : self::ATTACHMENT_LABELS[$a->type])->all() ?? [];
+        $deliveredTypes = $submission === null ? [] : SubmissionSummary::typesOf($submission);
 
         return view('livewire.student.evidence-show', [
             'submission' => $submission,
@@ -411,8 +393,8 @@ class EvidenceShow extends Component
             'dueDate' => $dueDate,
             'rows' => $rows,
             'canWithdraw' => $submission !== null && app(WithdrawSubmissionAction::class)->allows($submission),
-            'formSummary' => $this->confirming ? $this->summaryOf(trim($this->textContent) !== '', array_column($rows, 'type')) : '',
-            'deliveredSummary' => $this->justDelivered ? $this->summaryOf(filled($submission?->text_content), $deliveredTypes) : '',
+            'formSummary' => $this->confirming ? SubmissionSummary::text(trim($this->textContent) !== '', array_column($rows, 'type')) : '',
+            'deliveredSummary' => $this->justDelivered ? SubmissionSummary::text(filled($submission?->text_content), $deliveredTypes) : '',
         ]);
     }
 }
