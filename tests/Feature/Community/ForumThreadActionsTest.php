@@ -17,6 +17,7 @@ use App\Modules\Project\Models\Project;
 use App\Modules\Shared\Support\SchoolClock;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -31,6 +32,8 @@ class ForumThreadActionsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        Http::fake(['www.youtube.com/oembed*' => Http::response(['title' => 'El ciclo del agua'])]);
 
         $this->seed(RolePermissionSeeder::class);
         Institution::factory()->create();
@@ -66,6 +69,7 @@ class ForumThreadActionsTest extends TestCase
         $this->assertNull($thread->project_id);
         $this->assertSame(2, $thread->attachments()->count());
         $this->assertTrue($thread->attachments()->where('type', 'link')->value('is_youtube'));
+        $this->assertSame('El ciclo del agua', $thread->attachments()->where('is_youtube', true)->value('original_filename'));
         Storage::disk('local')->assertExists($thread->attachments()->where('type', 'cover')->value('file_path'));
     }
 

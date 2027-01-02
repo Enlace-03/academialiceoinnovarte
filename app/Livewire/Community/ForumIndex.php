@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire\Community;
 
 use App\Models\User;
+use App\Modules\Community\Actions\AnswerMeetingAction;
 use App\Modules\Community\Actions\DeleteForumThreadAction;
 use App\Modules\Community\Actions\DeleteStaffPostAction;
 use App\Modules\Community\Models\ForumThread;
@@ -19,7 +20,7 @@ use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
-#[Layout('layouts.portal', ['maxWidth' => 'max-w-[1010px]'])]
+#[Layout('layouts.portal', ['maxWidth' => 'mx-auto max-w-[1440px]'])]
 class ForumIndex extends Component
 {
     private const PER_PAGE = 12;
@@ -91,6 +92,13 @@ class ForumIndex extends Component
     {
         $this->authorize('delete', StaffPost::where('uuid', $uuid)->firstOrFail());
         $this->deletingPostUuid = $uuid;
+    }
+
+    public function answer(string $uuid, string $attendance): void
+    {
+        $post = StaffPost::where('uuid', $uuid)->firstOrFail();
+        $this->authorize('answer', $post);
+        app(AnswerMeetingAction::class)->execute($post, auth()->user(), $attendance);
     }
 
     #[On('staff-post-saved')]

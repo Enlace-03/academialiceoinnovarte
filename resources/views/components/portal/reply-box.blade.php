@@ -10,7 +10,7 @@
             @foreach ($uploads as $index => $file)
                 <li class="flex items-center gap-1 rounded-[40px] bg-innov-lilac px-3 py-1 text-xs font-extrabold">
                     <span class="max-w-40 truncate">{{ $file->getClientOriginalName() }}</span>
-                    <button type="button" wire:click="removeUpload({{ $index }})" aria-label="Quitar archivo" class="cursor-pointer text-base leading-none">&times;</button>
+                    <button type="button" wire:click="discardUpload({{ $index }})" aria-label="Quitar archivo" class="cursor-pointer text-base leading-none">&times;</button>
                 </li>
             @endforeach
         </ul>
@@ -19,12 +19,12 @@
         @error($key) <p class="text-sm font-medium text-innov-red" role="alert">{{ $message }}</p> @enderror
     @endforeach
     <div class="flex items-end gap-2">
-        <label class="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center text-innov-purple has-focus-visible:outline-2" title="Foto o archivo">
+        <label class="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-innov-purple hover:bg-innov-lilac has-focus-visible:outline-2" title="Foto o archivo">
             <x-portal.icon name="image" class="size-5" /><span class="sr-only">Adjuntar foto o archivo</span>
             <input type="file" wire:model="uploads" multiple accept="image/jpeg,image/png,image/webp,.pdf,.docx,.xlsx,.pptx" class="sr-only">
         </label>
         @if ($links)
-            <button type="button" wire:click="$toggle('showLink')" aria-label="Agregar enlace o video" class="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center text-innov-purple">
+            <button type="button" wire:click="$toggle('showLink')" aria-label="Agregar enlace o video" class="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-innov-purple hover:bg-innov-lilac">
                 <x-portal.icon name="link" class="size-5" />
             </button>
         @endif

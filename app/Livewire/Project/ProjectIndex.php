@@ -14,7 +14,7 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /** Proyectos creados: el docente ve los suyos; directivos, todos. */
-#[Layout('layouts.portal', ['maxWidth' => 'max-w-[1010px]'])]
+#[Layout('layouts.portal', ['maxWidth' => 'mx-auto max-w-[1440px]'])]
 class ProjectIndex extends Component
 {
     private const PER_PAGE = 10;

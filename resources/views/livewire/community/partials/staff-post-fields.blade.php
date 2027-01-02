@@ -56,11 +56,11 @@
     @if ($editing)
         <div class="flex flex-col gap-2">
             <span class="{{ $label }}">Portada, foto, archivo o link</span>
-            <label class="text-sm font-medium" for="pub-portada">Imagen de portada (PNG, JPG o WebP)</label>
-            <input id="pub-portada" type="file" wire:model="cover" accept="image/jpeg,image/png,image/webp" class="text-sm">
+            <div class="grid gap-2 sm:grid-cols-2">
+                <x-portal.upload-button id="pub-portada" model="cover" accept="image/jpeg,image/png,image/webp" label="Subir portada" hint="PNG, JPG o WebP" :files="$cover" />
+                <x-portal.upload-button id="pub-archivos" model="files" accept="image/jpeg,image/png,image/webp,.pdf,.docx,.xlsx,.pptx" label="Subir foto o archivo" hint="PDF, Word, Excel o PowerPoint" multiple :files="$files" />
+            </div>
             @error('cover') <p class="{{ $error }}" role="alert">{{ $message }}</p> @enderror
-            <label class="text-sm font-medium" for="pub-archivos">Subir foto o archivo (PDF, Word, Excel, PowerPoint)</label>
-            <input id="pub-archivos" type="file" wire:model="files" multiple accept="image/jpeg,image/png,image/webp,.pdf,.docx,.xlsx,.pptx" class="text-sm">
             @error('files') <p class="{{ $error }}" role="alert">{{ $message }}</p> @enderror
             <input type="url" aria-label="Link" wire:model="link" placeholder="O pega un link" class="{{ $field }}">
             @error('links') <p class="{{ $error }}" role="alert">{{ $message }}</p> @enderror

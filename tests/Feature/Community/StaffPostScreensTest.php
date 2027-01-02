@@ -87,6 +87,18 @@ class StaffPostScreensTest extends TestCase
             ->call('ask', 'cancel')->call('cancelMeeting')->assertSee('Esta reunión se canceló.');
     }
 
+    public function test_the_teacher_confirms_from_the_card_and_only_then_can_join(): void
+    {
+        $post = $this->meeting();
+
+        Livewire::actingAs($this->teacher)->test(ForumIndex::class)->call('showOnly', 'directivos')
+            ->assertSee('Confirmar')->assertDontSee('Unirse')
+            ->call('answer', $post->uuid, 'yes')
+            ->assertSee('Unirse')->assertDontSee('No puedo');
+
+        Livewire::actingAs($this->rector)->test(ForumIndex::class)->call('answer', $post->uuid, 'yes')->assertForbidden();
+    }
+
     public function test_replies_are_posted_hidden_and_attachments_stay_private(): void
     {
         $post = $this->meeting();

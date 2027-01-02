@@ -1,5 +1,5 @@
 {{-- Zoom de 100 a 300 %; con zoom, la imagen se arrastra con la barra de desplazamiento o el ratón. --}}
-@props(['src', 'alt'])
+@props(['src', 'alt', 'tall' => false])
 <div {{ $attributes->class('flex flex-col gap-2 rounded-[10px] border border-innov-ink bg-white p-3') }}
     x-data="{ zoom: 100, drag: null, full: !! document.fullscreenEnabled }">
     <div class="flex flex-wrap items-center justify-end gap-2">
@@ -10,7 +10,7 @@
             <img src="{{ asset('images/innovartec/video-pantalla-completa.svg') }}" alt="" class="h-5">
         </button>
     </div>
-    <div x-ref="stage" tabindex="0" aria-label="Imagen ampliable" class="flex h-[560px] max-h-[70vh] overflow-auto rounded-[10px] bg-[#e6e0ec]"
+    <div x-ref="stage" tabindex="0" aria-label="Imagen ampliable" class="flex {{ $tall ? 'h-[calc(100vh-240px)] min-h-[240px]' : 'h-[560px] max-h-[70vh]' }} overflow-auto rounded-[10px] bg-[#e6e0ec]"
         x-bind:class="zoom > 100 && 'cursor-grab'"
         x-on:pointerdown="if (zoom > 100 && $event.pointerType === 'mouse') drag = { x: $event.clientX + $el.scrollLeft, y: $event.clientY + $el.scrollTop }"
         x-on:pointermove="if (drag) { $event.preventDefault(); $el.scrollLeft = drag.x - $event.clientX; $el.scrollTop = drag.y - $event.clientY }"

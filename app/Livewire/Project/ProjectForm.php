@@ -24,7 +24,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 
 /** Crear y editar un proyecto. Las reglas viven en las Actions; aquí, solo el estado. */
-#[Layout('layouts.portal', ['maxWidth' => 'max-w-[1010px]'])]
+#[Layout('layouts.portal', ['maxWidth' => 'mx-auto max-w-[1440px]'])]
 class ProjectForm extends Component
 {
     use WithFileUploads;

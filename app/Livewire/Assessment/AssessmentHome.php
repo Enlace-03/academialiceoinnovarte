@@ -14,7 +14,7 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /** "Sistema de evaluación": accesos y rúbricas recientes. */
-#[Layout('layouts.portal', ['maxWidth' => 'max-w-[1010px]'])]
+#[Layout('layouts.portal', ['maxWidth' => 'mx-auto max-w-[1440px]'])]
 class AssessmentHome extends Component
 {
     use DeletesRubrics, QueriesRubrics;

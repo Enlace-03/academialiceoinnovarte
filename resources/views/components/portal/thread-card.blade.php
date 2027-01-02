@@ -30,7 +30,7 @@
         <div class="flex items-center gap-2">
             @if ($external)
                 <x-portal.button :href="$external" :navigate="false" target="_blank" rel="noopener noreferrer" class="max-sm:min-h-11">{{ $action }}</x-portal.button>
-            @else
+            @elseif ($action)
                 <x-portal.button :href="$url" class="max-sm:min-h-11">{{ $action }}</x-portal.button>
             @endif
             {{ $slot }}

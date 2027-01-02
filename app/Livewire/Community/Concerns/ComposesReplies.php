@@ -35,7 +35,7 @@ trait ComposesReplies
         $this->replyContent = '';
     }
 
-    public function removeUpload(int $index): void
+    public function discardUpload(int $index): void
     {
         unset($this->uploads[$index]);
         $this->uploads = array_values($this->uploads);

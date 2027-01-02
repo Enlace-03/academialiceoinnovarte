@@ -66,6 +66,6 @@ class CycleResources extends Component
             ]),
             'toDelete' => $this->itemToDelete(),
             'official' => $this->official,
-        ])->layout('layouts.portal', ['maxWidth' => 'max-w-[1010px]']);
+        ])->layout('layouts.portal', ['maxWidth' => 'mx-auto max-w-[1440px]']);
     }
 }

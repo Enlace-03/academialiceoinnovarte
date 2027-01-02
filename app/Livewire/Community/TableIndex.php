@@ -16,7 +16,7 @@ use Livewire\Component;
  * Mesas interactivas. El estudiante ve la lista; el personal, la lista con la
  * primera mesa abierta al lado (en móvil, solo la lista).
  */
-#[Layout('layouts.portal', ['maxWidth' => 'max-w-[1010px]'])]
+#[Layout('layouts.portal', ['maxWidth' => 'mx-auto max-w-[1440px]'])]
 class TableIndex extends Component
 {
     private const PER_PAGE = 12;

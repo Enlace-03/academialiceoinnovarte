@@ -19,7 +19,7 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /** Entregas de un proyecto, actividad por actividad, y registrar las hechas en clase. */
-#[Layout('layouts.portal', ['maxWidth' => 'max-w-[1010px]'])]
+#[Layout('layouts.portal', ['maxWidth' => 'mx-auto max-w-[1440px]'])]
 class ProjectSubmissions extends Component
 {
     #[Locked]

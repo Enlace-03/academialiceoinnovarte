@@ -49,7 +49,11 @@ final class StoreCommunityAttachmentsAction
 
             if ($item['type'] === 'link') {
                 $url = trim($item['url']);
-                CommunityAttachment::create($attributes + ['url' => $url, 'is_youtube' => YoutubeUrlDetector::detect($url)['isYoutube']]);
+                $youtube = YoutubeUrlDetector::detect($url)['isYoutube'];
+                // En un link de YouTube, original_filename guarda el título del video.
+                $title = $youtube ? app(FetchYoutubeTitleAction::class)->execute($url) : null;
+
+                CommunityAttachment::create($attributes + ['url' => $url, 'is_youtube' => $youtube, 'original_filename' => $title]);
 
                 continue;
             }

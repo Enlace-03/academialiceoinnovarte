@@ -28,6 +28,6 @@ class ReviewQueue extends Component
         return view('livewire.library.review-queue', [
             'types' => LibraryPalette::TYPES,
             'items' => LibraryItem::with('createdBy.schoolGrade')->where('status', LibraryItem::IN_REVIEW)->oldest()->oldest('id')->get(),
-        ])->layout('layouts.portal', ['maxWidth' => 'max-w-[1010px]']);
+        ])->layout('layouts.portal', ['maxWidth' => 'mx-auto max-w-[1440px]']);
     }
 }

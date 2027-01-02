@@ -157,6 +157,19 @@ class ForumScreensTest extends TestCase
         $this->assertSame(1, $post->attachments()->count());
     }
 
+    public function test_a_chosen_file_can_be_removed_before_sending(): void
+    {
+        $thread = $this->forum();
+
+        Livewire::actingAs($this->student)->test(ForumShow::class, ['thread' => $thread])
+            ->set('uploads', [UploadedFile::fake()->image('foto.jpg', 100, 100)])
+            ->call('discardUpload', 0)
+            ->assertSet('uploads', []);
+
+        // "removeUpload" es un nombre reservado de $wire: el botón no puede llamarlo.
+        $this->assertStringNotContainsString('removeUpload(', file_get_contents(resource_path('views/components/portal/reply-box.blade.php')));
+    }
+
     public function test_attachments_follow_the_thread_permissions_and_disappear_when_deleted(): void
     {
         $thread = $this->forum();

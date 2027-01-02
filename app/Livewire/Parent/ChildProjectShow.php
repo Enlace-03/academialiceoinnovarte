@@ -41,7 +41,7 @@ use Livewire\Component;
  * (confirmado explícitamente por reflection en
  * ChildProjectShowTest::test_component_has_no_writable_public_methods()).
  */
-#[Layout('layouts.portal', ['maxWidth' => 'max-w-[1010px]'])]
+#[Layout('layouts.portal', ['maxWidth' => 'mx-auto max-w-[1440px]'])]
 class ChildProjectShow extends Component
 {
     public User $child;

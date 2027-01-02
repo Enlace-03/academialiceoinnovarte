@@ -76,7 +76,7 @@
                         {{ $closed && $post->cancelled_at === null ? 'Cerró: ' : 'Participan hasta: ' }}{{ ($post->closed_at ?? $post->closes_on)->locale('es')->translatedFormat('j \d\e F') }}
                     </span>
                     <div class="flex flex-wrap gap-2">
-                        @if ($meeting && $post->meeting_url && ! $closed)
+                        @if ($meeting && $post->meeting_url && ! $closed && ($manages || $attendance === 'yes'))
                             <x-portal.button :href="$post->meeting_url" :navigate="false" target="_blank" rel="noopener noreferrer" class="max-sm:min-h-11">Unirse</x-portal.button>
                         @endif
                         @can('update', $post)

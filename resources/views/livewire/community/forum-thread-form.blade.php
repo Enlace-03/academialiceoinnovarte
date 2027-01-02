@@ -98,11 +98,11 @@
 
             <div class="flex flex-col gap-2">
                 <span class="{{ $label }}">Portada, foto, archivo o link</span>
-                <label class="text-sm font-medium" for="hilo-portada">Imagen de portada (PNG, JPG o WebP)</label>
-                <input id="hilo-portada" type="file" wire:model="cover" accept="image/jpeg,image/png,image/webp" class="text-sm">
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <x-portal.upload-button id="hilo-portada" model="cover" accept="image/jpeg,image/png,image/webp" label="Subir portada" hint="PNG, JPG o WebP" :files="$cover" />
+                    <x-portal.upload-button id="hilo-archivos" model="files" accept="image/jpeg,image/png,image/webp,.pdf,.docx,.xlsx,.pptx" label="Subir foto o archivo" hint="PDF, Word, Excel o PowerPoint" multiple :files="$files" />
+                </div>
                 @error('cover') <p class="{{ $error }}" role="alert">{{ $message }}</p> @enderror
-                <label class="text-sm font-medium" for="hilo-archivos">Subir foto o archivo (PDF, Word, Excel, PowerPoint)</label>
-                <input id="hilo-archivos" type="file" wire:model="files" multiple accept="image/jpeg,image/png,image/webp,.pdf,.docx,.xlsx,.pptx" class="text-sm">
                 @error('files') <p class="{{ $error }}" role="alert">{{ $message }}</p> @enderror
                 <label class="sr-only" for="hilo-link">Link</label>
                 <input id="hilo-link" type="url" wire:model="link" placeholder="O pega un link" class="{{ $field }}">
