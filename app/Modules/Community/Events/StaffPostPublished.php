@@ -12,6 +12,17 @@ final class StaffPostPublished
 {
     use Dispatchable;
 
-    /** @param  array<int, int>|null  $onlyUserIds  Solo quienes entraron al cambiar destinatarios. */
-    public function __construct(public readonly StaffPost $post, public readonly User $actor, public readonly ?array $onlyUserIds = null) {}
+    /**
+     * Solo quienes entraron al cambiar destinatarios. Con valor por defecto para
+     * que los trabajos encolados antes de existir esta propiedad no fallen.
+     *
+     * @var array<int, int>|null
+     */
+    public ?array $onlyUserIds = null;
+
+    /** @param  array<int, int>|null  $onlyUserIds */
+    public function __construct(public readonly StaffPost $post, public readonly User $actor, ?array $onlyUserIds = null)
+    {
+        $this->onlyUserIds = $onlyUserIds;
+    }
 }
