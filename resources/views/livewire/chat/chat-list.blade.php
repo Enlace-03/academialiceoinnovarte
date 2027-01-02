@@ -23,12 +23,12 @@
                 $unread = $active ? 0 : $item['unread'];
             @endphp
             <li wire:key="chat-{{ $item['type'] }}-{{ $item['key'] }}">
-                <a href="{{ route('portal.chat.show', [$item['type'], $item['key']]) }}" wire:navigate @if ($active) aria-current="page" @endif
+                <a href="{{ $item['url'] ?? route('portal.chat.show', [$item['type'], $item['key']]) }}" wire:navigate @if ($active) aria-current="page" @endif
                     class="flex items-center gap-3 border-b border-innov-line px-3 py-3 hover:bg-innov-lilac aria-[current=page]:bg-innov-lilac">
                     @if ($item['person'])
                         <x-portal.avatar :user="$item['person']" class="size-11 text-lg" />
                     @else
-                        <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-innov-purple text-white"><x-portal.icon name="groups" class="size-6" /></span>
+                        <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-innov-purple text-white"><x-portal.icon :name="$item['type'] === 'anuncio' ? 'megaphone' : 'groups'" class="size-6" /></span>
                     @endif
                     <span class="min-w-0 flex-1">
                         <span class="flex items-baseline justify-between gap-2">

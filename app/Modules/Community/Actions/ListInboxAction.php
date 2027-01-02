@@ -9,9 +9,11 @@ use App\Modules\Community\Models\ChatMessage;
 use App\Modules\Community\Models\DirectConversation;
 use App\Modules\Community\Models\PrivateChatMessage;
 use App\Modules\Community\Models\PrivateChatThread;
+use App\Modules\Community\Models\StaffPost;
 use App\Modules\Community\Support\ContactDirectory;
 use App\Modules\Community\Support\GroupChats;
 use App\Modules\Community\Support\PersonLabel;
+use App\Modules\Community\Support\StaffPostAudience;
 use App\Modules\Identity\Models\TeacherGradeAssignment;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -34,7 +36,9 @@ final class ListInboxAction
 
     public function execute(User $user, string $filter = '', string $search = ''): Collection
     {
-        $rows = $this->direct($user)->concat($this->projects($user))->concat($this->rooms($user));
+        $rows = $filter === 'anuncios' && $user->checkPermissionTo('staff_posts.manage')
+            ? $this->notices()
+            : $this->direct($user)->concat($this->projects($user))->concat($this->rooms($user));
 
         $kind = ['estudiantes' => 'student', 'acudientes' => 'parent', 'familias' => 'parent', 'grupos' => 'group', 'directivos' => 'director', 'docentes' => 'teacher'][$filter] ?? null;
         $needle = mb_strtolower(trim($search));
@@ -44,6 +48,25 @@ final class ListInboxAction
             ->when($needle !== '', fn (Collection $all) => $all->filter(fn (array $row) => str_contains(mb_strtolower($row['name']), $needle)))
             ->sortByDesc(fn (array $row) => [$row['pinned'], $row['at']?->getTimestamp() ?? 0])
             ->values();
+    }
+
+    /** Los avisos publicados; cada uno abre su detalle de siempre. */
+    private function notices(): Collection
+    {
+        return StaffPost::query()->where('type', 'aviso')->latest('id')->limit(200)->get()
+            ->map(fn (StaffPost $post): array => [
+                'type' => 'anuncio',
+                'key' => $post->uuid,
+                'url' => route('portal.staff-posts.show', $post),
+                'name' => $post->title,
+                'detail' => 'Para: '.StaffPostAudience::label($post),
+                'preview' => $post->message,
+                'at' => $post->created_at,
+                'unread' => 0,
+                'pinned' => 0,
+                'person' => null,
+                'kinds' => [],
+            ]);
     }
 
     public function unreadTotal(User $user): int

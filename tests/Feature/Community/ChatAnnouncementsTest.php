@@ -38,6 +38,9 @@ class ChatAnnouncementsTest extends TestCase
 
         $this->assertSame(1, StaffPost::count());
 
+        $notices = app(\App\Modules\Community\Actions\ListInboxAction::class)->execute($rector, 'anuncios');
+        $this->assertSame(['Cambio de horario'], $notices->pluck('name')->all());
+
         Livewire::actingAs($teacher)->test(ChatPage::class, ['type' => 'persona', 'key' => $chat->uuid])
             ->assertSee('Cambio de horario')->assertDontSee('Enviar anuncio')
             ->call('openPost', 'aviso')->assertForbidden();

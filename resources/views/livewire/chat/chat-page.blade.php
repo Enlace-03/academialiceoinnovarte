@@ -3,9 +3,9 @@
 
     <livewire:chat.new-chat :con="$with" />
 
-    <div class="grid h-[calc(100dvh-11.5rem)] min-h-[26rem] overflow-hidden rounded-[14px] border border-innov-line bg-white lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)]">
+    <div class="grid h-[calc(100dvh-13.5rem)] min-h-[26rem] grid-cols-[minmax(0,1fr)] overflow-hidden rounded-[14px] border border-innov-line bg-white lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)]">
         {{-- En celular se ve la lista o la conversación, nunca las dos. --}}
-        <aside @class(['min-h-0 lg:block lg:border-r lg:border-innov-line', 'hidden' => $open !== null])>
+        <aside @class(['min-h-0 min-w-0 lg:block lg:border-r lg:border-innov-line', 'hidden' => $open !== null])>
             <livewire:chat.chat-list :active-type="$type" :active-key="$key" />
         </aside>
 
