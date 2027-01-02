@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /** Conversación entre dos personas. Quién puede hablar con quién: ContactDirectory. */
 #[Fillable(['user_one_id', 'user_two_id', 'last_message_at'])]
@@ -41,6 +42,12 @@ class DirectConversation extends Model
     public function messages(): HasMany
     {
         return $this->hasMany(DirectMessage::class);
+    }
+
+    /** El último mensaje visible, para la lista. */
+    public function lastMessage(): HasOne
+    {
+        return $this->hasOne(DirectMessage::class)->ofMany(['id' => 'max'], fn (Builder $q) => $q->where('is_hidden', false));
     }
 
     public function scopeOf(Builder $query, User $user): void

@@ -6,6 +6,7 @@ namespace App\Modules\Community\Actions;
 
 use App\Models\User;
 use App\Modules\Community\Models\ChatMessage;
+use App\Modules\Community\Models\DirectMessage;
 use App\Modules\Community\Models\ForumPost;
 use App\Modules\Community\Models\ForumThread;
 use App\Modules\Community\Models\PrivateChatMessage;
@@ -21,7 +22,7 @@ use App\Modules\Community\Models\StaffPostReply;
  */
 final class HideCommunityContentAction
 {
-    public function execute(ForumThread|ForumPost|StaffPostReply|ChatMessage|PrivateChatMessage $content, User $moderator): void
+    public function execute(ForumThread|ForumPost|StaffPostReply|ChatMessage|PrivateChatMessage|DirectMessage $content, User $moderator): void
     {
         $content->update([
             'is_hidden' => true,
