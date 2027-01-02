@@ -45,7 +45,8 @@ class ObservationResource extends Resource
      */
     public static function getEloquentQuery(): Builder
     {
-        $query = parent::getEloquentQuery();
+        // Solo las internas: las enviadas viven en la Agenda estudiantil.
+        $query = parent::getEloquentQuery()->whereNull('shared_at');
         $user = auth()->user();
 
         if ($user !== null

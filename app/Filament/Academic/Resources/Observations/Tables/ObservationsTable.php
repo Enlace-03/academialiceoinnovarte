@@ -2,7 +2,6 @@
 
 namespace App\Filament\Academic\Resources\Observations\Tables;
 
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -27,10 +26,6 @@ class ObservationsTable
                 TextColumn::make('content')
                     ->label('Observación')
                     ->limit(50),
-
-                IconColumn::make('visible_to_parents')
-                    ->label('Visible al acudiente')
-                    ->boolean(),
 
                 TextColumn::make('created_at')
                     ->label('Fecha')
