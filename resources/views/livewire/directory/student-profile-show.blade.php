@@ -17,7 +17,12 @@
                 @if (app(\App\Modules\Community\Support\ContactDirectory::class)->canTalk(auth()->user(), $student))
                     <x-portal.button size="md" :href="route('portal.chat', ['con' => $student->uuid])" class="max-sm:min-h-11">Escribir</x-portal.button>
                 @endif
-                @can('updateStudent', $student)
+                @can('send', [\App\Modules\Assessment\Models\Observation::class, $student])
+                    <x-portal.button variant="secondary" size="md" :href="route('portal.agenda', ['nueva' => $student->uuid])" class="max-sm:min-h-11">Nueva nota</x-portal.button>
+                @endcan
+                @can('viewAny', \App\Modules\Assessment\Models\Observation::class)
+                    <x-portal.button variant="secondary" size="md" :href="route('portal.agenda', ['estudiante' => $student->uuid])" class="max-sm:min-h-11">Ver agenda</x-portal.button>
+                @endcan
                     <x-portal.button size="md" x-on:click="$dispatch('student-form', { uuid: '{{ $student->uuid }}' })" class="max-sm:min-h-11">Editar</x-portal.button>
                 @endcan
                 @can('deactivateStudent', $student)
