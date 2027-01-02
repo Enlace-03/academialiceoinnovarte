@@ -6,6 +6,8 @@ namespace App\Modules\Community\Policies;
 
 use App\Models\User;
 use App\Modules\Community\Models\ChatMessage;
+use App\Modules\Community\Support\GroupChats;
+use App\Modules\Institution\Models\SchoolGrade;
 use App\Modules\Institution\Models\Group;
 
 /**
@@ -29,7 +31,24 @@ class ChatMessagePolicy
             return true;
         }
 
-        return ! $message->is_hidden && $user->group_id === $message->group_id;
+        if ($message->is_hidden) {
+            return false;
+        }
+
+        // Comparar solo valores no nulos: un estudiante sin grupo no debe ver los de un grado.
+        return ($message->group_id !== null && $user->group_id === $message->group_id)
+            || ($message->school_grade_id !== null && $user->school_grade_id === $message->school_grade_id);
+    }
+
+    /** Leer y escribir en /chat. create() queda como está: lo usa "Entregar sesión" (TODO.md #15). */
+    public function readRoom(User $user, Group|SchoolGrade $room): bool
+    {
+        return GroupChats::canRead($user, $room);
+    }
+
+    public function participate(User $user, Group|SchoolGrade $room): bool
+    {
+        return GroupChats::canWrite($user, $room);
     }
 
     public function create(User $user, Group $group): bool

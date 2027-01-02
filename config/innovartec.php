@@ -24,4 +24,10 @@ return [
         ['label' => 'TikTok', 'icon' => 'social-tiktok.svg', 'url' => null],
         ['label' => 'Sitio web', 'icon' => 'social-web.svg', 'url' => 'https://liceoinnovarte.edu.co'],
     ],
+    // Chats de grupo activos: 'cycle' (por ciclo) y 'grade' (por grado). Quitar uno no borra sus mensajes.
+    'chat_groups' => ['cycle', 'grade'],
+
+    // Lo escrito antes de esta fecha (UTC) cuenta como leído.
+    'chat_unread_since' => '2027-01-02 00:00:00',
+
 ];

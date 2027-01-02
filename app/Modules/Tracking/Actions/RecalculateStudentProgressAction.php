@@ -15,6 +15,7 @@ use App\Modules\Project\Models\Project;
 use App\Modules\Tracking\Models\PerformanceSnapshot;
 use App\Modules\Tracking\Models\StudentMetric;
 use App\Modules\Tracking\Models\StudentProgress;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 
 /**
@@ -130,15 +131,7 @@ final class RecalculateStudentProgressAction
 
     private function chatParticipations(User $student): int
     {
-        if ($student->group_id === null) {
-            return 0;
-        }
-
-        return ChatMessage::query()
-            ->where('user_id', $student->id)
-            ->where('group_id', $student->group_id)
-            ->where('is_hidden', false)
-            ->count();
+        return $this->ownRoomMessages($student)?->where('is_hidden', false)->count() ?? 0;
     }
 
     /**
@@ -261,15 +254,30 @@ final class RecalculateStudentProgressAction
 
     private function lastChatMessageAt(User $student): ?Carbon
     {
-        if ($student->group_id === null) {
+        $max = $this->ownRoomMessages($student)?->max('created_at');
+
+        return $max !== null ? Carbon::parse($max) : null;
+    }
+
+    /** Sus mensajes en el chat de su ciclo y en el de su grado; null si no tiene ninguno. */
+    private function ownRoomMessages(User $student): ?Builder
+    {
+        if ($student->group_id === null && $student->school_grade_id === null) {
             return null;
         }
 
-        $max = ChatMessage::query()
+        return ChatMessage::query()
             ->where('user_id', $student->id)
-            ->where('group_id', $student->group_id)
-            ->max('created_at');
+            ->where(function (Builder $rooms) use ($student): void {
+                $rooms->whereRaw('1 = 0');
 
-        return $max !== null ? Carbon::parse($max) : null;
+                if ($student->group_id !== null) {
+                    $rooms->orWhere('group_id', $student->group_id);
+                }
+
+                if ($student->school_grade_id !== null) {
+                    $rooms->orWhere('school_grade_id', $student->school_grade_id);
+                }
+            });
     }
 }
