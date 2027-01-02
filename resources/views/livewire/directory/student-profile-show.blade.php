@@ -23,6 +23,7 @@
                 @can('viewAny', \App\Modules\Assessment\Models\Observation::class)
                     <x-portal.button variant="secondary" size="md" :href="route('portal.agenda', ['estudiante' => $student->uuid])" class="max-sm:min-h-11">Ver agenda</x-portal.button>
                 @endcan
+                @can('updateStudent', $student)
                     <x-portal.button size="md" x-on:click="$dispatch('student-form', { uuid: '{{ $student->uuid }}' })" class="max-sm:min-h-11">Editar</x-portal.button>
                 @endcan
                 @can('deactivateStudent', $student)

@@ -339,10 +339,11 @@ class AgendaTest extends TestCase
         $this->send();
 
         foreach ([$this->teacher, $this->rector, $this->student, $this->parent] as $user) {
-            $this->actingAs($user)->get('/')->assertSee('Agenda estudiantil');
+            $this->actingAs($user)->get('/')->assertOk()->assertSee('Agenda estudiantil');
         }
 
-        $this->actingAs($this->parent)->get('/')->assertSee('Tienes una nota pendiente en la agenda');
-        $this->actingAs($this->teacher)->get(route('portal.students.show', $this->student))->assertSee('Nueva nota');
+        $this->actingAs($this->parent)->get('/')->assertOk()->assertSee('Tienes una nota pendiente en la agenda');
+        $this->actingAs($this->teacher)->get(route('portal.students.show', $this->student))->assertOk()->assertSee('Nueva nota');
+        $this->actingAs($this->rector)->get(route('portal.students.show', $this->student))->assertOk()->assertSee('Editar')->assertSee('Ver agenda');
     }
 }
