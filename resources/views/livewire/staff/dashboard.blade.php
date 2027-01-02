@@ -85,17 +85,7 @@
             @endif
         </x-portal.card>
 
-        <x-portal.card title="Chat" icon="chat" :href="$chatUrl" :navigate="false">
-            @forelse ($chats as $chat)
-                @php $url = $projectUrl($chat->project_id); @endphp
-                <a @if ($url) href="{{ $url }}" @endif class="block min-w-0 rounded-lg hover:bg-innov-bg">
-                    <span class="block font-extrabold">{{ $chat->student?->name ?? $chat->team?->name }} · {{ $chat->project->title }}</span>
-                    <span class="block truncate text-sm font-medium">{{ $chat->messages->where('is_hidden', false)->last()?->content }}</span>
-                </a>
-            @empty
-                <x-portal.empty-state>No hay conversaciones para mostrar.</x-portal.empty-state>
-            @endforelse
-        </x-portal.card>
+        @include('livewire.chat.partials.recent', ['title' => 'Chat'])
     </div>
 
     @if ($role === 'teacher')

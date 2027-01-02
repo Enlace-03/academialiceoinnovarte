@@ -14,6 +14,9 @@
                 <p class="font-extrabold text-innov-purple">Director de grupo: {{ $director->name }}</p>
             @endif
             <div class="flex flex-wrap gap-3">
+                @if (app(\App\Modules\Community\Support\ContactDirectory::class)->canTalk(auth()->user(), $student))
+                    <x-portal.button size="md" :href="route('portal.chat', ['con' => $student->uuid])" class="max-sm:min-h-11">Escribir</x-portal.button>
+                @endif
                 @can('updateStudent', $student)
                     <x-portal.button size="md" x-on:click="$dispatch('student-form', { uuid: '{{ $student->uuid }}' })" class="max-sm:min-h-11">Editar</x-portal.button>
                 @endcan

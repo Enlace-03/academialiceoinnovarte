@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Livewire\Parent;
 
+use App\Modules\Community\Actions\ListInboxAction;
 use App\Livewire\Parent\Concerns\SelectsChild;
 use App\Modules\Community\Actions\ResolveMonthEventMarksAction;
 use App\Modules\Community\Models\StaffPost;
@@ -33,6 +34,7 @@ class ParentDashboard extends Component
             'children' => $children,
             'child' => $child,
             'upcoming' => $upcoming,
+            'chats' => app(ListInboxAction::class)->execute(auth()->user())->take(3),
             'publications' => StaffPost::query()->visibleTo(auth()->user())->latest()->orderByDesc('id')->limit(2)->get(),
             'monthMarks' => app(ResolveMonthEventMarksAction::class)->execute(auth()->user(), 'parent'),
             'projects' => Project::query()

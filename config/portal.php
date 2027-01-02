@@ -1,7 +1,5 @@
 <?php
 
-use App\Filament\Academic\Pages\GroupChatModeration;
-use App\Filament\Academic\Pages\PrivateChats;
 
 /*
  * Menú lateral y mensajes de escritorio por rol (Figma, fase 1).
@@ -29,11 +27,8 @@ $institution = ['title' => 'Institución', 'items' => [
 ]];
 $forums = ['label' => 'Foros', 'icon' => 'forum', 'route' => 'portal.forums', 'active' => ['portal.forums*', 'portal.staff-posts*']];
 $tables = ['label' => 'Mesas interactivas', 'icon' => 'groups', 'route' => 'portal.tables', 'active' => ['portal.tables*']];
-$chatItems = [
-    ['label' => 'Chat de grupo', 'icon' => 'chat', 'resource' => GroupChatModeration::class],
-    ['label' => 'Chats privados', 'icon' => 'send', 'resource' => PrivateChats::class],
-];
-$chats = fn (array $before): array => ['title' => 'Aula Cocreativa', 'items' => [...$before, ...$chatItems]];
+$chat = ['label' => 'Chat', 'icon' => 'chat', 'route' => 'portal.chat', 'active' => ['portal.chat*']];
+$chats = fn (array $before): array => ['title' => 'Aula Cocreativa', 'items' => [...$before, $chat]];
 $documents = ['title' => 'Documentos', 'items' => [
     $document('Institucionales', 'file', 'institucionales'),
     $document('Pedagógicos', 'book', 'pedagogicos'),
@@ -54,7 +49,7 @@ return [
             ]],
             ['title' => 'Aula Cocreativa', 'items' => [
                 $forums,
-                ['label' => 'Chat', 'icon' => 'chat', 'route' => 'student.chat'],
+                $chat,
                 $tables,
                 $gallery,
             ]],
@@ -63,6 +58,7 @@ return [
         'parent' => [
             ['title' => null, 'items' => [
                 ['label' => 'Calendario', 'icon' => 'calendar', 'route' => 'portal.calendar'],
+                ['label' => 'Mensajes', 'icon' => 'chat', 'route' => 'portal.chat', 'active' => ['portal.chat*']],
                 $forums,
                 ['label' => 'Perfil del estudiante', 'icon' => 'user', 'route' => 'parent.profile'],
                 ['label' => 'Proyectos', 'icon' => 'trophy', 'route' => 'parent.projects.index', 'active' => ['parent.projects.*', 'parent.child.*']],

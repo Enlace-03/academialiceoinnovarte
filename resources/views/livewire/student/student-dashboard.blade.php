@@ -78,22 +78,6 @@
             @endforelse
         </x-portal.card>
 
-        <x-portal.card title="Chat" icon="chat" :href="route('student.chat')">
-            @if ($groupMessage)
-                <a href="{{ route('student.chat') }}" wire:navigate class="block rounded-lg hover:bg-innov-bg">
-                    <span class="block font-extrabold">Chat de mi grupo</span>
-                    <span class="block truncate text-sm font-medium">{{ $groupMessage->user->name }}: {{ $groupMessage->content }}</span>
-                </a>
-            @endif
-            @foreach ($privateThreads as $thread)
-                <a href="{{ route('student.projects.show', $thread->project->uuid) }}#chat-individual" class="block rounded-lg hover:bg-innov-bg">
-                    <span class="block font-extrabold">Chat de {{ $thread->project->title }}</span>
-                    <span class="block truncate text-sm font-medium">{{ $thread->messages->where('is_hidden', false)->last()?->content ?? 'Sin mensajes todavía' }}</span>
-                </a>
-            @endforeach
-            @if (! $groupMessage && $privateThreads->isEmpty())
-                <x-portal.empty-state>Todavía no hay mensajes.</x-portal.empty-state>
-            @endif
-        </x-portal.card>
+        @include('livewire.chat.partials.recent', ['title' => 'Chat'])
     </div>
 </div>
