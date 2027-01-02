@@ -4,24 +4,35 @@ declare(strict_types=1);
 
 namespace App\Modules\Communication\Listeners;
 
-use App\Models\User;
 use App\Modules\Communication\Notifications\StaffPostAnnounced;
+use App\Modules\Communication\Notifications\StaffPostFamilyMail;
 use App\Modules\Community\Events\StaffPostPublished;
+use App\Modules\Community\Support\StaffPostAudience;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Support\Facades\Notification;
 
-/** De las reuniones avisa el calendario, no esto: un solo aviso por cada cosa. */
+/**
+ * Avisa a los destinatarios de una publicación nueva: campanita (de las
+ * reuniones avisa el calendario) y correo a los acudientes. Con onlyUserIds,
+ * solo a quienes entraron al cambiar los destinatarios.
+ */
 final class NotifyTeachersOfStaffPost implements ShouldQueueAfterCommit
 {
     public function handle(StaffPostPublished $event): void
     {
-        if ($event->post->trashed() || $event->post->isMeeting()) {
+        $post = $event->post;
+
+        if ($post->trashed()) {
             return;
         }
 
-        Notification::send(
-            User::role('teacher')->where('is_active', true)->whereKeyNot($event->actor->id)->get(),
-            new StaffPostAnnounced($event->post),
-        );
+        $only = fn ($query) => $event->onlyUserIds === null ? $query : $query->whereKey($event->onlyUserIds);
+
+        // De una reunión nueva avisa el calendario; a quien entra después, este aviso.
+        if (! $post->isMeeting() || $event->onlyUserIds !== null) {
+            Notification::send($only(StaffPostAudience::recipients($post))->whereKeyNot($event->actor->id)->get(), new StaffPostAnnounced($post));
+        }
+
+        Notification::send($only(StaffPostAudience::parents($post))->whereKeyNot($event->actor->id)->get(), new StaffPostFamilyMail($post));
     }
 }

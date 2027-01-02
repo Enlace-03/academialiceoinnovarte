@@ -6,18 +6,19 @@ namespace App\Modules\Community\Policies;
 
 use App\Models\User;
 use App\Modules\Community\Models\StaffPost;
+use App\Modules\Community\Support\StaffPostAudience;
 
-/** Publicaciones de directivos: las ven los docentes activos y quien las maneja. */
+/** Publicaciones de directivos: las ven sus destinatarios (StaffPostAudience) y quien las maneja. */
 class StaffPostPolicy
 {
     public function viewAny(User $user): bool
     {
-        return ($user->hasRole('teacher') && $user->is_active) || $this->create($user);
+        return $this->create($user) || ($user->is_active && $user->hasAnyRole(['teacher', 'parent', 'rector', 'coordinator']));
     }
 
     public function view(User $user, StaffPost $post): bool
     {
-        return $this->viewAny($user);
+        return $this->create($user) || StaffPostAudience::includes($user, $post);
     }
 
     public function create(User $user): bool
@@ -58,6 +59,8 @@ class StaffPostPolicy
 
     public function answer(User $user, StaffPost $post): bool
     {
-        return $post->isMeeting() && $user->hasRole('teacher') && $user->is_active && ! $post->isClosed();
+        return $post->isMeeting() && ! $post->isClosed()
+            && StaffPostAudience::includes($user, $post)
+            && ($post->audience === 'directors' || ! $this->create($user));
     }
 }

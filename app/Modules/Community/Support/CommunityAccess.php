@@ -9,6 +9,12 @@ use App\Models\User;
 /** Quién entra a Foros y Mesas: estudiantes, docentes y directivos. */
 final class CommunityAccess
 {
+    /** Los acudientes entran solo a las publicaciones de directivos dirigidas a ellos. */
+    public static function allowsStaffPosts(User $user): bool
+    {
+        return $user->hasRole('parent') || self::allows($user);
+    }
+
     public static function allows(User $user): bool
     {
         return $user->hasRole('student')

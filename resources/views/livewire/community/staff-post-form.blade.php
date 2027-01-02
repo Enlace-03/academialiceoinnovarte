@@ -13,7 +13,7 @@
         </x-portal.modal>
     @else
         <section class="flex flex-col gap-3 rounded-[10px] border border-innov-purple bg-innov-lilac p-4" aria-labelledby="publicar-titulo">
-            <h2 id="publicar-titulo" class="font-extrabold text-innov-title">Publica para los docentes</h2>
+            <h2 id="publicar-titulo" class="font-extrabold text-innov-title">Publicar</h2>
             <div class="flex flex-wrap gap-2" role="group" aria-label="Tipo de publicación">
                 @foreach ($types as $value => $option)
                     <button type="button" wire:click="$set('type', '{{ $value }}')" aria-pressed="{{ $type === $value ? 'true' : 'false' }}"

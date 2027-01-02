@@ -7,9 +7,14 @@ namespace App\Livewire\Community;
 use App\Modules\Community\Actions\CreateStaffPostAction;
 use App\Modules\Community\Actions\StoreCommunityAttachmentsAction;
 use App\Modules\Community\Actions\UpdateStaffPostAction;
+use App\Models\User;
 use App\Modules\Community\Models\StaffPost;
+use App\Modules\Community\Support\StaffPostAudience;
 use App\Modules\Community\Support\StaffPostTypes;
+use App\Modules\Institution\Models\Cycle;
+use App\Modules\Institution\Models\SchoolGrade;
 use App\Modules\Shared\Support\SchoolClock;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -39,6 +44,19 @@ class StaffPostForm extends Component
 
     public string $closesOn = '';
 
+    public string $audience = 'teachers';
+
+    /** @var array<int, string> */
+    public array $teacherIds = [];
+
+    /** @var array<int, string> */
+    public array $studentIds = [];
+
+    /** @var array<int, string> */
+    public array $gradeIds = [];
+
+    public string $personSearch = '';
+
     /** @var \Livewire\Features\SupportFileUploads\TemporaryUploadedFile|null */
     public $cover = null;
 
@@ -67,6 +85,25 @@ class StaffPostForm extends Component
         $this->place = (string) $post->place;
         $this->meetingUrl = (string) $post->meeting_url;
         $this->closesOn = $post->closes_on->toDateString();
+        $this->audience = $post->audience;
+
+        $targets = array_map('strval', StaffPostAudience::targetIds($post));
+
+        match ($post->audience) {
+            'some_teachers' => $this->teacherIds = $targets,
+            'student_families' => $this->studentIds = $targets,
+            'grade_families' => $this->gradeIds = $targets,
+            default => null,
+        };
+    }
+
+    public function toggleCycle(int $cycleId): void
+    {
+        $ids = SchoolGrade::where('cycle_id', $cycleId)->where('is_active', true)->pluck('id')->map(fn ($id) => (string) $id)->all();
+
+        $this->gradeIds = array_diff($ids, $this->gradeIds) === []
+            ? array_values(array_diff($this->gradeIds, $ids))
+            : array_values(array_unique([...$this->gradeIds, ...$ids]));
     }
 
     private function authorizedPost(): ?StaffPost
@@ -97,11 +134,15 @@ class StaffPostForm extends Component
             'place' => $this->place,
             'meeting_url' => $this->meetingUrl,
             'closes_on' => $this->closesOn,
+            'audience' => $this->audience,
+            'teacher_ids' => $this->teacherIds,
+            'student_ids' => $this->studentIds,
+            'grade_ids' => $this->gradeIds,
         ];
 
         if ($post === null) {
             $saved = app(CreateStaffPostAction::class)->execute(auth()->user(), $data);
-            $this->reset('title', 'message', 'meetingDate', 'meetingTime', 'place', 'meetingUrl', 'closesOn');
+            $this->reset('title', 'message', 'meetingDate', 'meetingTime', 'place', 'meetingUrl', 'closesOn', 'audience', 'teacherIds', 'studentIds', 'gradeIds', 'personSearch');
             $this->dispatch('staff-post-saved', uuid: $saved->uuid);
 
             return;
@@ -146,6 +187,54 @@ class StaffPostForm extends Component
             'today' => SchoolClock::today()->toDateString(),
             'types' => StaffPostTypes::ALL,
             'attachments' => $post?->attachments ?? collect(),
+            'audiences' => StaffPostAudience::OPTIONS,
+            'people' => $this->people(),
+            'cycles' => $this->audience === 'grade_families'
+                ? Cycle::with(['schoolGrades' => fn ($q) => $q->where('is_active', true)->orderBy('level')])->orderBy('order')->get()
+                : collect(),
+            'familyEmails' => $this->familyEmails(),
         ]);
+    }
+
+    /** Docentes o estudiantes para marcar: los ya marcados y los que coinciden con la búsqueda. */
+    private function people(): Collection
+    {
+        [$role, $selected] = match ($this->audience) {
+            'some_teachers' => ['teacher', $this->teacherIds],
+            'student_families' => ['student', $this->studentIds],
+            default => [null, []],
+        };
+
+        if ($role === null) {
+            return collect();
+        }
+
+        $search = trim($this->personSearch);
+        $query = fn () => User::role($role)->where('is_active', true)->with('schoolGrade:id,name')->orderBy('name');
+
+        return $query()->whereKey($selected)->get()->concat(
+            $query()->whereKeyNot($selected)
+                ->when($search !== '', fn ($q) => $q->where('name', 'like', "%{$search}%"))
+                ->limit(8)
+                ->get()
+        );
+    }
+
+    /** A cuántos acudientes les llegará correo, antes de publicar. */
+    private function familyEmails(): ?int
+    {
+        if (! StaffPostAudience::reachesFamilies($this->audience)) {
+            return null;
+        }
+
+        $targets = match ($this->audience) {
+            'student_families' => $this->studentIds,
+            'grade_families' => $this->gradeIds,
+            default => [],
+        };
+
+        return StaffPostAudience::users($this->audience, array_map('intval', $targets))
+            ->whereHas('roles', fn ($q) => $q->where('name', 'parent'))
+            ->count();
     }
 }

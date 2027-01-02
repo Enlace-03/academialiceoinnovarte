@@ -6,15 +6,17 @@
 @php
     $author = $item->user;
     $staff = $author->isStaff();
-    $role = $staff ? ($author->hasRole('teacher') ? 'Docente' : 'Directivo') : null;
-    $cycle = $showCycle && ! $staff ? $author->schoolGrade?->cycle?->name : null;
+    $family = $author->hasRole('parent');
+    $role = $staff ? ($author->hasRole('teacher') ? 'Docente' : 'Directivo') : ($family ? 'Acudiente' : null);
+    $cycle = $showCycle && ! $staff && ! $family ? $author->schoolGrade?->cycle?->name : null;
 @endphp
 <div {{ $attributes->class('flex gap-3') }}>
-    @can('viewProfilePhoto', $author)
+    {{-- De un acudiente solo se muestran las iniciales. --}}
+    @if (! $family && auth()->user()->can('viewProfilePhoto', $author))
         <x-portal.avatar :user="$author" class="size-10 text-base" />
     @else
         <span aria-hidden="true" class="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-innov-green font-extrabold text-white">{{ mb_strtoupper(mb_substr($author->name, 0, 1)) }}</span>
-    @endcan
+    @endif
     <div class="min-w-0 flex-1 rounded-[10px] px-4 py-2.5 {{ $staff ? 'bg-innov-lilac' : 'bg-innov-purple-soft' }}">
         <div class="flex flex-wrap items-baseline justify-between gap-x-3">
             <p class="text-sm font-extrabold [overflow-wrap:anywhere]">{{ $author->name }}@if ($role) · {{ $role }}@elseif ($cycle) · Ciclo {{ $cycle }}@endif</p>

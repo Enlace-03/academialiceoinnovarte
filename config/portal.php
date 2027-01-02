@@ -63,6 +63,7 @@ return [
         'parent' => [
             ['title' => null, 'items' => [
                 ['label' => 'Calendario', 'icon' => 'calendar', 'route' => 'portal.calendar'],
+                $forums,
                 ['label' => 'Perfil del estudiante', 'icon' => 'user', 'route' => 'parent.profile'],
                 ['label' => 'Proyectos', 'icon' => 'trophy', 'route' => 'parent.projects.index', 'active' => ['parent.projects.*', 'parent.child.*']],
                 $gallery,

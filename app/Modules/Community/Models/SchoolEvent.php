@@ -6,6 +6,7 @@ namespace App\Modules\Community\Models;
 
 use App\Models\User;
 use App\Modules\Institution\Models\SchoolGrade;
+use App\Modules\Community\Support\StaffPostAudience;
 use App\Modules\Shared\Support\SchoolClock;
 use Carbon\CarbonImmutable;
 use Database\Factories\SchoolEventFactory;
@@ -68,6 +69,12 @@ class SchoolEvent extends Model
         return $this->hasOne(StaffPost::class);
     }
 
+    /** La reunión de directivos de la que salió, aunque ya esté eliminada: su audiencia manda. */
+    public function meetingPost(): HasOne
+    {
+        return $this->hasOne(StaffPost::class)->withTrashed();
+    }
+
     public function grades(): BelongsToMany
     {
         return $this->belongsToMany(SchoolGrade::class, 'school_event_grade')->orderBy('level');
@@ -76,11 +83,21 @@ class SchoolEvent extends Model
     /** Misma regla que SchoolEventPolicy::view(); un test compara las dos. */
     public function scopeVisibleTo(Builder $query, User $user): void
     {
-        if ($user->hasRole('super_admin') || $user->checkPermissionTo('events.create') || $user->checkPermissionTo('events.update.all')) {
+        if ($user->hasRole('super_admin') || StaffPostAudience::manages($user)) {
             return;
         }
 
-        $query->where(function (Builder $any) use ($user): void {
+        if ($user->checkPermissionTo('events.create') || $user->checkPermissionTo('events.update.all')) {
+            $query->where(fn (Builder $all) => $all->whereDoesntHave('meetingPost')
+                ->orWhereHas('meetingPost', fn (Builder $post) => StaffPostAudience::scope($post, $user)));
+
+            return;
+        }
+
+        // Las reuniones de directivos obedecen a su audiencia; lo demás, a los participantes.
+        $query->where(fn (Builder $all) => $all
+            ->where(fn (Builder $meeting) => $meeting->whereHas('meetingPost', fn (Builder $post) => StaffPostAudience::scope($post, $user)))
+            ->orWhere(fn (Builder $plain) => $plain->whereDoesntHave('meetingPost')->where(function (Builder $any) use ($user): void {
             $any->whereRaw('1 = 0');
 
             if ($user->hasRole('teacher')) {
@@ -96,7 +113,7 @@ class SchoolEvent extends Model
                 $grades = array_filter([$user->school_grade_id]);
                 $any->orWhere(fn (Builder $q) => $q->where('for_students', true)->forGrades($grades));
             }
-        });
+        })));
     }
 
     /** Eventos para todos los grados o para alguno de los dados. */
@@ -180,6 +197,12 @@ class SchoolEvent extends Model
 
     public function participantsLabel(): string
     {
+        $post = $this->meetingPost;
+
+        if ($post !== null) {
+            return StaffPostAudience::label($post);
+        }
+
         $families = $this->for_families;
         $students = $this->for_students;
         $grades = $families || $students ? $this->gradesLabel() : '';
