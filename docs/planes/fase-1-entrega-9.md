@@ -175,11 +175,9 @@ Un commit por paso. Si hay que parar, el corte limpio es después del 5.
 
 **Antes de producción:** grados asignados a cada docente y el cron, lo mismo que pide el chat.
 
-## 11. Decisiones por confirmar
+## 11. Decisiones confirmadas (Diego, 2027-01-02)
 
-Si Diego no responde, se implementa la última columna.
-
-| # | Pregunta | Por defecto |
+| # | Pregunta | Decisión |
 |---|---|---|
 | P1 | ¿Rectoría y coordinación ven la agenda? | Sí, todas las notas. Rectoría también escribe; coordinación solo lee. Son los permisos que ya tienen |
 | P2 | ¿Se puede retirar una nota enviada? | El docente, mientras nadie la haya leído. Rectoría, siempre. Nadie la edita |
