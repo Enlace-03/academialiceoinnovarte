@@ -58,7 +58,7 @@ que el docente tenga un grado de ese ciclo. Directivos: solo lectura, con `chat.
 
 ## 4. Datos
 
-Dos migraciones, solo aditivas.
+Migraciones solo aditivas, para cuatro tablas.
 
 **`direct_conversations`**: uuid · `user_one_id` y `user_two_id` (el id menor siempre en `user_one_id`; único entre los
 dos; `restrictOnDelete`) · `last_message_at` · timestamps. Índices por cada usuario con `last_message_at`.
@@ -70,6 +70,8 @@ dos; `restrictOnDelete`) · `last_message_at` · timestamps. Índices por cada u
 Sirve para las tres fuentes: no leídos = mensajes ajenos y visibles con `id` mayor que `last_read_id`. Al migrar no hay
 filas: **lo anterior cuenta como leído** (sin fila, se compara con la fecha de la migración guardada en `config`), para que
 nadie encuentre "40 sin leer" el primer día.
+
+**`chat_supervision_views`**: `user_id` · `readable_type` string(40) · `readable_id` · `viewed_at`. Solo se agregan filas.
 
 Dos personas que se escriben a la vez no deben crear dos conversaciones: `firstOrCreate` dentro de una transacción y, si
 choca con el índice único, volver a leer.
