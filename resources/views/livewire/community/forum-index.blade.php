@@ -12,6 +12,10 @@
         @endif
     </div>
 
+    @if ($managesPosts)
+        <livewire:community.staff-post-form :key="'publicar'" />
+    @endif
+
     <x-portal.filter-pills :filters="$filters" :current="$current" />
 
     <div class="grid gap-4 md:grid-cols-2">
@@ -38,14 +42,23 @@
         @endforeach
     </div>
 
-    @if ($threads->isEmpty())
-        <x-portal.empty-state>No hay foros para mostrar.</x-portal.empty-state>
-    @elseif ($total > $threads->count())
+    @if ($posts->isNotEmpty())
+        @include('livewire.community.partials.staff-post-cards')
+    @endif
+
+    @if ($threads->isEmpty() && $posts->isEmpty())
+        <x-portal.empty-state>No hay nada para mostrar.</x-portal.empty-state>
+    @elseif ($total > $threads->count() + $posts->count())
         <x-portal.button variant="secondary" size="md" wire:click="more" class="self-center max-sm:min-h-11">Ver más</x-portal.button>
     @endif
 
     @if ($creating)
         <livewire:community.forum-thread-form :key="'nuevo-foro'" />
+    @endif
+
+    @if ($deletingPost)
+        <x-portal.confirm title="¿Eliminar esta publicación?" :subject="$deletingPost->title" :kind="\App\Modules\Community\Support\StaffPostTypes::ALL[$deletingPost->type]['label']"
+            message="Dejará de verse para los docentes, junto con sus respuestas." confirm="deletePost" cancel="cancelDelete" confirm-label="Sí, eliminar" />
     @endif
 
     @if ($deleting)

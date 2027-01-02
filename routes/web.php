@@ -2,6 +2,7 @@
 
 use App\Livewire\Community\ForumIndex;
 use App\Livewire\Community\ForumShow;
+use App\Livewire\Community\StaffPostShow;
 use App\Livewire\Community\TableIndex;
 use App\Modules\Community\Models\CommunityAttachment;
 use App\Modules\Community\Models\ForumThread;
@@ -185,6 +186,7 @@ Route::middleware(['auth', 'expire-delivered-session'])->group(function () {
             : $disk->response($attachment->file_path);
     })->middleware(SandboxPrivateFileResponse::class)->name('community.attachments.show');
 
+    Route::get('/foros/directivos/{post:uuid}', StaffPostShow::class)->name('portal.staff-posts.show');
     Route::get('/foros/{thread:uuid}', ForumShow::class)->name('portal.forums.show');
     Route::get('/mesas', TableIndex::class)->name('portal.tables');
     Route::get('/mesas/{thread:uuid}', ForumShow::class)->name('portal.tables.show');

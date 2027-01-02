@@ -6,7 +6,11 @@ namespace App\Livewire\Community;
 
 use App\Models\User;
 use App\Modules\Community\Actions\DeleteForumThreadAction;
+use App\Modules\Community\Actions\DeleteStaffPostAction;
 use App\Modules\Community\Models\ForumThread;
+use App\Modules\Community\Models\StaffPost;
+use App\Modules\Community\Support\StaffPostTypes;
+use Illuminate\Database\Eloquent\Builder;
 use App\Modules\Community\Support\CommunityAccess;
 use App\Modules\Community\Support\ForumListing;
 use Livewire\Attributes\Layout;
@@ -29,6 +33,9 @@ class ForumIndex extends Component
 
     #[Locked]
     public ?string $deletingUuid = null;
+
+    #[Locked]
+    public ?string $deletingPostUuid = null;
 
     public function mount(): void
     {
@@ -55,6 +62,7 @@ class ForumIndex extends Component
     public function cancelDelete(): void
     {
         $this->deletingUuid = null;
+        $this->deletingPostUuid = null;
     }
 
     public function delete(): void
@@ -71,6 +79,48 @@ class ForumIndex extends Component
         $this->creating = false;
     }
 
+    public function deletePost(): void
+    {
+        $post = StaffPost::where('uuid', $this->deletingPostUuid)->firstOrFail();
+        $this->authorize('delete', $post);
+        app(DeleteStaffPostAction::class)->execute(auth()->user(), $post);
+        $this->deletingPostUuid = null;
+    }
+
+    public function askDeletePost(string $uuid): void
+    {
+        $this->authorize('delete', StaffPost::where('uuid', $uuid)->firstOrFail());
+        $this->deletingPostUuid = $uuid;
+    }
+
+    #[On('staff-post-saved')]
+    public function refreshPosts(): void {}
+
+    /** Las publicaciones del filtro, o null si el filtro es de foros. */
+    private function staffPosts(User $user, string $filter): ?Builder
+    {
+        $manages = $user->checkPermissionTo('staff_posts.manage');
+
+        if (! ($manages ? $filter !== 'estudiantes' : $filter === 'directivos')) {
+            return null;
+        }
+
+        $this->authorize('viewAny', StaffPost::class);
+
+        $query = StaffPost::query();
+
+        match (true) {
+            ! $manages => null,
+            $filter === 'cerrados' => $query->closed(),
+            $filter === 'publicaciones' => $query->open()->where('type', 'publicacion'),
+            $filter === 'reuniones' => $query->open()->whereIn('type', StaffPostTypes::MEETINGS),
+            $filter === 'avisos' => $query->open()->where('type', 'aviso'),
+            default => $query->open(),
+        };
+
+        return $query;
+    }
+
     public function render()
     {
         /** @var User $user */
@@ -78,13 +128,25 @@ class ForumIndex extends Component
         abort_unless(CommunityAccess::allows($user), 403);
 
         $filter = ForumListing::normalize($user, false, $this->filter);
-        $query = ForumListing::query($user, false, $filter);
+        $posts = $this->staffPosts($user, $filter);
+        $query = $posts ?? ForumListing::query($user, false, $filter);
         $total = (clone $query)->count();
+
+        $items = $posts === null
+            ? ForumListing::ordered($query)->limit($this->perPage)->get()
+            : $query->openFirst()
+                ->withCount(['replies' => fn ($q) => $q->where('is_hidden', false)])
+                ->with(['attachments', 'receipts' => fn ($q) => $q->where('user_id', $user->id)])
+                ->limit($this->perPage)
+                ->get();
 
         return view('livewire.community.forum-index', [
             'filters' => ForumListing::filters($user, false),
             'current' => $filter,
-            'threads' => ForumListing::ordered($query)->limit($this->perPage)->get(),
+            'threads' => $posts === null ? $items : collect(),
+            'posts' => $posts === null ? collect() : $items,
+            'managesPosts' => $user->checkPermissionTo('staff_posts.manage'),
+            'deletingPost' => $this->deletingPostUuid ? StaffPost::where('uuid', $this->deletingPostUuid)->first() : null,
             'total' => $total,
             'canCreate' => $user->hasRole('teacher') && $user->checkPermissionTo('forums.create'),
             'isStudent' => $user->hasRole('student'),

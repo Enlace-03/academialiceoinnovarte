@@ -8,7 +8,7 @@ final class StaffPostTypes
 {
     public const ALL = [
         'publicacion' => ['label' => 'Publicación', 'tone' => 'lilac', 'icon' => 'forum', 'action' => 'Participar'],
-        'reunion_presencial' => ['label' => 'Reunión presencial', 'tone' => 'green', 'icon' => 'place', 'action' => 'Confirmar'],
+        'reunion_presencial' => ['label' => 'Reunión presencial', 'tone' => 'green', 'icon' => 'location', 'action' => 'Confirmar'],
         'reunion_virtual' => ['label' => 'Reunión virtual', 'tone' => 'blue', 'icon' => 'video', 'action' => 'Unirse'],
         'aviso' => ['label' => 'Aviso', 'tone' => 'orange', 'icon' => 'megaphone', 'action' => 'Leer aviso'],
     ];

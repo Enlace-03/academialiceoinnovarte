@@ -7,8 +7,10 @@ namespace App\Modules\Community\Models;
 use App\Models\User;
 use App\Modules\Community\Support\ClosingState;
 use App\Modules\Community\Support\StaffPostTypes;
+use App\Modules\Shared\Support\SchoolClock;
 use Database\Factories\StaffPostFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -39,6 +41,28 @@ class StaffPost extends Model
     protected static function newFactory(): StaffPostFactory
     {
         return StaffPostFactory::new();
+    }
+
+    public function scopeClosed(Builder $query): void
+    {
+        $query->where(fn (Builder $any) => $any->whereNotNull('closed_at')->orWhereNotNull('cancelled_at')
+            ->orWhereDate('closes_on', '<', SchoolClock::today()->toDateString()));
+    }
+
+    public function scopeOpen(Builder $query): void
+    {
+        $query->whereNull('closed_at')->whereNull('cancelled_at')->whereDate('closes_on', '>=', SchoolClock::today()->toDateString());
+    }
+
+    /** Primero las abiertas, por la que cierra antes; luego las cerradas, de la más reciente. */
+    public function scopeOpenFirst(Builder $query): void
+    {
+        $today = SchoolClock::today()->toDateString();
+        $closed = 'closed_at is not null or cancelled_at is not null or closes_on < ?';
+
+        $query->orderByRaw("({$closed})", [$today])
+            ->orderByRaw("case when ({$closed}) then null else closes_on end", [$today])
+            ->orderByDesc('id');
     }
 
     public function uniqueIds(): array

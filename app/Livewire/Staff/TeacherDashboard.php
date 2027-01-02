@@ -12,6 +12,7 @@ use App\Modules\Assessment\Models\Rubric;
 use App\Models\User;
 use App\Modules\Community\Actions\ResolveMonthEventMarksAction;
 use App\Modules\Community\Models\ForumThread;
+use App\Modules\Community\Models\StaffPost;
 use App\Modules\Community\Support\ForumKinds;
 use App\Modules\Community\Support\ForumListing;
 use App\Modules\Community\Models\PrivateChatThread;
@@ -39,6 +40,9 @@ class TeacherDashboard extends Component
         $projectUrl = fn (int $id): ?string => ProjectResource::canAccess()
             ? ProjectResource::getUrl('index', panel: 'academic').'/'.$id
             : null;
+
+        // Rectoría y coordinación ven aquí lo último que publicaron para los docentes.
+        $staffPosts = $director ? StaffPost::query()->latest()->orderByDesc('id')->limit(2)->get() : collect();
 
         $threads = ForumListing::ordered(ForumThread::query()
             ->visibleTo($user)
@@ -78,6 +82,7 @@ class TeacherDashboard extends Component
                 : collect(),
             'cycles' => Cycle::query()->with(['schoolGrades' => fn ($q) => $q->orderBy('level')])->orderBy('order')->get(),
             'threads' => $threads,
+            'staffPosts' => $staffPosts,
             'projectUrl' => $projectUrl,
             'chats' => $chats,
             'chatUrl' => $navigation->academicUrl(PrivateChats::class) ?? $navigation->academicUrl(GroupChatModeration::class),

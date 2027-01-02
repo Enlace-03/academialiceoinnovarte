@@ -64,14 +64,25 @@
         </x-portal.card>
 
         <x-portal.card title="Foros" icon="forum" :href="route('portal.forums')">
-            @forelse ($threads as $thread)
-                <a href="{{ route('portal.forums.show', $thread) }}" wire:navigate class="block rounded-lg hover:bg-innov-bg">
-                    <span class="block font-extrabold">{{ $thread->title }}</span>
-                    <span class="block text-sm font-medium">{{ \App\Modules\Community\Support\ForumListing::audienceLabel($thread) }}</span>
-                </a>
-            @empty
-                <x-portal.empty-state>No hay foros todavía.</x-portal.empty-state>
-            @endforelse
+            @if ($staffPosts->isNotEmpty())
+                @foreach ($staffPosts as $post)
+                    <a href="{{ route('portal.staff-posts.show', $post) }}" wire:navigate class="block rounded-lg hover:bg-innov-bg">
+                        <span class="block font-extrabold">{{ $post->title }}</span>
+                        <span class="block text-sm font-medium">{{ \App\Modules\Community\Support\StaffPostTypes::ALL[$post->type]['label'] }}</span>
+                    </a>
+                @endforeach
+            @elseif ($role === 'director')
+                <x-portal.empty-state>Aún no has publicado nada para los docentes.</x-portal.empty-state>
+            @else
+                @forelse ($threads as $thread)
+                    <a href="{{ route('portal.forums.show', $thread) }}" wire:navigate class="block rounded-lg hover:bg-innov-bg">
+                        <span class="block font-extrabold">{{ $thread->title }}</span>
+                        <span class="block text-sm font-medium">{{ \App\Modules\Community\Support\ForumListing::audienceLabel($thread) }}</span>
+                    </a>
+                @empty
+                    <x-portal.empty-state>No hay foros todavía.</x-portal.empty-state>
+                @endforelse
+            @endif
         </x-portal.card>
 
         <x-portal.card title="Chat" icon="chat" :href="$chatUrl" :navigate="false">
