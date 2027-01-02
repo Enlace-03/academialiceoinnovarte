@@ -83,5 +83,9 @@
         @endif
     @endif
 
+    @isset($chats)
+        @include('livewire.chat.partials.recent', ['title' => 'Mensajes'])
+    @endisset
+
     <x-portal.library-card />
 </div>

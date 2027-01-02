@@ -45,6 +45,12 @@ final class StaffPostAudience
             && self::forUser(StaffPost::withTrashed()->whereKey($post->id), $user)->exists();
     }
 
+    /** Solo lo dirigido a esta persona, aunque además administre publicaciones. */
+    public static function addressedTo(Builder $query, User $user): void
+    {
+        $user->is_active ? self::forUser($query, $user) : $query->whereRaw('1 = 0');
+    }
+
     /** Lo que la persona puede ver en listas. Misma regla que StaffPostPolicy::view(). */
     public static function scope(Builder $query, User $user): void
     {

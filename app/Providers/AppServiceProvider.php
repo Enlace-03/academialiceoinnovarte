@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Modules\Communication\Listeners\NotifyDirectMessageRecipient;
+use App\Modules\Community\Events\DirectMessageSent;
 use App\Modules\Community\Models\StaffPost;
 use App\Modules\Community\Models\StaffPostReply;
 use App\Modules\Community\Policies\StaffPostPolicy;
@@ -41,6 +43,10 @@ use App\Modules\Communication\Listeners\NotifySchoolEventCancelled;
 use App\Modules\Communication\Listeners\NotifySchoolEventParticipants;
 use App\Modules\Communication\Listeners\NotifySchoolEventRescheduled;
 use App\Modules\Community\Models\ChatMessage;
+use App\Modules\Community\Models\PrivateChatMessage;
+use App\Modules\Community\Models\DirectConversation;
+use App\Modules\Community\Models\DirectMessage;
+use App\Modules\Community\Policies\DirectConversationPolicy;
 use App\Modules\Community\Models\ForumPost;
 use App\Modules\Community\Models\ForumThread;
 use App\Modules\Community\Models\GalleryPost;
@@ -110,6 +116,13 @@ class AppServiceProvider extends ServiceProvider
             'forum_post' => ForumPost::class,
             'staff_post' => StaffPost::class,
             'staff_post_reply' => StaffPostReply::class,
+            'direct_message' => DirectMessage::class,
+            'chat_message' => ChatMessage::class,
+            'private_chat_message' => PrivateChatMessage::class,
+            'direct_conversation' => DirectConversation::class,
+            'private_chat_thread' => PrivateChatThread::class,
+            'chat_group' => Group::class,
+            'chat_grade' => SchoolGrade::class,
         ]);
 
         Gate::policy(User::class, UserPolicy::class);
@@ -128,6 +141,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(ForumPost::class, ForumPostPolicy::class);
         Gate::policy(StaffPost::class, StaffPostPolicy::class);
         Gate::policy(ChatMessage::class, ChatMessagePolicy::class);
+        Gate::policy(DirectConversation::class, DirectConversationPolicy::class);
         Gate::policy(GalleryPost::class, GalleryPostPolicy::class);
         Gate::policy(PrivateChatThread::class, PrivateChatThreadPolicy::class);
         Gate::policy(SchoolEvent::class, SchoolEventPolicy::class);
@@ -167,6 +181,7 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(SubmissionRegistered::class, NotifyTeacherOfNewSubmission::class);
         Event::listen(SubmissionEvaluated::class, NotifyStudentOfEvaluation::class);
         Event::listen(PrivateChatMessageSent::class, NotifyPrivateChatParticipants::class);
+        Event::listen(DirectMessageSent::class, NotifyDirectMessageRecipient::class);
         Event::listen(SchoolEventCreated::class, NotifySchoolEventParticipants::class);
         Event::listen(SchoolEventRescheduled::class, NotifySchoolEventRescheduled::class);
         Event::listen(SchoolEventDeleted::class, NotifySchoolEventCancelled::class);

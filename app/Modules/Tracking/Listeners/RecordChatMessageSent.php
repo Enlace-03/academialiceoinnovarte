@@ -32,6 +32,7 @@ final class RecordChatMessageSent
             'payload' => [
                 'chat_message_id' => $message->id,
                 'group_id' => $message->group_id,
+                'school_grade_id' => $message->school_grade_id,
             ],
             'occurred_at' => now(),
         ]);

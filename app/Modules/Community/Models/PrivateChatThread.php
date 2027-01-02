@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * student_id/team_id son mutuamente excluyentes según 'type' -- ver
@@ -51,6 +52,12 @@ class PrivateChatThread extends Model
     public function team(): BelongsTo
     {
         return $this->belongsTo(ProjectTeam::class, 'team_id');
+    }
+
+    /** El último mensaje visible, para la lista. */
+    public function lastMessage(): HasOne
+    {
+        return $this->hasOne(PrivateChatMessage::class, 'thread_id')->ofMany(['id' => 'max'], fn ($q) => $q->where('is_hidden', false));
     }
 
     public function messages(): HasMany

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\Community\Actions;
 
 use App\Models\User;
+use App\Modules\Community\Concerns\ValidatesChatMessage;
+use Illuminate\Support\Facades\DB;
 use App\Modules\Community\Events\PrivateChatMessageSent;
 use App\Modules\Community\Models\PrivateChatMessage;
 use App\Modules\Community\Models\PrivateChatThread;
@@ -24,6 +26,8 @@ use App\Modules\Project\Models\ProjectTeam;
  */
 final class SendPrivateChatMessageAction
 {
+    use ValidatesChatMessage;
+
     public function execute(
         Project $project,
         string $type,
@@ -31,7 +35,10 @@ final class SendPrivateChatMessageAction
         ?ProjectTeam $team,
         User $author,
         string $content,
+        array $files = [],
     ): PrivateChatMessage {
+        [$content, $items] = $this->validatedMessage(['content' => $content] + $files);
+
         $thread = PrivateChatThread::query()->firstOrCreate([
             'project_id' => $project->id,
             'type' => $type,
@@ -39,10 +46,12 @@ final class SendPrivateChatMessageAction
             'team_id' => $type === 'team' ? $team?->id : null,
         ]);
 
-        $message = $thread->messages()->create([
-            'user_id' => $author->id,
-            'content' => $content,
-        ]);
+        $message = app(StoreCommunityAttachmentsAction::class)->within(fn (StoreCommunityAttachmentsAction $store) => DB::transaction(function () use ($thread, $author, $content, $items, $store): PrivateChatMessage {
+            $message = $thread->messages()->create(['user_id' => $author->id, 'content' => $content]);
+            $store->execute($message, $items);
+
+            return $message;
+        }));
 
         event(new PrivateChatMessageSent($message));
 

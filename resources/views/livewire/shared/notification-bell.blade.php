@@ -55,6 +55,10 @@
                                     <span class="block font-extrabold">Se acerca: {{ $data['title'] }}</span>
                                     Faltan 2 días · {{ $data['date_label'] }} · {{ $data['time_label'] }}
                                     @break
+                                @case('direct_message_received')
+                                    <span class="block font-extrabold">Mensaje nuevo</span>
+                                    {{ $data['message'] }}
+                                    @break
                                 @case('project_closing')
                                     <span class="block font-extrabold">Se acerca el cierre</span>
                                     {{ $data['message'] }}

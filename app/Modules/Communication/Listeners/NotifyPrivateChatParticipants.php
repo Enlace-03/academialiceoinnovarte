@@ -47,8 +47,8 @@ final class NotifyPrivateChatParticipants
                 ->title('Nuevo mensaje de chat privado')
                 ->body("{$this->studentLabel($author)} escribió en \"{$thread->project->title}\".")
                 ->actions([
-                    Action::make('view')->label('Ver proyecto')->url(
-                        route('filament.academic.resources.projects.view', ['record' => $thread->project_id]),
+                    Action::make('view')->label('Responder')->url(
+                        route('portal.chat.show', ['proyecto', $thread->uuid]),
                     ),
                 ])
                 ->sendToDatabase($teacher);

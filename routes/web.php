@@ -31,14 +31,18 @@ use App\Livewire\Shared\Gallery;
 use App\Livewire\Shared\Login;
 use App\Livewire\Shared\MyProfile;
 use App\Livewire\Shared\PortalHome;
-use App\Livewire\Student\GroupChat;
 use App\Livewire\Student\MyProjects;
 use App\Livewire\Student\ProjectShow;
 use App\Models\User;
 use App\Modules\Assessment\Models\EvaluationAttachment;
 use App\Modules\Assessment\Models\ReportCard;
 use App\Modules\Assessment\Models\SubmissionAttachment;
+use App\Livewire\Chat\ChatPage;
+use App\Livewire\Chat\ChatSupervision;
 use App\Modules\Community\Models\ChatMessage;
+use App\Modules\Community\Models\DirectMessage;
+use App\Modules\Community\Models\PrivateChatMessage;
+use App\Modules\Community\Support\ChatAccess;
 use App\Modules\Community\Models\ForumPostPhoto;
 use App\Modules\Community\Models\GalleryPhoto;
 use App\Modules\Community\Models\SchoolEvent;
@@ -162,6 +166,14 @@ Route::get('/galeria/fotos/{photo:uuid}', function (GalleryPhoto $photo) {
     return Storage::disk($photo->file_disk)->response($photo->file_path);
 })->middleware(['auth', 'expire-delivered-session', SandboxPrivateFileResponse::class])->name('gallery.photos.show');
 
+/** Chat: los cuatro roles. */
+Route::middleware(['auth', 'expire-delivered-session'])->group(function () {
+    Route::get('/chat', ChatPage::class)->name('portal.chat');
+    Route::get('/chat/supervision', ChatSupervision::class)->name('portal.chat.supervision');
+    Route::get('/chat/supervision/{type}/{key}', ChatSupervision::class)->whereIn('type', ChatSupervision::TYPES)->name('portal.chat.supervision.show');
+    Route::get('/chat/{type}/{key}', ChatPage::class)->whereIn('type', ChatPage::TYPES)->name('portal.chat.show');
+});
+
 /** Foros y mesas. La ruta de adjuntos va antes que la de un hilo. */
 Route::middleware(['auth', 'expire-delivered-session'])->group(function () {
     Route::get('/foros', ForumIndex::class)->name('portal.forums');
@@ -170,10 +182,14 @@ Route::middleware(['auth', 'expire-delivered-session'])->group(function () {
         $owner = $attachment->attachable;
         abort_if($owner === null || $attachment->file_path === null, 404);
 
-        Gate::authorize('view', match (true) {
-            $owner instanceof StaffPostReply => $owner->post ?? abort(404),
-            default => $owner,
-        });
+        if ($owner instanceof DirectMessage || $owner instanceof ChatMessage || $owner instanceof PrivateChatMessage) {
+            abort_unless(ChatAccess::seesMessage(auth()->user(), $owner), $owner->is_hidden ? 404 : 403);
+        } else {
+            Gate::authorize('view', match (true) {
+                $owner instanceof StaffPostReply => $owner->post ?? abort(404),
+                default => $owner,
+            });
+        }
 
         if ($owner instanceof StaffPostReply && $owner->is_hidden) {
             abort(404);
@@ -397,7 +413,12 @@ Route::middleware(['auth', 'expire-delivered-session', 'role:student'])->group(f
     Route::get('/mis-proyectos/{project:uuid}/evidencias/{evidence:uuid}', ProjectShow::class)
         ->name('student.evidence.show')
         ->withoutScopedBindings();
-    Route::get('/mi-grupo/chat', GroupChat::class)->name('student.chat');
+    // El chat de grupo vive ahora en /chat; el nombre se conserva.
+    Route::get('/mi-grupo/chat', function () {
+        $group = auth()->user()->group;
+
+        return $group === null ? redirect()->route('portal.chat') : redirect()->route('portal.chat.show', ['ciclo', $group->uuid]);
+    })->name('student.chat');
 });
 
 /** Calendario escolar de los cuatro roles; el del estudiante incluye sus tareas. */

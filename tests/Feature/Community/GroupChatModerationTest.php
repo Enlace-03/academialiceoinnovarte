@@ -99,7 +99,7 @@ class GroupChatModerationTest extends TestCase
             ->set('groupId', $group->id)
             ->call('hide', $message->id);
 
-        $response = $this->actingAs($student)->get(route('student.chat'));
+        $response = $this->actingAs($student)->get(route('portal.chat.show', ['ciclo', $group->uuid]));
 
         $response->assertOk();
         $response->assertDontSee('Mensaje que será ocultado');

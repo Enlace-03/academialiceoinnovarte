@@ -5,21 +5,18 @@ declare(strict_types=1);
 namespace App\Livewire\Staff;
 
 use App\Modules\Identity\Models\DataAuthorization;
-use App\Filament\Academic\Pages\GroupChatModeration;
-use App\Filament\Academic\Pages\PrivateChats;
 use App\Filament\Academic\Resources\Projects\ProjectResource;
 use App\Modules\Assessment\Models\Rubric;
 use App\Models\User;
+use App\Modules\Community\Actions\ListInboxAction;
 use App\Modules\Community\Actions\ResolveMonthEventMarksAction;
 use App\Modules\Community\Models\ForumThread;
 use App\Modules\Community\Models\StaffPost;
 use App\Modules\Community\Support\ForumKinds;
 use App\Modules\Community\Support\ForumListing;
-use App\Modules\Community\Models\PrivateChatThread;
 use App\Modules\Institution\Models\Cycle;
 use App\Modules\Library\Models\LibraryItem;
 use App\Modules\Shared\Support\PortalNavigation;
-use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 
 /**
@@ -54,18 +51,6 @@ class TeacherDashboard extends Component
             ->limit(2)
             ->get();
 
-        // Los chats privados pasan por su Policy: un directivo sin permiso no los ve.
-        $chats = PrivateChatThread::query()
-            ->unless($director, fn ($q) => $q->whereHas('project', fn ($p) => $p->where('created_by_user_id', $user->id)))
-            ->whereHas('messages')
-            ->with('project', 'student', 'team', 'messages')
-            ->withMax('messages', 'created_at')
-            ->orderByDesc('messages_max_created_at')
-            ->limit(10)
-            ->get()
-            ->filter(fn (PrivateChatThread $thread) => Gate::allows('view', $thread))
-            ->take(2);
-
         return view('livewire.staff.dashboard', [
             'pendingAuthorizations' => $user->hasRole('teacher') && count(DataAuthorization::current($user, $user)) < count(DataAuthorization::TYPES),
             'role' => $this->role,
@@ -84,8 +69,7 @@ class TeacherDashboard extends Component
             'threads' => $threads,
             'staffPosts' => $staffPosts,
             'projectUrl' => $projectUrl,
-            'chats' => $chats,
-            'chatUrl' => $navigation->academicUrl(PrivateChats::class) ?? $navigation->academicUrl(GroupChatModeration::class),
+            'chats' => app(ListInboxAction::class)->execute($user)->take(3),
         ]);
     }
 }

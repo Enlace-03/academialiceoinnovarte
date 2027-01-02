@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace App\Livewire\Student;
 
+use App\Modules\Community\Actions\ListInboxAction;
 use App\Modules\Community\Actions\ResolveMonthEventMarksAction;
-use App\Modules\Community\Models\ChatMessage;
 use App\Modules\Community\Models\ForumThread;
 use App\Modules\Community\Support\ForumKinds;
 use App\Modules\Community\Support\ForumListing;
-use App\Modules\Community\Models\PrivateChatThread;
 use App\Modules\Project\Actions\ResolvePendingEvidencesForStudentAction;
 use App\Modules\Project\Models\Project;
 use App\Modules\Tracking\Actions\AggregateThinkingFieldProgressAction;
@@ -58,19 +57,7 @@ class StudentDashboard extends Component
                 ->open())
                 ->limit(2)
                 ->get(),
-            'groupMessage' => $student->group_id === null ? null : ChatMessage::query()
-                ->where('group_id', $student->group_id)
-                ->where('is_hidden', false)
-                ->with('user:id,name')
-                ->latest('id')
-                ->first(),
-            'privateThreads' => PrivateChatThread::query()
-                ->whereIn('project_id', $projects->pluck('id'))
-                ->where('type', 'individual')
-                ->where('student_id', $student->id)
-                ->with('project', 'messages')
-                ->limit(2)
-                ->get(),
+            'chats' => app(ListInboxAction::class)->execute($student)->take(3),
         ]);
     }
 }
