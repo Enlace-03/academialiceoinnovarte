@@ -1,5 +1,6 @@
 <?php
 
+use App\Livewire\Agenda\AgendaPage;
 use App\Livewire\Community\ForumIndex;
 use App\Livewire\Community\ForumShow;
 use App\Livewire\Community\StaffPostShow;
@@ -165,6 +166,12 @@ Route::get('/galeria/fotos/{photo:uuid}', function (GalleryPhoto $photo) {
 
     return Storage::disk($photo->file_disk)->response($photo->file_path);
 })->middleware(['auth', 'expire-delivered-session', SandboxPrivateFileResponse::class])->name('gallery.photos.show');
+
+/** Agenda estudiantil: docentes, directivos, estudiantes y acudientes. */
+Route::middleware(['auth', 'expire-delivered-session'])->group(function () {
+    Route::get('/agenda', AgendaPage::class)->name('portal.agenda');
+    Route::get('/agenda/{uuid}', AgendaPage::class)->whereUuid('uuid')->name('portal.agenda.show');
+});
 
 /** Chat: los cuatro roles. */
 Route::middleware(['auth', 'expire-delivered-session'])->group(function () {
