@@ -13,7 +13,7 @@ use Tests\TestCase;
 
 /**
  * ExpireDeliveredStudentSession::isPurePoll(): un wire:poll sin expresión (los
- * tres del proyecto -- notification-bell, group-chat, private-chat-panel)
+ * tres del proyecto -- notification-bell, el chat, private-chat-panel)
  * dispara $wire.$commit() del cliente, que viaja SIN 'calls' y SIN 'updates'
  * (verificado contra vendor/livewire/livewire/dist/livewire.js, no asumido).
  * Sin distinguir esto de una interacción real, un sondeo periódico sin
@@ -42,7 +42,7 @@ class DeliveredSessionPollExpirationTest extends TestCase
         $teacher = User::factory()->create()->assignRole('teacher');
         $this->student = User::factory()->create(['group_id' => $group->id])->assignRole('student');
 
-        $this->chatUrl = route('student.chat');
+        $this->chatUrl = route('portal.chat.show', ['ciclo', $group->uuid]);
 
         $this->actingAs($teacher);
         $this->grant = app(GrantStudentSessionAction::class)->execute($teacher, $this->student, $group, null, null);
@@ -50,7 +50,7 @@ class DeliveredSessionPollExpirationTest extends TestCase
 
     public function test_a_poll_after_51_idle_minutes_still_closes_the_session(): void
     {
-        $snapshot = $this->groupChatSnapshot();
+        $snapshot = $this->chatSnapshot();
 
         session(['active_grant_last_seen_at' => now()->subMinutes(51)->toISOString()]);
 
@@ -69,7 +69,7 @@ class DeliveredSessionPollExpirationTest extends TestCase
      */
     public function test_repeated_polling_without_real_activity_eventually_closes_the_session(): void
     {
-        $snapshot = $this->groupChatSnapshot();
+        $snapshot = $this->chatSnapshot();
         $start = now();
 
         session(['active_grant_last_seen_at' => $start->toISOString()]);
@@ -98,7 +98,7 @@ class DeliveredSessionPollExpirationTest extends TestCase
 
     public function test_a_real_interaction_renews_the_mark(): void
     {
-        $snapshot = $this->groupChatSnapshot();
+        $snapshot = $this->chatSnapshot();
 
         session(['active_grant_last_seen_at' => now()->subMinutes(30)->toISOString()]);
 
@@ -119,7 +119,7 @@ class DeliveredSessionPollExpirationTest extends TestCase
         $this->assertLessThan(5, now()->diffInSeconds(\Carbon\Carbon::parse($renewedAt)));
     }
 
-    private function groupChatSnapshot(): string
+    private function chatSnapshot(): string
     {
         $html = $this->get($this->chatUrl)->assertOk()->getContent();
 
@@ -128,12 +128,12 @@ class DeliveredSessionPollExpirationTest extends TestCase
         foreach ($matches[1] as $encoded) {
             $snapshot = html_entity_decode($encoded, ENT_QUOTES);
 
-            if (str_contains(json_decode($snapshot, true)['memo']['name'] ?? '', 'group-chat')) {
+            if (str_contains(json_decode($snapshot, true)['memo']['name'] ?? '', 'chat.chat-page')) {
                 return $snapshot;
             }
         }
 
-        $this->fail('No se encontró el snapshot de GroupChat en el HTML de la página.');
+        $this->fail('No se encontró el snapshot del chat en el HTML de la página.');
     }
 
     private function pollViaLivewireUpdate(string $snapshot)
