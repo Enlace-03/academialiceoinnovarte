@@ -27,6 +27,7 @@ class NotificationBell extends Component
     public const CATEGORIES = [
         'forum' => ['forum_reply_received', 'forum_activity', 'staff_post_published', 'staff_reply_received'],
         'chat' => ['private_chat_message_received', 'direct_message_received'],
+        'agenda' => ['agenda_note_received'],
         'dates' => [
             'submission_deadline_reminder', 'school_event_created', 'school_event_updated',
             'school_event_cancelled', 'school_event_reminder', 'project_closing',
