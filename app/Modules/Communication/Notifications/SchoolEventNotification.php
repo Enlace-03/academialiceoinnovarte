@@ -36,6 +36,11 @@ abstract class SchoolEventNotification extends Notification
 
     protected function actionUrl(): string
     {
-        return route('portal.calendar', ['evento' => $this->event->uuid]);
+        // El de una reunión de directivos lleva a la reunión, donde se confirma.
+        $post = $this->event->staffPost()->first();
+
+        return $post !== null
+            ? url('/foros/directivos/'.$post->uuid)
+            : route('portal.calendar', ['evento' => $this->event->uuid]);
     }
 }

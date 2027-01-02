@@ -52,6 +52,6 @@ class LibraryHome extends Component
             'official' => $this->official,
             'documents' => app(ResolveOfficialDocumentsAction::class)->execute(auth()->user()),
             'resources' => app(ResolveVisibleResourceSectionsAction::class)->execute(auth()->user()),
-        ])->layout('layouts.portal', ['maxWidth' => 'max-w-[1010px]']);
+        ])->layout('layouts.portal', ['maxWidth' => 'mx-auto max-w-[1440px]']);
     }
 }

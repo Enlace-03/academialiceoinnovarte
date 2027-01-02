@@ -17,7 +17,7 @@ use Livewire\WithFileUploads;
  * Perfil del estudiante. Todo es de solo lectura salvo la foto, que el
  * acudiente gestiona en los ciclos 1 y 2 (UserPolicy::uploadPhoto).
  */
-#[Layout('layouts.portal', ['maxWidth' => 'max-w-[1010px]'])]
+#[Layout('layouts.portal', ['maxWidth' => 'mx-auto max-w-[1440px]'])]
 class ChildProfile extends Component
 {
     use SelectsChild;

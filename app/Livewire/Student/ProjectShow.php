@@ -27,7 +27,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * actividad (esta última usada por notificaciones guardadas). La entrega de
  * la actividad abierta es el componente anidado Student\EvidenceShow.
  */
-#[Layout('layouts.portal', ['maxWidth' => 'max-w-[1010px]'])]
+#[Layout('layouts.portal', ['maxWidth' => 'mx-auto max-w-[1440px]'])]
 class ProjectShow extends Component
 {
     public Project $project;

@@ -27,10 +27,13 @@ $institution = ['title' => 'Institución', 'items' => [
     ['label' => 'Docentes', 'icon' => 'teacher', 'route' => 'portal.teachers', 'active' => ['portal.teachers*']],
     ['label' => 'Grupos', 'icon' => 'groups', 'route' => 'portal.groups', 'active' => ['portal.groups*', 'portal.students*']],
 ]];
-$chats = ['title' => 'Aula Cocreativa', 'items' => [
+$forums = ['label' => 'Foros', 'icon' => 'forum', 'route' => 'portal.forums', 'active' => ['portal.forums*', 'portal.staff-posts*']];
+$tables = ['label' => 'Mesas interactivas', 'icon' => 'groups', 'route' => 'portal.tables', 'active' => ['portal.tables*']];
+$chatItems = [
     ['label' => 'Chat de grupo', 'icon' => 'chat', 'resource' => GroupChatModeration::class],
-    ['label' => 'Chats privados', 'icon' => 'forum', 'resource' => PrivateChats::class],
-]];
+    ['label' => 'Chats privados', 'icon' => 'send', 'resource' => PrivateChats::class],
+];
+$chats = fn (array $before): array => ['title' => 'Aula Cocreativa', 'items' => [...$before, ...$chatItems]];
 $documents = ['title' => 'Documentos', 'items' => [
     $document('Institucionales', 'file', 'institucionales'),
     $document('Pedagógicos', 'book', 'pedagogicos'),
@@ -47,10 +50,12 @@ return [
         'student' => [
             ['title' => 'Proyectos', 'items' => [
                 ['label' => 'Calendario', 'icon' => 'calendar', 'route' => 'portal.calendar'],
-                ['label' => 'Mis proyectos', 'icon' => 'trophy', 'route' => 'student.projects.index', 'active' => ['student.projects.*', 'student.evidence.*', 'student.forum.*']],
+                ['label' => 'Mis proyectos', 'icon' => 'trophy', 'route' => 'student.projects.index', 'active' => ['student.projects.*', 'student.evidence.*']],
             ]],
             ['title' => 'Aula Cocreativa', 'items' => [
+                $forums,
                 ['label' => 'Chat', 'icon' => 'chat', 'route' => 'student.chat'],
+                $tables,
                 $gallery,
             ]],
             $library,
@@ -67,7 +72,7 @@ return [
         'teacher' => [
             $community(['label' => 'Sistema de evaluación', 'icon' => 'file', 'route' => 'portal.assessment', 'active' => ['portal.assessment', 'portal.rubrics*', 'portal.evaluate*']]),
             $institution,
-            $chats,
+            $chats([$forums, $tables]),
             $documents,
             $resources,
             $library,
@@ -76,7 +81,7 @@ return [
         'director' => [
             $community(['label' => 'Sistema de evaluación', 'icon' => 'file', 'route' => 'portal.evaluation']),
             $institution,
-            $chats,
+            $chats([$forums]),
             $documents,
             $resources,
             ['title' => 'Atelier', 'items' => [

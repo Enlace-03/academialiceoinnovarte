@@ -2,6 +2,11 @@
 
 namespace App\Providers;
 
+use App\Modules\Community\Models\StaffPost;
+use App\Modules\Community\Models\StaffPostReply;
+use App\Modules\Community\Policies\StaffPostPolicy;
+use Illuminate\Database\Eloquent\Relations\Relation;
+
 use App\Modules\Communication\Listeners\NotifyStudentsOfNewProject;
 use App\Modules\Project\Events\ProjectPublished;
 use App\Models\User;
@@ -28,6 +33,10 @@ use App\Modules\Community\Events\PrivateChatMessageSent;
 use App\Modules\Community\Events\SchoolEventCreated;
 use App\Modules\Community\Events\SchoolEventDeleted;
 use App\Modules\Community\Events\SchoolEventRescheduled;
+use App\Modules\Community\Events\StaffPostPublished;
+use App\Modules\Community\Events\StaffPostReplyCreated;
+use App\Modules\Communication\Listeners\NotifyStaffReplyAuthor;
+use App\Modules\Communication\Listeners\NotifyTeachersOfStaffPost;
 use App\Modules\Communication\Listeners\NotifySchoolEventCancelled;
 use App\Modules\Communication\Listeners\NotifySchoolEventParticipants;
 use App\Modules\Communication\Listeners\NotifySchoolEventRescheduled;
@@ -95,6 +104,14 @@ class AppServiceProvider extends ServiceProvider
     {
         Schema::defaultStringLength(191);
 
+        // Solo alias: enforceMorphMap() afectaría a permisos y notificaciones.
+        Relation::morphMap([
+            'forum_thread' => ForumThread::class,
+            'forum_post' => ForumPost::class,
+            'staff_post' => StaffPost::class,
+            'staff_post_reply' => StaffPostReply::class,
+        ]);
+
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(Cycle::class, CyclePolicy::class);
         Gate::policy(ThinkingField::class, ThinkingFieldPolicy::class);
@@ -109,6 +126,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Submission::class, SubmissionPolicy::class);
         Gate::policy(ForumThread::class, ForumThreadPolicy::class);
         Gate::policy(ForumPost::class, ForumPostPolicy::class);
+        Gate::policy(StaffPost::class, StaffPostPolicy::class);
         Gate::policy(ChatMessage::class, ChatMessagePolicy::class);
         Gate::policy(GalleryPost::class, GalleryPostPolicy::class);
         Gate::policy(PrivateChatThread::class, PrivateChatThreadPolicy::class);
@@ -152,6 +170,8 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(SchoolEventCreated::class, NotifySchoolEventParticipants::class);
         Event::listen(SchoolEventRescheduled::class, NotifySchoolEventRescheduled::class);
         Event::listen(SchoolEventDeleted::class, NotifySchoolEventCancelled::class);
+        Event::listen(StaffPostPublished::class, NotifyTeachersOfStaffPost::class);
+        Event::listen(StaffPostReplyCreated::class, NotifyStaffReplyAuthor::class);
         Event::listen(LibraryItemReviewed::class, NotifyLibraryItemReviewed::class);
     }
 }

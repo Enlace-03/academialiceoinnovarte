@@ -16,6 +16,6 @@ class CalendarPage extends Component
             'component' => app(PortalNavigation::class)->roleKey(auth()->user()) === 'student'
                 ? 'student.my-calendar'
                 : 'shared.school-calendar',
-        ])->layout('layouts.portal', ['maxWidth' => 'max-w-[1010px]']);
+        ])->layout('layouts.portal', ['maxWidth' => 'mx-auto max-w-[1440px]']);
     }
 }

@@ -13,11 +13,18 @@ final class RecordForumPostCreated
     public function handle(ForumPostCreated $event): void
     {
         $post = $event->post;
-        $project = $post->thread->project;
+        // Solo cuentan los estudiantes: un docente que participa no acumula avance.
+        if (! $post->user->hasRole('student')) {
+            return;
+        }
+
+        // Un foro sin proyecto queda en el log, pero no mueve ningún avance.
+        $project = $post->thread?->project;
+
 
         LearningEvent::create([
             'student_id' => $post->user_id,
-            'project_id' => $project->id,
+            'project_id' => $project?->id,
             'event_type' => 'forum_post_created',
             'payload' => [
                 'forum_post_id' => $post->id,
@@ -27,6 +34,8 @@ final class RecordForumPostCreated
             'occurred_at' => now(),
         ]);
 
-        RecalculateStudentProgressJob::dispatch($post->user, $project);
+        if ($project !== null) {
+            RecalculateStudentProgressJob::dispatch($post->user, $project);
+        }
     }
 }

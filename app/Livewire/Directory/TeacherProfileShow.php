@@ -15,7 +15,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
-#[Layout('layouts.portal', ['maxWidth' => 'max-w-[1010px]'])]
+#[Layout('layouts.portal', ['maxWidth' => 'mx-auto max-w-[1440px]'])]
 class TeacherProfileShow extends Component
 {
     private const MAX_PROJECTS = 5;

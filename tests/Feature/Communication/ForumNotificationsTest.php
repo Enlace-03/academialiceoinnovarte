@@ -3,14 +3,15 @@
 namespace Tests\Feature\Communication;
 
 use App\Models\User;
+use App\Modules\Communication\Notifications\ForumActivity;
 use App\Modules\Communication\Notifications\ForumReplyReceived;
 use App\Modules\Community\Actions\CreateForumPostAction;
 use App\Modules\Community\Models\ForumPost;
 use App\Modules\Community\Models\ForumThread;
 use App\Modules\Institution\Models\Institution;
+use App\Modules\Institution\Models\SchoolGrade;
 use App\Modules\Project\Models\Project;
 use Database\Seeders\RolePermissionSeeder;
-use Filament\Notifications\DatabaseNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
@@ -29,9 +30,10 @@ class ForumNotificationsTest extends TestCase
 
     public function test_replying_to_someone_elses_post_notifies_its_author_by_mail_and_in_platform(): void
     {
-        $rootAuthor = User::factory()->create()->assignRole('student');
-        $replier = User::factory()->create()->assignRole('student');
         $thread = ForumThread::factory()->create();
+        $grade = SchoolGrade::factory()->create(['cycle_id' => $thread->project->cycle_id]);
+        $rootAuthor = User::factory()->create(['school_grade_id' => $grade->id])->assignRole('student');
+        $replier = User::factory()->create(['school_grade_id' => $grade->id])->assignRole('student');
         $rootPost = ForumPost::factory()->create(['forum_thread_id' => $thread->id, 'user_id' => $rootAuthor->id]);
 
         Notification::fake();
@@ -72,11 +74,6 @@ class ForumNotificationsTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    /**
-     * Vía Filament\Notifications\Notification::sendToDatabase() (ver
-     * docblock de NotifyTeacherOfForumActivity) -- via() siempre es
-     * ['database'], garantizado por el framework, no por nuestro código.
-     */
     public function test_the_teacher_with_project_authority_is_notified_in_platform_only_never_by_mail(): void
     {
         $teacher = User::factory()->create()->assignRole('teacher');
@@ -88,8 +85,8 @@ class ForumNotificationsTest extends TestCase
 
         app(CreateForumPostAction::class)->execute($thread, $student, ['content' => 'una pregunta']);
 
-        Notification::assertSentTo($teacher, DatabaseNotification::class, function (DatabaseNotification $notification) {
-            return $notification->data['format'] === 'filament';
+        Notification::assertSentTo($teacher, ForumActivity::class, function (ForumActivity $notification) use ($teacher) {
+            return $notification->via($teacher) === ['database'];
         });
     }
 
@@ -103,6 +100,6 @@ class ForumNotificationsTest extends TestCase
 
         app(CreateForumPostAction::class)->execute($thread, $teacher, ['content' => 'aviso del docente']);
 
-        Notification::assertNotSentTo($teacher, DatabaseNotification::class);
+        Notification::assertNotSentTo($teacher, ForumActivity::class);
     }
 }

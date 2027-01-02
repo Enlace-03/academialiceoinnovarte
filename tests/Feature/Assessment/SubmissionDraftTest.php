@@ -89,8 +89,8 @@ class SubmissionDraftTest extends TestCase
         StudentPhaseSchedule::factory()->create([
             'student_id' => $this->student->id,
             'phase_id' => $this->evidence->phase_id,
-            'start_date' => today()->subWeek()->toDateString(),
-            'end_date' => today()->addDays($days)->toDateString(),
+            'start_date' => \App\Modules\Shared\Support\SchoolClock::today()->subWeek()->toDateString(),
+            'end_date' => \App\Modules\Shared\Support\SchoolClock::today()->addDays($days)->toDateString(),
         ]);
     }
 
@@ -226,7 +226,7 @@ class SubmissionDraftTest extends TestCase
         $this->dueIn(-1);
         $this->assertRefused($submission);
 
-        StudentPhaseSchedule::query()->update(['end_date' => today()->addWeek()->toDateString()]);
+        StudentPhaseSchedule::query()->update(['end_date' => \App\Modules\Shared\Support\SchoolClock::today()->addWeek()->toDateString()]);
         $evaluation = Evaluation::factory()->create([
             'submission_id' => $submission->id,
             'evaluator_type' => 'teacher',

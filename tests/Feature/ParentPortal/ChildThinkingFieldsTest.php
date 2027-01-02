@@ -16,7 +16,7 @@ use Tests\TestCase;
  * Primer nivel del drill-down del acudiente (campo de pensamiento →
  * proyectos → detalle). isGuardianOf() se re-verifica en este componente
  * puntual, no solo confiado a una capa externa -- mismo criterio de
- * defensa en profundidad que ForumThreadShow/GroupChat con
+ * defensa en profundidad que ForumShow/GroupChat con
  * hasRole('student').
  */
 class ChildThinkingFieldsTest extends TestCase

@@ -95,6 +95,10 @@ return [
             // PrivateChatThreadPolicyTest::test_institutional_viewer_with_only_view_all_can_read_but_not_write.
             // NO fusionar private_chats.view.all con ninguna autoridad de escritura
             // en un preset futuro sin revisar esta nota primero.
+            'forums.create'      => 'Crear foros y mesas interactivas',
+            'forums.moderate'    => 'Ver y moderar cualquier foro o mesa',
+            'staff_posts.manage' => 'Publicar y convocar reuniones para los docentes',
+
             'events.create'     => 'Crear eventos del calendario escolar',
             'events.update.own' => 'Editar y eliminar eventos propios',
             'events.update.all' => 'Editar y eliminar cualquier evento',
@@ -146,6 +150,7 @@ return [
             'chat.moderate',
             'gallery.publish', 'gallery.update.all',
             'events.create', 'events.update.all',
+            'forums.create', 'forums.moderate', 'staff_posts.manage',
             'library.upload', 'library.review', 'library.delete.all', 'library.official.manage',
             // Lectura institucional + moderación (protección infantil, Ley 1620) --
             // la escritura real en un chat puntual ya viene dada arriba por
@@ -173,6 +178,7 @@ return [
             'chat.moderate',
             'gallery.publish', 'gallery.update.all',
             'events.create', 'events.update.all',
+            'forums.create', 'forums.moderate', 'staff_posts.manage',
             'library.upload', 'library.review', 'library.delete.all', 'library.official.manage',
             // Lectura institucional + moderación (protección infantil, Ley 1620) --
             // la escritura real en un chat puntual ya viene dada arriba por
@@ -194,6 +200,7 @@ return [
             'rubrics.manage', 'submissions.evaluate', 'observations.write.own',
             'gallery.publish', 'gallery.update.own',
             'events.create', 'events.update.own',
+            'forums.create',
             'library.upload', 'library.review',
             // "Cualquier docente" por falta de teacher_assignments real (ver
             // ReportCardPolicy); secretary NO lo tiene a propósito.

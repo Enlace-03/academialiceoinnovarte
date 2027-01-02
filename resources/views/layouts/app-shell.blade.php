@@ -20,12 +20,12 @@
     @endphp
 
     <div class="flex min-h-screen flex-col" x-data="{ menu: false, logout: false }">
-        <header class="relative z-30 flex h-[72px] shrink-0 items-center justify-between gap-3 bg-white px-4 shadow-[0_4px_4px_rgba(0,0,0,0.25)] lg:h-[152px] lg:px-[37px]">
+        <header class="relative z-30 flex h-[72px] shrink-0 items-center justify-between gap-3 bg-white px-4 shadow-[0_4px_4px_rgba(0,0,0,0.25)] lg:h-[80px] lg:px-[37px]">
             <div class="flex items-center gap-3">
                 <button type="button" x-on:click="menu = true" x-bind:aria-expanded="menu" aria-label="Abrir menú" class="rounded-md p-1 text-2xl leading-none lg:hidden">&#9776;</button>
                 <a href="{{ route('portal.home') }}" wire:navigate class="flex items-center gap-2 lg:gap-0" aria-label="InnovArTec, ir al escritorio">
-                    <img src="{{ asset('images/innovartec/portal/logo-mascota.webp') }}" alt="" class="h-11 w-auto lg:h-[88px]">
-                    <img src="{{ asset('images/innovartec/portal/logo-palabra.webp') }}" alt="" class="hidden h-6 w-auto sm:block lg:h-[45px]">
+                    <img src="{{ asset('images/innovartec/portal/logo-mascota.webp') }}" alt="" class="h-11 w-auto lg:h-[56px]">
+                    <img src="{{ asset('images/innovartec/portal/logo-palabra.webp') }}" alt="" class="hidden h-6 w-auto sm:block lg:h-[30px]">
                 </a>
             </div>
 
@@ -34,7 +34,7 @@
 
                 <div class="relative" x-data="{ open: false }" x-on:keydown.escape="open = false" x-on:click.outside="open = false">
                     <button type="button" x-on:click="open = ! open" x-bind:aria-expanded="open" aria-label="Mi cuenta" class="block rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-innov-purple">
-                        <x-portal.avatar :user="$user" class="size-11 text-lg lg:size-[77px] lg:text-3xl" />
+                        <x-portal.avatar :user="$user" class="size-11 text-lg lg:size-[52px] lg:text-2xl" />
                     </button>
                     <div x-show="open" x-cloak class="absolute right-0 mt-2 w-60 overflow-hidden rounded-[10px] border border-innov-purple bg-white py-1 shadow-lg">
                         <p class="border-b border-innov-line px-4 py-2 text-sm font-extrabold">{{ $user->name }}</p>

@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'youtube' => [
+        'ca_bundle' => env('YOUTUBE_CA_BUNDLE'),
+    ],
+
 ];

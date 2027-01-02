@@ -21,7 +21,7 @@ use Livewire\Component;
  * status='published' explícito: este query no pasa por ProjectPolicy. Sin
  * grado asignado, lista vacía (fail-closed, igual que canAccessProject).
  */
-#[Layout('layouts.portal', ['maxWidth' => 'max-w-[1010px]'])]
+#[Layout('layouts.portal', ['maxWidth' => 'mx-auto max-w-[1440px]'])]
 class MyProjects extends Component
 {
     /** 'terminados' o un tipo de proyecto; cualquier otro valor equivale a todos. */

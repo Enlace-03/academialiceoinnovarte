@@ -16,7 +16,7 @@ use Livewire\Component;
  * ningún wire:click posible que mute nada de $child.
  *
  * hasRole('parent') + isGuardianOf($child) explícitos en mount() (defensa
- * en profundidad, mismo patrón que ForumThreadShow/GroupChat con
+ * en profundidad, mismo patrón que ForumShow/GroupChat con
  * hasRole('student')): el middleware role:parent de la ruta y la Policy no
  * son el único punto de verdad -- que {child:uuid} resuelva a un User real
  * no basta, debe ser hijo del acudiente autenticado.

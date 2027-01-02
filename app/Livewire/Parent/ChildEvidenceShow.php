@@ -36,7 +36,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * Solo lectura confirmado explícitamente por reflection en
  * ChildEvidenceShowTest::test_component_has_no_writable_public_methods().
  */
-#[Layout('layouts.portal', ['maxWidth' => 'max-w-[1010px]'])]
+#[Layout('layouts.portal', ['maxWidth' => 'mx-auto max-w-[1440px]'])]
 class ChildEvidenceShow extends Component
 {
     public User $child;

@@ -45,12 +45,12 @@ class ForumThreadList extends Component
 
         $this->validate();
 
-        $thread = app(CreateForumThreadAction::class)->execute($this->project, auth()->user(), [
+        $thread = app(CreateForumThreadAction::class)->execute(auth()->user(), [
             'title' => $this->newThreadTitle,
             'phase_id' => $this->newThreadPhaseId,
-        ]);
+        ], $this->project);
 
-        $this->redirectRoute('student.forum.show', ['project' => $this->project->uuid, 'thread' => $thread->uuid], navigate: true);
+        $this->redirectRoute('portal.forums.show', $thread, navigate: true);
     }
 
     public function render()

@@ -98,6 +98,6 @@ class LearningGoals extends Component
             'years' => $all->pluck('school_year')->filter()->unique()->sortDesc()->values(),
             'goals' => $goals,
             'empty' => $filtering ? [] : array_diff(array_keys($topics), $all->pluck('topic')->all()),
-        ])->layout('layouts.portal', ['maxWidth' => 'max-w-[1010px]']);
+        ])->layout('layouts.portal', ['maxWidth' => 'mx-auto max-w-[1440px]']);
     }
 }

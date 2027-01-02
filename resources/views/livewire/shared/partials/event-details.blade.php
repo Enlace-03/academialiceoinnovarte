@@ -57,6 +57,10 @@
     @endif
 
     <div class="flex flex-wrap justify-end gap-3">
+        @php $meetingPost = $event->staffPost()->first(); @endphp
+        @if ($meetingPost && auth()->user()->can('view', $meetingPost))
+            <x-portal.button variant="secondary" size="md" :href="route('portal.staff-posts.show', $meetingPost)" class="max-sm:min-h-11">Ver la reunión</x-portal.button>
+        @endif
         @if ($canDelete ?? false)
             <x-portal.button variant="danger-outline" size="md" wire:click="askDelete" class="max-sm:min-h-11 sm:mr-auto">
                 <x-portal.icon name="trash" class="mr-2 size-4" /> Eliminar evento

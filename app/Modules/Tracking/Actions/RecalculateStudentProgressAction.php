@@ -124,7 +124,7 @@ final class RecalculateStudentProgressAction
         return ForumPost::query()
             ->where('user_id', $student->id)
             ->where('is_hidden', false)
-            ->whereHas('thread', fn ($query) => $query->where('phase_id', $phase->id))
+            ->whereHas('thread', fn ($query) => $query->withTrashed()->where('phase_id', $phase->id))
             ->count();
     }
 
@@ -253,7 +253,7 @@ final class RecalculateStudentProgressAction
     {
         $max = ForumPost::query()
             ->where('user_id', $student->id)
-            ->whereHas('thread', fn ($query) => $query->where('project_id', $project->id))
+            ->whereHas('thread', fn ($query) => $query->withTrashed()->where('project_id', $project->id))
             ->max('created_at');
 
         return $max !== null ? Carbon::parse($max) : null;

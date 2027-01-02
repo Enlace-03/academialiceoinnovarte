@@ -33,6 +33,6 @@ class PortalHome extends Component
                 'teacher' => 'staff.teacher-dashboard',
                 'director' => 'staff.director-dashboard',
             ][app(PortalNavigation::class)->roleKey(auth()->user())] ?? null,
-        ])->layout('layouts.portal', ['maxWidth' => 'max-w-[1010px]']);
+        ])->layout('layouts.portal', ['maxWidth' => 'mx-auto max-w-[1440px]']);
     }
 }

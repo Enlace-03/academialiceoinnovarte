@@ -17,7 +17,7 @@ use Illuminate\Validation\ValidationException;
  * evitar. Registra la entrega ANTES de cambiar de identidad (para que
  * quede constancia aunque algo falle después), y guarda el id de la
  * entrega en la sesión NUEVA (después de loginUsingId, que regenera la
- * sesión) para que GroupChat/ProjectShow/ForumThreadShow y el middleware de
+ * sesión) para que GroupChat/ProjectShow/ForumShow y el middleware de
  * expiración sepan de qué entrega se trata sin adivinar por heurística.
  */
 final class GrantStudentSessionAction

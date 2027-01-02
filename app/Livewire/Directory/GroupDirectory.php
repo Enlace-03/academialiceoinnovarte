@@ -23,7 +23,7 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /** Estudiantes por ciclo y grado (directivos y docentes). */
-#[Layout('layouts.portal', ['maxWidth' => 'max-w-[1010px]'])]
+#[Layout('layouts.portal', ['maxWidth' => 'mx-auto max-w-[1440px]'])]
 class GroupDirectory extends Component
 {
     private const PER_PAGE = 30;

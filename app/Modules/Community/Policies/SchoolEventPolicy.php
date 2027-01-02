@@ -38,6 +38,11 @@ class SchoolEventPolicy
 
     public function update(User $user, SchoolEvent $event): bool
     {
+        // El evento de una reunión de directivos se cambia desde la reunión.
+        if ($event->staffPost()->exists()) {
+            return false;
+        }
+
         return $user->checkPermissionTo('events.update.all')
             || ($user->checkPermissionTo('events.update.own') && $event->created_by_user_id === $user->id);
     }
