@@ -43,12 +43,17 @@ class ChatPage extends Component
 
     public int $shown = 30;
 
+    /** Persona preelegida para "Nuevo chat" (?con=uuid desde un perfil). */
+    #[Locked]
+    public string $with = '';
+
     public function mount(?string $type = null, ?string $key = null): void
     {
         abort_if(app(PortalNavigation::class)->roleKey(auth()->user()) === null, 403);
 
         $this->type = (string) $type;
         $this->key = (string) $key;
+        $this->with = (string) request()->query('con', '');
 
         if ($this->type !== '') {
             $this->chat();

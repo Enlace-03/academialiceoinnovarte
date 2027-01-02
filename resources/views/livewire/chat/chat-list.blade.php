@@ -1,5 +1,9 @@
 <div class="flex h-full min-h-0 flex-col" wire:poll.30s.visible>
     <div class="flex flex-col gap-3 border-b border-innov-line p-3">
+        <div class="flex items-center justify-between gap-2">
+            <h2 class="text-xl font-extrabold">{{ auth()->user()->hasRole('parent') ? 'Mensajes' : 'Chat' }}</h2>
+            <x-portal.button size="md" x-data x-on:click="$dispatch('new-chat')" class="max-sm:min-h-11">Nuevo chat</x-portal.button>
+        </div>
         <x-portal.search-input label="Buscar" />
         @if ($filters)
             <x-portal.filter-pills :filters="$filters" :current="$filter" class="!gap-2" />
