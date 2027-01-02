@@ -223,7 +223,7 @@ class ForumShow extends Component
             'posts' => $posts,
             'hasOlder' => $total > $posts->count(),
             'side' => $side,
-            'filter' => $filter,
+            'current' => $filter,
             'filters' => ForumListing::filters($user, $tables),
             'canPost' => $user->can('create', [ForumPost::class, $thread]),
             'canModerate' => $user->can('hide', $thread),

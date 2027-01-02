@@ -272,6 +272,10 @@ En ambos casos, la propia documentación de la regla ya lo advierte (`GroupRequi
 
 **Cuándo retomarlo:** si aparece una tercera variante de este patrón (un tercer lugar que muestre notificaciones con su propio criterio de formato/filtro), tratarlo como el mismo caso que #18 — señal de que conviene una capa única de "centro de notificaciones" en vez de que cada consumidor de la tabla `notifications` decida su propio filtro por separado.
 
+**Actualización (entrega 7):** la actividad de foro ya no usa el formato de Filament. Es la notificación propia
+`forum_activity`, con `action_url`, y sale en la campanita del portal. Las publicaciones y respuestas de directivos siguen
+el mismo camino.
+
 ## 24. Notificaciones al docente sin agrupar: una por post/entrega, sin límite (Hito 5a)
 
 **Estado:** riesgo conocido, aceptado a propósito para esta primera versión — no implementado ningún mecanismo de agrupación todavía.
@@ -281,6 +285,9 @@ En ambos casos, la propia documentación de la regla ya lo advierte (`GroupRequi
 **Por qué se deja así por ahora:** con el volumen actual (~200 estudiantes, un docente con 1-3 proyectos activos a la vez, tráfico de foro moderado) el riesgo es bajo — no se bloqueó el hito por esto. Pero no es hipotético: un hilo con 20-30 respuestas en un día ya generaría 20-30 notificaciones individuales para ese docente, ahogando las que sí importan (una entrega real). El patrón más natural cuando eso ocurra no es silenciar, sino agrupar (ej. un resumen diario "hay actividad nueva en 2 de tus proyectos" en vez de notificación por evento).
 
 **Cuándo retomarlo:** si el volumen real de un docente activo empieza a generar más de, digamos, 10-15 notificaciones/día de forma sostenida — señal de que vale la pena introducir un job de resumen diario en vez de notificación por evento, sin necesidad de rediseñar los listeners actuales (seguirían escribiendo el detalle crudo en algún lado; cambiaría solo cómo se agrupa antes de notificar).
+
+**Actualización (entrega 7):** en foros hay un solo aviso por foro mientras siga sin leer, y las mesas no avisan de cada
+aporte. Las entregas siguen sin agrupar.
 
 ## 25. Patrón: assets de Tailwind sin recompilar en local generan bugs visuales silenciosos (Hito 5a, segunda vuelta)
 
@@ -440,3 +447,12 @@ En ambos casos, la propia documentación de la regla ya lo advierte (`GroupRequi
 - Las fechas límite dependen del cron `schedule:run` (ver #22): sin él no salen los avisos de cierre ni los recordatorios.
 - La organización de un ABP ("libre" o "fases") se elige hoy en el formulario; cuando el colegio decida, dejar una sola
   opción en `config/project.php` (`structures`).
+
+## Entrega 7 (foros, publicaciones y mesas) — pendientes
+
+- `/academia` conserva sus dos pestañas de foro. Los foros sin proyecto y las mesas solo se moderan desde el portal.
+- Un foro nuevo no avisa a los estudiantes: aparece en su escritorio.
+- Eliminar un foro, una mesa o una publicación no borra nada de la base ni del disco. Producción tiene 2,44 GB: revisar
+  el tamaño de `storage/app/private/community` al cierre de cada periodo.
+- Las pantallas se armaron con las capturas de Figma y los componentes del portal, sin `get_design_context`. El ícono
+  `megaphone.svg` es propio: cambiarlo por el de Figma si no convence.

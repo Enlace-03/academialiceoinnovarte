@@ -14,7 +14,7 @@
 @endphp
 <div class="flex flex-col gap-4" x-data x-on:visibilitychange.window="if (! document.hidden) $wire.$refresh()">
     @unless ($embedded)
-        <x-portal.breadcrumb :items="[$tables ? 'Mesas interactivas' : 'Foros' => route($index, ['ver' => $filter])]" :current="$thread->title" />
+        <x-portal.breadcrumb :items="[$tables ? 'Mesas interactivas' : 'Foros' => route($index, ['ver' => $current])]" :current="$thread->title" />
     @endunless
 
     <div class="flex flex-col gap-3 lg:flex-row lg:items-stretch">
@@ -24,7 +24,7 @@
                 @if ($tables)
                     <div class="flex gap-2">
                         @foreach ($filters as $key => $text)
-                            <button type="button" wire:click="$set('filter', '{{ $key }}')" aria-pressed="{{ $filter === $key ? 'true' : 'false' }}" class="min-h-11 cursor-pointer rounded-[40px] border border-innov-title px-3 text-xs font-extrabold text-innov-title aria-pressed:bg-innov-title aria-pressed:text-white lg:min-h-8">{{ $text }}</button>
+                            <button type="button" wire:click="$set('filter', '{{ $key }}')" aria-pressed="{{ $current === $key ? 'true' : 'false' }}" class="min-h-11 cursor-pointer rounded-[40px] border border-innov-title px-3 text-xs font-extrabold text-innov-title aria-pressed:bg-innov-title aria-pressed:text-white lg:min-h-8">{{ $text }}</button>
                         @endforeach
                     </div>
                 @endif
@@ -33,7 +33,7 @@
                 @forelse ($side as $other)
                     @php $otherInfo = ForumKinds::describe($other->kind, $other->category); @endphp
                     <li wire:key="lado-{{ $other->uuid }}">
-                        <a href="{{ route($show, [$other, 'ver' => $filter]) }}" wire:navigate @if ($other->is($thread)) aria-current="page" @endif
+                        <a href="{{ route($show, [$other, 'ver' => $current]) }}" wire:navigate @if ($other->is($thread)) aria-current="page" @endif
                             class="flex items-center gap-2 border-t border-innov-line px-2.5 py-2 aria-[current=page]:bg-innov-lilac">
                             <span class="flex size-9 shrink-0 items-center justify-center rounded-lg {{ $boxes[$otherInfo['tone']] }}"><x-portal.icon :name="$otherInfo['icon']" class="size-4" /></span>
                             <span class="min-w-0">
@@ -63,7 +63,7 @@
                             <x-portal.status-chip :tone="$info['tone']">{{ $info['label'] }}</x-portal.status-chip>
                             <x-portal.status-chip :tone="$chips[$state['key']]">{{ $state['label'] }}</x-portal.status-chip>
                         </div>
-                        <h1 class="mt-1 text-lg font-extrabold [overflow-wrap:anywhere]">{{ $thread->title }}</h1>
+                        <{{ $embedded ? 'h2' : 'h1' }} class="mt-1 text-lg font-extrabold [overflow-wrap:anywhere]">{{ $thread->title }}</{{ $embedded ? 'h2' : 'h1' }}>
                         @if ($thread->description)
                             <p class="whitespace-pre-line text-sm font-medium [overflow-wrap:anywhere]">{{ $thread->description }}</p>
                         @endif
