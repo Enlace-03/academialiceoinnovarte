@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Modules\Communication\Listeners\NotifyDirectMessageRecipient;
+use App\Modules\Community\Events\DirectMessageSent;
 use App\Modules\Community\Models\StaffPost;
 use App\Modules\Community\Models\StaffPostReply;
 use App\Modules\Community\Policies\StaffPostPolicy;
@@ -179,6 +181,7 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(SubmissionRegistered::class, NotifyTeacherOfNewSubmission::class);
         Event::listen(SubmissionEvaluated::class, NotifyStudentOfEvaluation::class);
         Event::listen(PrivateChatMessageSent::class, NotifyPrivateChatParticipants::class);
+        Event::listen(DirectMessageSent::class, NotifyDirectMessageRecipient::class);
         Event::listen(SchoolEventCreated::class, NotifySchoolEventParticipants::class);
         Event::listen(SchoolEventRescheduled::class, NotifySchoolEventRescheduled::class);
         Event::listen(SchoolEventDeleted::class, NotifySchoolEventCancelled::class);

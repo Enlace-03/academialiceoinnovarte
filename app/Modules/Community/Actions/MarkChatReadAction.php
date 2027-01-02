@@ -15,11 +15,14 @@ final class MarkChatReadAction
 {
     public function execute(User $reader, DirectConversation|PrivateChatThread|Group|SchoolGrade $chat): void
     {
-        $messages = match (true) {
-            $chat instanceof DirectConversation, $chat instanceof PrivateChatThread => $chat->messages(),
-            $chat instanceof Group => $chat->chatMessages(),
-            default => $chat->chatMessages(),
-        };
+        if ($chat instanceof DirectConversation) {
+            $reader->unreadNotifications()
+                ->where('data->type', 'direct_message_received')
+                ->where('data->conversation', $chat->uuid)
+                ->update(['read_at' => now()]);
+        }
+
+        $messages = $chat instanceof DirectConversation || $chat instanceof PrivateChatThread ? $chat->messages() : $chat->chatMessages();
         $last = (int) $messages->max('id');
 
         if ($last === 0) {
