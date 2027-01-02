@@ -6,6 +6,8 @@
 
     <x-portal.message-banner role="student" />
 
+    <x-portal.agenda-pending :count="$agendaPending" />
+
     <section class="flex flex-col items-center gap-5 rounded-[10px] border border-innov-purple bg-innov-purple-soft px-6 sm:flex-row">
         <div class="flex-1 py-4">
             <p class="text-xl font-extrabold text-innov-purple">¡Hola!</p>

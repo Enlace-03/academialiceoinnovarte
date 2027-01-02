@@ -17,6 +17,8 @@ use App\Modules\Assessment\Events\SubmissionRegistered;
 use App\Modules\Assessment\Events\SubmissionWithdrawn;
 use App\Modules\Assessment\Models\Evaluation;
 use App\Modules\Assessment\Models\EvaluationAttachment;
+use App\Modules\Assessment\Events\AgendaNoteSent;
+use App\Modules\Communication\Listeners\NotifyAgendaNoteRecipients;
 use App\Modules\Assessment\Models\Observation;
 use App\Modules\Assessment\Models\ReportCard;
 use App\Modules\Assessment\Models\Rubric;
@@ -117,6 +119,7 @@ class AppServiceProvider extends ServiceProvider
             'staff_post' => StaffPost::class,
             'staff_post_reply' => StaffPostReply::class,
             'direct_message' => DirectMessage::class,
+            'observation' => Observation::class,
             'chat_message' => ChatMessage::class,
             'private_chat_message' => PrivateChatMessage::class,
             'direct_conversation' => DirectConversation::class,
@@ -163,6 +166,7 @@ class AppServiceProvider extends ServiceProvider
         // arriba -- este proyecto no usa auto-discovery de Listeners (viven
         // bajo app/Modules/, no en app/Listeners).
         Event::listen(ProjectPublished::class, NotifyStudentsOfNewProject::class);
+        Event::listen(AgendaNoteSent::class, NotifyAgendaNoteRecipients::class);
         Event::listen(SubmissionEvaluated::class, RecordSubmissionEvaluated::class);
         Event::listen(SubmissionRegistered::class, RecordSubmissionRegistered::class);
         Event::listen(SubmissionWithdrawn::class, RecordSubmissionWithdrawn::class);

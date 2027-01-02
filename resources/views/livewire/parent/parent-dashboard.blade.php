@@ -13,6 +13,8 @@
     @else
         <x-portal.child-selector :children="$children" :child="$child" />
 
+        <x-portal.agenda-pending :count="$agendaPending" />
+
         <div class="grid gap-5 md:grid-cols-2">
             <x-portal.card title="Calendario" icon="calendar" :href="route('portal.calendar')">
                 <x-portal.mini-calendar :marks="$monthMarks" />

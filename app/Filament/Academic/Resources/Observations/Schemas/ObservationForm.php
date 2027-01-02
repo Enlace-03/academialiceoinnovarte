@@ -6,7 +6,7 @@ use App\Models\User;
 use App\Modules\Project\Models\Project;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\Placeholder;
 use Filament\Schemas\Schema;
 
 class ObservationForm
@@ -33,9 +33,10 @@ class ObservationForm
                 ->rows(4)
                 ->columnSpanFull(),
 
-            Toggle::make('visible_to_parents')
-                ->label('Visible para el acudiente')
-                ->default(true),
+            Placeholder::make('internal_note')
+                ->hiddenLabel()
+                ->content('Nota interna: no la ven el estudiante ni su acudiente. Para escribirles, usa la Agenda estudiantil.')
+                ->columnSpanFull(),
         ]);
     }
 }

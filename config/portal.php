@@ -21,9 +21,11 @@ $community = fn (array $evaluation): array => ['title' => 'Comunidad', 'items' =
     ['label' => 'Metas de aprendizaje', 'icon' => 'trophy', 'route' => 'portal.goals', 'active' => ['portal.goals*']],
     $evaluation,
 ]];
+$agenda = ['label' => 'Agenda estudiantil', 'icon' => 'agenda', 'route' => 'portal.agenda', 'active' => ['portal.agenda*']];
 $institution = ['title' => 'Institución', 'items' => [
     ['label' => 'Docentes', 'icon' => 'teacher', 'route' => 'portal.teachers', 'active' => ['portal.teachers*']],
     ['label' => 'Grupos', 'icon' => 'groups', 'route' => 'portal.groups', 'active' => ['portal.groups*', 'portal.students*']],
+    $agenda,
 ]];
 $forums = ['label' => 'Foros', 'icon' => 'forum', 'route' => 'portal.forums', 'active' => ['portal.forums*', 'portal.staff-posts*']];
 $tables = ['label' => 'Mesas interactivas', 'icon' => 'groups', 'route' => 'portal.tables', 'active' => ['portal.tables*']];
@@ -46,6 +48,7 @@ return [
             ['title' => 'Proyectos', 'items' => [
                 ['label' => 'Calendario', 'icon' => 'calendar', 'route' => 'portal.calendar'],
                 ['label' => 'Mis proyectos', 'icon' => 'trophy', 'route' => 'student.projects.index', 'active' => ['student.projects.*', 'student.evidence.*']],
+                $agenda,
             ]],
             ['title' => 'Aula Cocreativa', 'items' => [
                 $forums,
@@ -59,6 +62,7 @@ return [
             ['title' => null, 'items' => [
                 ['label' => 'Calendario', 'icon' => 'calendar', 'route' => 'portal.calendar'],
                 ['label' => 'Mensajes', 'icon' => 'chat', 'route' => 'portal.chat', 'active' => ['portal.chat*']],
+                $agenda,
                 $forums,
                 ['label' => 'Perfil del estudiante', 'icon' => 'user', 'route' => 'parent.profile'],
                 ['label' => 'Proyectos', 'icon' => 'trophy', 'route' => 'parent.projects.index', 'active' => ['parent.projects.*', 'parent.child.*']],

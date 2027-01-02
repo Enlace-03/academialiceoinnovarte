@@ -34,6 +34,7 @@ class ParentDashboard extends Component
             'children' => $children,
             'child' => $child,
             'upcoming' => $upcoming,
+            'agendaPending' => app(\App\Modules\Assessment\Actions\ListAgendaNotesAction::class)->pending(auth()->user(), $child),
             'chats' => app(ListInboxAction::class)->execute(auth()->user())->take(3),
             'publications' => StaffPost::query()->visibleTo(auth()->user())->latest()->orderByDesc('id')->limit(2)->get(),
             'monthMarks' => app(ResolveMonthEventMarksAction::class)->execute(auth()->user(), 'parent'),

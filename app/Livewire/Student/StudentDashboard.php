@@ -37,6 +37,7 @@ class StudentDashboard extends Component
 
         return view('livewire.student.student-dashboard', [
             'student' => $student,
+            'agendaPending' => app(\App\Modules\Assessment\Actions\ListAgendaNotesAction::class)->pending($student),
             'next' => $upcoming->first(),
             'monthMarks' => collect($month)->reduce(function (array $marks, array $entry): array {
                 $marks[$entry['due_date']->toDateString()]['entrega'] = ['class' => 'bg-innov-orange', 'text' => 'tiene entrega'];

@@ -16,7 +16,7 @@
                     @php
                         $filters = ['all' => 'Todas', 'unread' => 'No leídas'];
                         if (! auth()->user()->isStaff()) {
-                            $filters += ['forum' => 'Foros', 'chat' => 'Chat'];
+                            $filters += ['agenda' => 'Agenda', 'forum' => 'Foros', 'chat' => 'Chat'];
                         }
                         $filters['dates'] = 'Fechas';
                     @endphp
@@ -54,6 +54,10 @@
                                 @case('school_event_reminder')
                                     <span class="block font-extrabold">Se acerca: {{ $data['title'] }}</span>
                                     Faltan 2 días · {{ $data['date_label'] }} · {{ $data['time_label'] }}
+                                    @break
+                                @case('agenda_note_received')
+                                    <span class="block font-extrabold">{{ $data['title'] }}</span>
+                                    {{ $data['message'] }}
                                     @break
                                 @case('direct_message_received')
                                     <span class="block font-extrabold">Mensaje nuevo</span>
