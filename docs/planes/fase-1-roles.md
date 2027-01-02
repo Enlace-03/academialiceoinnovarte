@@ -8,10 +8,11 @@ Se puede seguir sin leer la conversación que lo originó.
 - **Detalle por entrega:** `fase-1-entrega-1.md` (fusionada, PR #3), `fase-1-entrega-2.md` (fusionada, PR #4),
   `fase-1-entrega-3.md` (fusionada, PR #5), `fase-1-entrega-4.md` (fusionada, PR #6),
   `fase-1-entrega-5.md` (fusionada, PR #7), `fase-1-entrega-6.md` (fusionada, PR #8)
-  y `fase-1-entrega-7.md` (lista para implementar)
-- **Punto de partida de la entrega 7:** `main` con el PR #8 ya fusionado
+  `fase-1-entrega-7.md` (fusionada, PR #9), `fase-1-entrega-7b.md` (fusionada, PR #10)
+  y `fase-1-entrega-8.md` (lista para implementar)
+- **Punto de partida de la entrega 8:** `main` con el PR #10 ya fusionado
 
-Cada entrega es una rama y un PR. Antes de empezar las entregas 8 a 10 hay que escribir su
+Cada entrega es una rama y un PR. Antes de empezar las entregas 9 y 10 hay que escribir su
 detalle (`fase-1-entrega-N.md`) con el mismo formato que la primera.
 
 ## 1. Qué hay en Figma
@@ -107,7 +108,7 @@ Al resolverse una decisión, pasarla a la tabla de arriba con su fecha.
 | Rúbricas | En `rubrics`: autor, tipo, ciclo, grado, periodo, orientaciones | E6 |
 | Foros y mesas | En `forum_threads`: `kind` (`proyecto`, `abierto`, `mesa`), `project_id` pasa a nullable, categoría, descripción, audiencia (ciclo o grado), `closes_on` y `closed_at`. Reutiliza respuestas, "me gusta", fotos y moderación. Portadas, documentos y links en `community_attachments`. Detalle en `fase-1-entrega-7.md`, sección 3 | E7 |
 | Publicaciones de directivos | `staff_posts`: tipo (`publicacion`, `reunion_virtual`, `reunion_presencial`, `aviso`), fecha, lugar o enlace, cierre. `staff_post_replies`: respuestas. `staff_post_receipts`: asistencia y leído, una fila por persona. Una reunión crea también su evento, que es el que avisa | E7 |
-| Conversaciones | `conversations`, `conversation_participants`, `conversation_messages` para persona a persona y anuncios. El chat de grupo y el de proyecto **no se migran**: `ListInboxAction` une las tres fuentes en una sola lista | E8 |
+| Conversaciones | `direct_conversations` y `direct_messages` para persona a persona, `chat_reads` para los no leídos. Los anuncios **son** los `staff_posts` de la 7b. El chat de grupo y el de proyecto **no se migran**: `ListInboxAction` une las tres fuentes. Detalle en `fase-1-entrega-8.md` | E8 |
 | Agenda estudiantil | En `observations`: tipo (`felicitacion`, `recomendacion`, `recordatorio`, `llamado`), recomendaciones, enlace, adjunto, `shared_at`. `observation_reads`: quién leyó y confirmó. Las observaciones viejas quedan sin `shared_at` y **no** se muestran al estudiante | E9 |
 
 ### Puntos delicados
