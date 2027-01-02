@@ -47,7 +47,7 @@ class SendSubmissionDeadlineRemindersActionTest extends TestCase
         return StudentPhaseSchedule::factory()->create([
             'student_id' => $student->id,
             'phase_id' => $phase->id,
-            'end_date' => now()->addDays($days)->toDateString(),
+            'end_date' => \App\Modules\Shared\Support\SchoolClock::today()->addDays($days)->toDateString(),
         ]);
     }
 
