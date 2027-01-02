@@ -68,12 +68,28 @@ class StaffPostForm extends Component
     /** @var array<int, string> */
     public array $removeIds = [];
 
-    public function mount(?string $postUuid = null): void
+    /** Publicar dentro de una ventana (desde el chat). */
+    #[Locked]
+    public bool $windowed = false;
+
+    /** @param  array<int, int>  $targets  personas ya elegidas, según la audiencia */
+    public function mount(?string $postUuid = null, bool $windowed = false, ?string $preType = null, ?string $preAudience = null, array $targets = []): void
     {
         $this->postUuid = $postUuid;
+        $this->windowed = $windowed;
         $post = $this->authorizedPost();
 
         if ($post === null) {
+            $this->type = $preType ?? $this->type;
+            $this->audience = $preAudience ?? $this->audience;
+            $targets = array_map('strval', $targets);
+
+            match ($this->audience) {
+                'some_teachers' => $this->teacherIds = $targets,
+                'student_families' => $this->studentIds = $targets,
+                default => null,
+            };
+
             return;
         }
 

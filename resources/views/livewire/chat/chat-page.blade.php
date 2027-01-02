@@ -18,11 +18,21 @@
                     @if ($open['person'])
                         <x-portal.avatar :user="$open['person']" class="size-11 text-lg" />
                     @endif
-                    <div class="min-w-0">
+                    <div class="min-w-0 flex-1">
                         <h2 class="truncate text-lg font-extrabold">{{ $open['name'] }}</h2>
                         <p class="truncate text-xs font-bold text-innov-muted">{{ $open['detail'] }}</p>
                     </div>
+                    @if ($postTarget)
+                        <div class="flex shrink-0 flex-col gap-1 sm:flex-row sm:gap-2">
+                            <x-portal.button variant="secondary" wire:click="openPost('aviso')" class="max-sm:min-h-11">Enviar anuncio</x-portal.button>
+                            <x-portal.button variant="secondary" wire:click="openPost('reunion_virtual')" class="max-sm:min-h-11">Programar reunión</x-portal.button>
+                        </div>
+                    @endif
                 </header>
+
+                @if ($compose !== '' && $postTarget)
+                    <livewire:community.staff-post-form :windowed="true" :pre-type="$compose" :pre-audience="$postTarget['audience']" :targets="$postTarget['targets']" :key="'publicar-'.$compose" />
+                @endif
 
                 <div wire:poll.10s.visible class="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto p-4" aria-live="polite">
                     <div class="flex flex-col gap-2">
@@ -32,6 +42,12 @@
                         @forelse ($days as $day => $messages)
                             <p class="my-2 text-center text-xs font-extrabold text-innov-muted">{{ \Illuminate\Support\Carbon::parse($day)->locale('es')->translatedFormat('j \d\e F') }}</p>
                             @foreach ($messages as $message)
+                                @if ($message instanceof \App\Modules\Community\Models\StaffPost)
+                                    <div wire:key="card-{{ $message->uuid }}" @class(['w-full max-w-md', 'self-end' => $message->created_by_user_id === auth()->id(), 'self-start' => $message->created_by_user_id !== auth()->id()])>
+                                        @include('livewire.community.partials.staff-post-card', ['post' => $message, 'managesPosts' => $managesPosts, 'deletable' => false])
+                                    </div>
+                                    @continue
+                                @endif
                                 @php $mine = $message->user_id === auth()->id(); @endphp
                                 <div wire:key="m-{{ $message->id }}" @class(['flex max-w-[85%] flex-col gap-1 sm:max-w-[70%]', 'items-end self-end' => $mine, 'items-start self-start' => ! $mine])>
                                     @if (! $mine && $type !== 'persona')
