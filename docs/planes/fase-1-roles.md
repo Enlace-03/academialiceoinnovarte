@@ -10,6 +10,7 @@ Se puede seguir sin leer la conversación que lo originó.
   `fase-1-entrega-5.md` (fusionada, PR #7), `fase-1-entrega-6.md` (fusionada, PR #8)
   `fase-1-entrega-7.md` (fusionada, PR #9), `fase-1-entrega-7b.md` (fusionada, PR #10)
   `fase-1-entrega-8.md` (fusionada, PR #11) y `fase-1-entrega-9.md` (lista para implementar)
+- **Entrega 9 implementada** en la rama `feat/fase-1-agenda` (2027-01-02), pendiente de fusionar.
 - **Punto de partida de la entrega 9:** `main` con el PR #11 ya fusionado
 
 Cada entrega es una rama y un PR. Antes de empezar la entrega 10 hay que escribir su

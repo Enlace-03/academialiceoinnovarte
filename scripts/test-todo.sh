@@ -13,6 +13,8 @@ declare -a buckets=("" "" "" "") load=(0 0 0 0)
 while read -r count file; do
     min=0
     for i in 1 2 3; do (( load[i] < load[min] )) && min=$i; done
+    # Esta prueba exige la base principal: siempre va en la primera parte.
+    [[ $file == *ProjectStatusMigrationTest.php ]] && min=0
     buckets[min]+="$file "
     (( load[min] += count ))
 done < <(find tests -name '*Test.php' | while read -r f; do
