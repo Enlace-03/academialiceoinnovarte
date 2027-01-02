@@ -38,6 +38,7 @@ use App\Modules\Assessment\Models\EvaluationAttachment;
 use App\Modules\Assessment\Models\ReportCard;
 use App\Modules\Assessment\Models\SubmissionAttachment;
 use App\Livewire\Chat\ChatPage;
+use App\Livewire\Chat\ChatSupervision;
 use App\Modules\Community\Models\ChatMessage;
 use App\Modules\Community\Models\DirectMessage;
 use App\Modules\Community\Models\PrivateChatMessage;
@@ -168,6 +169,8 @@ Route::get('/galeria/fotos/{photo:uuid}', function (GalleryPhoto $photo) {
 /** Chat: los cuatro roles. */
 Route::middleware(['auth', 'expire-delivered-session'])->group(function () {
     Route::get('/chat', ChatPage::class)->name('portal.chat');
+    Route::get('/chat/supervision', ChatSupervision::class)->name('portal.chat.supervision');
+    Route::get('/chat/supervision/{type}/{key}', ChatSupervision::class)->whereIn('type', ChatSupervision::TYPES)->name('portal.chat.supervision.show');
     Route::get('/chat/{type}/{key}', ChatPage::class)->whereIn('type', ChatPage::TYPES)->name('portal.chat.show');
 });
 

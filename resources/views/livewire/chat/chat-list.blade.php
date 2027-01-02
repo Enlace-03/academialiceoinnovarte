@@ -5,6 +5,9 @@
             <x-portal.button size="md" x-data x-on:click="$dispatch('new-chat')" class="max-sm:min-h-11">Nuevo chat</x-portal.button>
         </div>
         <x-portal.search-input label="Buscar" />
+        @if (auth()->user()->checkPermissionTo('private_chats.view.all'))
+            <a href="{{ route('portal.chat.supervision') }}" wire:navigate class="text-sm font-extrabold text-innov-title underline">Supervisión</a>
+        @endif
         @if ($filters)
             <x-portal.filter-pills :filters="$filters" :current="$filter" class="!gap-2" />
         @endif
