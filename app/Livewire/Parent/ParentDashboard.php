@@ -6,6 +6,7 @@ namespace App\Livewire\Parent;
 
 use App\Livewire\Parent\Concerns\SelectsChild;
 use App\Modules\Community\Actions\ResolveMonthEventMarksAction;
+use App\Modules\Community\Models\StaffPost;
 use App\Modules\Project\Actions\ResolvePendingEvidencesForStudentAction;
 use App\Modules\Project\Models\Project;
 use App\Modules\Tracking\Actions\AggregateThinkingFieldProgressAction;
@@ -32,6 +33,7 @@ class ParentDashboard extends Component
             'children' => $children,
             'child' => $child,
             'upcoming' => $upcoming,
+            'publications' => StaffPost::query()->visibleTo(auth()->user())->latest()->orderByDesc('id')->limit(2)->get(),
             'monthMarks' => app(ResolveMonthEventMarksAction::class)->execute(auth()->user(), 'parent'),
             'projects' => Project::query()
                 ->forGrade($child->schoolGrade)

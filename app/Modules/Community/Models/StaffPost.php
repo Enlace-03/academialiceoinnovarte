@@ -6,6 +6,7 @@ namespace App\Modules\Community\Models;
 
 use App\Models\User;
 use App\Modules\Community\Support\ClosingState;
+use App\Modules\Community\Support\StaffPostAudience;
 use App\Modules\Community\Support\StaffPostTypes;
 use App\Modules\Shared\Support\SchoolClock;
 use Database\Factories\StaffPostFactory;
@@ -21,7 +22,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 /** Publicación, aviso o reunión de directivos para los docentes. */
 #[Fillable([
-    'type', 'title', 'message', 'meeting_date', 'meeting_time', 'place', 'meeting_url',
+    'type', 'audience', 'title', 'message', 'meeting_date', 'meeting_time', 'place', 'meeting_url',
     'closes_on', 'closed_at', 'cancelled_at', 'school_event_id', 'created_by_user_id',
 ])]
 class StaffPost extends Model
@@ -78,6 +79,16 @@ class StaffPost extends Model
     public function schoolEvent(): BelongsTo
     {
         return $this->belongsTo(SchoolEvent::class)->withTrashed();
+    }
+
+    public function targets(): HasMany
+    {
+        return $this->hasMany(StaffPostTarget::class);
+    }
+
+    public function scopeVisibleTo(Builder $query, User $user): void
+    {
+        StaffPostAudience::scope($query, $user);
     }
 
     public function replies(): HasMany

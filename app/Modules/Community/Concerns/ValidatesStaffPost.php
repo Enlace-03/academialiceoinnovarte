@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace App\Modules\Community\Concerns;
 
+use App\Models\User;
 use App\Modules\Community\Models\StaffPost;
+use App\Modules\Community\Support\StaffPostAudience;
 use App\Modules\Community\Support\StaffPostTypes;
+use App\Modules\Institution\Models\SchoolGrade;
 use App\Modules\Shared\Support\SchoolClock;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /** Campos de una publicación, y cómo se refleja una reunión en el calendario. */
 trait ValidatesStaffPost
@@ -63,6 +67,7 @@ trait ValidatesStaffPost
 
         return [
             'type' => $type,
+            'audience' => $this->validatedAudience($data, $post),
             'title' => trim($valid['title']),
             'message' => trim($valid['message']),
             'closes_on' => $valid['closes_on'],
@@ -73,7 +78,44 @@ trait ValidatesStaffPost
         ];
     }
 
-    /** Datos para las Actions del calendario: solo docentes. */
+    private function validatedAudience(array $data, ?StaffPost $post): string
+    {
+        $audience = $data['audience'] ?? $post?->audience ?? 'teachers';
+
+        Validator::make(['audience' => $audience], ['audience' => [Rule::in(array_keys(StaffPostAudience::OPTIONS))]], ['audience.*' => 'Elige para quién es.'])->validate();
+
+        return $audience;
+    }
+
+    /**
+     * Personas o grados elegidos, comprobando que existan y tengan el rol que
+     * corresponde.
+     *
+     * @return array<int, array{user_id?: int, school_grade_id?: int}>
+     */
+    private function validatedTargets(array $data, string $audience): array
+    {
+        [$key, $column, $query, $message] = match ($audience) {
+            'some_teachers' => ['teacher_ids', 'user_id', User::role('teacher')->where('is_active', true), 'Elige al menos un docente.'],
+            'student_families' => ['student_ids', 'user_id', User::role('student')->where('is_active', true), 'Elige al menos un estudiante.'],
+            'grade_families' => ['grade_ids', 'school_grade_id', SchoolGrade::query()->where('is_active', true), 'Elige al menos un grado.'],
+            default => [null, null, null, null],
+        };
+
+        if ($key === null) {
+            return [];
+        }
+
+        $ids = array_values(array_unique(array_map('intval', $data[$key] ?? [])));
+
+        if ($ids === [] || $query->whereKey($ids)->count() !== count($ids)) {
+            throw ValidationException::withMessages([$key => $message]);
+        }
+
+        return array_map(fn (int $id): array => [$column => $id], $ids);
+    }
+
+    /** Datos para las Actions del calendario. Quién ve la reunión lo decide StaffPostAudience. */
     private function eventData(array $attributes): array
     {
         $where = (string) ($attributes['place'] ?? $attributes['meeting_url']);
@@ -88,7 +130,8 @@ trait ValidatesStaffPost
             'place' => $fits ? $where : 'Reunión virtual',
             'link_url' => $fits ? null : $where,
             'description' => $attributes['message'],
-            'for_teachers' => true,
+            'for_teachers' => ! str_ends_with($attributes['audience'], '_families'),
+            'for_families' => StaffPostAudience::reachesFamilies($attributes['audience']),
         ];
     }
 }

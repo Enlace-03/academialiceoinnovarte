@@ -23,12 +23,17 @@ final class CreateStaffPostAction
     {
         $attributes = $this->validated($data, (string) ($data['type'] ?? ''));
 
-        $post = DB::transaction(function () use ($author, $attributes): StaffPost {
+        $targets = $this->validatedTargets($data, $attributes['audience']);
+
+        $post = DB::transaction(function () use ($author, $attributes, $targets): StaffPost {
             $eventId = StaffPostTypes::isMeeting($attributes['type'])
                 ? app(CreateSchoolEventAction::class)->execute($author, $this->eventData($attributes))->id
                 : null;
 
-            return StaffPost::create($attributes + ['school_event_id' => $eventId, 'created_by_user_id' => $author->id]);
+            $post = StaffPost::create($attributes + ['school_event_id' => $eventId, 'created_by_user_id' => $author->id]);
+            $post->targets()->createMany($targets);
+
+            return $post;
         });
 
         StaffPostPublished::dispatch($post, $author);

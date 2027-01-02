@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace App\Modules\Community\Support;
 
-use App\Models\User;
 use App\Modules\Community\Models\StaffPost;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
-/** Asistencia y lectura sobre los docentes activos de hoy. Los nombres, solo para directivos. */
+/** Asistencia y lectura sobre los destinatarios activos de hoy. Los nombres, solo para directivos. */
 final class StaffPostStats
 {
     /**
@@ -18,12 +17,13 @@ final class StaffPostStats
      */
     public static function for(Collection $posts): array
     {
-        $teachers = User::role('teacher')->where('is_active', true)->orderBy('name')->pluck('name', 'id');
         (new EloquentCollection($posts->all()))->loadMissing('receipts');
 
-        return $posts->mapWithKeys(function (StaffPost $post) use ($teachers): array {
+        return $posts->mapWithKeys(function (StaffPost $post): array {
+            // Los directivos solo se cuentan cuando es para ellos.
+            $people = StaffPostAudience::recipients($post, false)->whereKeyNot($post->created_by_user_id)->orderBy('name')->pluck('name', 'id');
             $receipts = $post->receipts->keyBy('user_id');
-            $group = fn (callable $test): Collection => $teachers
+            $group = fn (callable $test): Collection => $people
                 ->filter(fn (string $name, int $id): bool => $test($receipts->get($id)))
                 ->values();
 

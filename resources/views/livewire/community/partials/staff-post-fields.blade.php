@@ -1,4 +1,39 @@
 <form wire:submit="save" class="flex flex-col gap-3" novalidate>
+    <fieldset class="flex flex-col gap-2">
+        <legend class="{{ $label }} mb-1">¿Para quién? *</legend>
+        <div class="flex flex-wrap gap-2">
+            @foreach ($audiences as $value => $name)
+                <label class="inline-flex min-h-11 cursor-pointer items-center rounded-[40px] border border-innov-muted bg-white px-3 text-sm font-medium has-checked:border-innov-purple has-checked:bg-innov-purple has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-innov-purple sm:min-h-8">
+                    <input type="radio" name="{{ $id }}-para" value="{{ $value }}" wire:model.live="audience" class="sr-only"> {{ $name }}
+                </label>
+            @endforeach
+        </div>
+        @error('audience') <p class="{{ $error }}" role="alert">{{ $message }}</p> @enderror
+
+        @if ($audience === 'some_teachers' || $audience === 'student_families')
+            <input type="search" wire:model.live.debounce.300ms="personSearch" aria-label="Buscar por nombre"
+                placeholder="{{ $audience === 'some_teachers' ? 'Buscar docente' : 'Buscar estudiante' }}" class="{{ $field }}">
+            <div class="flex flex-wrap gap-2">
+                @forelse ($people as $person)
+                    <label class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[10px] border border-innov-muted bg-white px-3 text-sm font-medium sm:min-h-9" wire:key="{{ $audience }}-{{ $person->id }}">
+                        <input type="checkbox" value="{{ $person->id }}" wire:model.live="{{ $audience === 'some_teachers' ? 'teacherIds' : 'studentIds' }}" class="size-4 accent-innov-purple">
+                        {{ $person->name }}@if ($audience === 'student_families' && $person->schoolGrade) · {{ $person->schoolGrade->name }}@endif
+                    </label>
+                @empty
+                    <p class="text-sm font-medium">Nadie coincide con la búsqueda.</p>
+                @endforelse
+            </div>
+        @elseif ($audience === 'grade_families')
+            <x-portal.grade-picker :cycles="$cycles" :selected="$gradeIds" />
+        @endif
+        @foreach (['teacher_ids', 'student_ids', 'grade_ids'] as $key)
+            @error($key) <p class="{{ $error }}" role="alert">{{ $message }}</p> @enderror
+        @endforeach
+        @if ($familyEmails !== null)
+            <p class="text-sm font-extrabold text-innov-title" role="status">Se enviará correo a {{ $familyEmails }} {{ $familyEmails === 1 ? 'acudiente' : 'acudientes' }}.</p>
+        @endif
+    </fieldset>
+
     <div class="grid gap-3 md:grid-cols-{{ $meeting ? '3' : '2' }}">
         <div class="flex flex-col gap-1">
             <label for="{{ $id }}-titulo" class="{{ $label }}">Título *</label>
@@ -38,7 +73,7 @@
     <div class="flex flex-col gap-3 md:flex-row md:items-end">
         <div class="flex min-w-0 flex-1 flex-col gap-1">
             <label for="{{ $id }}-mensaje" class="{{ $label }}">Mensaje *</label>
-            <textarea id="{{ $id }}-mensaje" wire:model="message" rows="{{ $editing ? 4 : 1 }}" maxlength="2000" placeholder="Escribe el mensaje para los docentes" class="{{ $field }}"></textarea>
+            <textarea id="{{ $id }}-mensaje" wire:model="message" rows="{{ $editing ? 4 : 1 }}" maxlength="2000" placeholder="Escribe el mensaje" class="{{ $field }}"></textarea>
             @error('message') <p class="{{ $error }}" role="alert">{{ $message }}</p> @enderror
         </div>
         @if ($meeting)

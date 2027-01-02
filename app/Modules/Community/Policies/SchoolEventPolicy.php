@@ -6,6 +6,7 @@ namespace App\Modules\Community\Policies;
 
 use App\Models\User;
 use App\Modules\Community\Models\SchoolEvent;
+use App\Modules\Community\Support\StaffPostAudience;
 
 /**
  * Quien crea o edita eventos ve todos. Los demás, solo los dirigidos a su rol
@@ -15,6 +16,12 @@ class SchoolEventPolicy
 {
     public function view(User $user, SchoolEvent $event): bool
     {
+        $post = $event->meetingPost;
+
+        if ($post !== null) {
+            return StaffPostAudience::manages($user) || (! $event->trashed() && StaffPostAudience::includes($user, $post));
+        }
+
         if ($user->checkPermissionTo('events.create') || $user->checkPermissionTo('events.update.all')) {
             return true;
         }

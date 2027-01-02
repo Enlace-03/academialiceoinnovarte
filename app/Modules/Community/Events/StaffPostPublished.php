@@ -12,5 +12,6 @@ final class StaffPostPublished
 {
     use Dispatchable;
 
-    public function __construct(public readonly StaffPost $post, public readonly User $actor) {}
+    /** @param  array<int, int>|null  $onlyUserIds  Solo quienes entraron al cambiar destinatarios. */
+    public function __construct(public readonly StaffPost $post, public readonly User $actor, public readonly ?array $onlyUserIds = null) {}
 }

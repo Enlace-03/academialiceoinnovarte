@@ -16,7 +16,9 @@
         <livewire:community.staff-post-form :key="'publicar'" />
     @endif
 
-    <x-portal.filter-pills :filters="$filters" :current="$current" />
+    @if ($filters !== [])
+        <x-portal.filter-pills :filters="$filters" :current="$current" />
+    @endif
 
     <div class="grid gap-4 md:grid-cols-2">
         @foreach ($threads as $thread)
@@ -58,7 +60,7 @@
 
     @if ($deletingPost)
         <x-portal.confirm title="¿Eliminar esta publicación?" :subject="$deletingPost->title" :kind="\App\Modules\Community\Support\StaffPostTypes::ALL[$deletingPost->type]['label']"
-            message="Dejará de verse para los docentes, junto con sus respuestas." confirm="deletePost" cancel="cancelDelete" confirm-label="Sí, eliminar" />
+            message="Dejará de verse para quienes la reciben, junto con sus respuestas." confirm="deletePost" cancel="cancelDelete" confirm-label="Sí, eliminar" />
     @endif
 
     @if ($deleting)

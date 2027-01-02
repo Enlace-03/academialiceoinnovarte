@@ -205,6 +205,7 @@ class StaffPostShow extends Component
             ->reverse();
 
         $side = StaffPost::query()
+            ->visibleTo($user)
             ->when(trim($this->search) !== '', fn ($q) => $q->where('title', 'like', '%'.trim($this->search).'%'))
             ->openFirst()
             ->limit(20)
@@ -219,7 +220,7 @@ class StaffPostShow extends Component
             'side' => $side,
             'manages' => $manages,
             'stats' => $manages ? StaffPostStats::for(collect([$post]))[$post->id] : [],
-            'attendance' => $user->can('answer', $post) || $user->hasRole('teacher') ? $post->receipts()->where('user_id', $user->id)->value('attendance') : null,
+            'attendance' => $post->receipts()->where('user_id', $user->id)->value('attendance'),
             'canAnswer' => $user->can('answer', $post),
             'canReply' => $user->can('reply', $post),
             'hiding' => $this->hidingReplyId ? $post->replies()->with('user')->find($this->hidingReplyId) : null,

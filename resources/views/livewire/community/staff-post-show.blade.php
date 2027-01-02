@@ -50,6 +50,9 @@
                         <div class="flex flex-wrap gap-2">
                             <x-portal.status-chip :tone="$info['tone']">{{ $info['label'] }}</x-portal.status-chip>
                             <x-portal.status-chip :tone="$chips[$state['key']]">{{ $state['label'] }}</x-portal.status-chip>
+                            @if ($manages)
+                                <x-portal.status-chip tone="gray">Para: {{ \App\Modules\Community\Support\StaffPostAudience::label($post) }}</x-portal.status-chip>
+                            @endif
                         </div>
                         <h1 class="mt-1 text-lg font-extrabold [overflow-wrap:anywhere]">{{ $post->title }}</h1>
                         <p class="whitespace-pre-line text-sm font-medium [overflow-wrap:anywhere]">{{ $post->message }}</p>
@@ -136,7 +139,7 @@
             </header>
 
             <div class="flex flex-1 flex-col gap-3 p-3" aria-live="polite">
-                <h2 class="text-sm font-extrabold text-innov-purple">Respuestas de docentes</h2>
+                <h2 class="text-sm font-extrabold text-innov-purple">Respuestas</h2>
                 @if ($hasOlder)
                     <x-portal.button variant="secondary" wire:click="showOlder" class="self-center max-sm:min-h-11">Ver anteriores</x-portal.button>
                 @endif
@@ -179,10 +182,10 @@
             message="Ya nadie podrá responder, pero todos podrán leer lo que se escribió. Puedes ampliar la fecha si lo necesitas." confirm="closePost" cancel="cancelAsk" :confirm-label="'Sí, cerrar '.$noun" />
     @elseif ($confirming === 'delete')
         <x-portal.confirm :title="'¿Eliminar '.($meeting ? 'esta reunión' : 'este '.$noun).'?'" :subject="$post->title" :kind="$info['label']"
-            message="Dejará de verse para los docentes, junto con sus respuestas." confirm="deletePost" cancel="cancelAsk" confirm-label="Sí, eliminar" />
+            message="Dejará de verse para quienes la reciben, junto con sus respuestas." confirm="deletePost" cancel="cancelAsk" confirm-label="Sí, eliminar" />
     @elseif ($confirming === 'cancel')
         <x-portal.confirm title="¿Cancelar esta reunión?" :subject="$post->title" :kind="$info['label']"
-            message="Los docentes recibirán un aviso y la reunión saldrá del calendario. Esta acción no se puede deshacer." confirm="cancelMeeting" cancel="cancelAsk" cancel-label="Volver" confirm-label="Sí, cancelar reunión" />
+            message="Quienes la reciben tendrán un aviso y la reunión saldrá del calendario. Esta acción no se puede deshacer." confirm="cancelMeeting" cancel="cancelAsk" cancel-label="Volver" confirm-label="Sí, cancelar reunión" />
     @elseif ($confirming === 'extend')
         <x-portal.modal title="Ampliar fecha" icon="calendar" close="$wire.cancelAsk()">
             <label for="nueva-fecha" class="text-base font-extrabold">Pueden participar hasta</label>

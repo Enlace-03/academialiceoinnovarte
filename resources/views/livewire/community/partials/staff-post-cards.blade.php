@@ -22,7 +22,7 @@
         @endphp
         <x-portal.thread-card wire:key="pub-{{ $post->uuid }}" :tone="$info['tone']" :icon="$info['icon']" :label="$info['label']" :title="$post->title"
             :description="$post->message" :url="$url" :cover="$cover ? route('community.attachments.show', $cover) : null"
-            :meta="$attendance === null ? $when : $when.' · '.($attendance === 'yes' ? 'Confirmaste tu asistencia' : 'No asistirás')"
+            :meta="collect([$managesPosts ? 'Para: '.\App\Modules\Community\Support\StaffPostAudience::label($post) : null, $when, $attendance === null ? null : ($attendance === 'yes' ? 'Confirmaste tu asistencia' : 'No asistirás')])->filter()->join(' · ')"
             :state="$post->closingState()" :count="$post->replies_count.' '.($post->replies_count === 1 ? 'respuesta' : 'respuestas')"
             :action="$action" :external="$joins ? $post->meeting_url : null">
             @if ($asks)

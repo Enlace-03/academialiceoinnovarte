@@ -40,7 +40,7 @@ class ForumIndex extends Component
 
     public function mount(): void
     {
-        abort_unless(CommunityAccess::allows(auth()->user()), 403);
+        abort_unless(CommunityAccess::allowsStaffPosts(auth()->user()), 403);
     }
 
     public function showOnly(string $filter): void
@@ -108,14 +108,16 @@ class ForumIndex extends Component
     private function staffPosts(User $user, string $filter): ?Builder
     {
         $manages = $user->checkPermissionTo('staff_posts.manage');
+        // El acudiente no tiene foros ni filtros: solo lo que le dirigieron.
+        $onlyPosts = ! CommunityAccess::allows($user);
 
-        if (! ($manages ? $filter !== 'estudiantes' : $filter === 'directivos')) {
+        if (! $onlyPosts && ! ($manages ? $filter !== 'estudiantes' : $filter === 'directivos')) {
             return null;
         }
 
         $this->authorize('viewAny', StaffPost::class);
 
-        $query = StaffPost::query();
+        $query = StaffPost::query()->visibleTo($user);
 
         match (true) {
             ! $manages => null,
@@ -133,9 +135,10 @@ class ForumIndex extends Component
     {
         /** @var User $user */
         $user = auth()->user();
-        abort_unless(CommunityAccess::allows($user), 403);
+        abort_unless(CommunityAccess::allowsStaffPosts($user), 403);
 
-        $filter = ForumListing::normalize($user, false, $this->filter);
+        $onlyPosts = ! CommunityAccess::allows($user);
+        $filter = $onlyPosts ? '' : ForumListing::normalize($user, false, $this->filter);
         $posts = $this->staffPosts($user, $filter);
         $query = $posts ?? ForumListing::query($user, false, $filter);
         $total = (clone $query)->count();
@@ -149,7 +152,7 @@ class ForumIndex extends Component
                 ->get();
 
         return view('livewire.community.forum-index', [
-            'filters' => ForumListing::filters($user, false),
+            'filters' => $onlyPosts ? [] : ForumListing::filters($user, false),
             'current' => $filter,
             'threads' => $posts === null ? $items : collect(),
             'posts' => $posts === null ? collect() : $items,

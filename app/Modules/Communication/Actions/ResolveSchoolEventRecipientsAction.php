@@ -6,6 +6,7 @@ namespace App\Modules\Communication\Actions;
 
 use App\Models\User;
 use App\Modules\Community\Models\SchoolEvent;
+use App\Modules\Community\Support\StaffPostAudience;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -16,6 +17,13 @@ final class ResolveSchoolEventRecipientsAction
 {
     public function execute(SchoolEvent $event, ?User $actor = null, bool $includeAuthor = false): Builder
     {
+        $post = $event->meetingPost()->first();
+
+        if ($post !== null) {
+            return StaffPostAudience::recipients($post)
+                ->when($actor, fn (Builder $q) => $q->whereKeyNot($actor->id));
+        }
+
         $grades = $event->grades()->pluck('school_grades.id')->all();
         $role = fn (Builder $q, string $name) => $q->whereHas('roles', fn (Builder $r) => $r->where('name', $name));
 

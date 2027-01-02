@@ -34,6 +34,19 @@
             </x-portal.card>
         </div>
 
+        <x-portal.card title="Foros" icon="forum" :href="route('portal.forums')">
+            @forelse ($publications as $post)
+                <a href="{{ route('portal.staff-posts.show', $post) }}" wire:navigate wire:key="pub-{{ $post->uuid }}" class="flex min-h-11 items-center gap-3 rounded-lg hover:bg-innov-bg">
+                    <span class="min-w-0">
+                        <span class="block truncate font-extrabold">{{ $post->title }}</span>
+                        <span class="block text-sm font-medium">{{ \App\Modules\Community\Support\StaffPostTypes::ALL[$post->type]['label'] }}</span>
+                    </span>
+                </a>
+            @empty
+                <p class="text-sm font-medium">Todavía no hay publicaciones.</p>
+            @endforelse
+        </x-portal.card>
+
         <x-portal.card title="Proyectos" icon="trophy">
             @forelse ($projects as $project)
                 @php $due = $upcoming->first(fn ($entry) => $entry['project']->id === $project->id)['due_date'] ?? null; @endphp

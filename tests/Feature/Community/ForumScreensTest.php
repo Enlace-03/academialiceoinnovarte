@@ -61,14 +61,20 @@ class ForumScreensTest extends TestCase
         return $this->forum($attributes + ['kind' => 'mesa', 'school_grade_id' => null, 'title' => 'Mesa del planeta', 'closes_on' => SchoolClock::today()->addDays(5)->toDateString()]);
     }
 
-    public function test_parents_and_secretaries_get_403(): void
+    public function test_secretaries_and_parents_stay_out_of_forums_and_tables(): void
     {
-        foreach (['parent', 'secretary'] as $role) {
-            $person = User::factory()->create()->assignRole($role);
-            foreach (['/foros', '/mesas'] as $url) {
-                $this->actingAs($person)->get($url)->assertForbidden();
-            }
+        $thread = $this->forum();
+        $parent = User::factory()->create()->assignRole('parent');
+        $secretary = User::factory()->create()->assignRole('secretary');
+
+        foreach (['/foros', '/mesas'] as $url) {
+            $this->actingAs($secretary)->get($url)->assertForbidden();
         }
+
+        // El acudiente entra a /foros solo por las publicaciones de directivos.
+        $this->actingAs($parent)->get('/foros')->assertOk()->assertDontSee($thread->title);
+        $this->actingAs($parent)->get('/foros/'.$thread->uuid)->assertForbidden();
+        $this->actingAs($parent)->get('/mesas')->assertForbidden();
     }
 
     public function test_every_role_opens_its_lists_and_threads(): void
