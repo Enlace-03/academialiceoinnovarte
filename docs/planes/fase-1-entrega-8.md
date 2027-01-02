@@ -24,9 +24,9 @@ estudiantes y mensajes entre acudientes.
 | # | Tema | Qué implementar |
 |---|---|---|
 | 1 | **"Enviar anuncio" y "Programar reunión"** | Ya existen desde la 7b: son un `staff_post` con destinatarios. Los botones abren `StaffPostForm` en una ventana, con la persona de la conversación ya elegida. **No crear un segundo sistema de anuncios.** Las tarjetas naranja y azul de la conversación son esas mismas publicaciones |
-| 2 | **Grupo por grado o por ciclo** | Figma dice "Grupo grado 1". En la base hay un grupo **por ciclo** y el chat cuelga de él. Se mantiene por ciclo: "Grupo Contextual · 12 estudiantes" (decisión P1) |
+| 2 | **Grupo por grado o por ciclo** | Figma dice "Grupo grado 1"; hoy el chat es **por ciclo**. Se hacen **los dos**: "Ciclo Contextual · 12 estudiantes" y "5° de Primaria · 4 estudiantes". Cualquiera se puede apagar después (sección 4) |
 | 3 | **Chats de proyecto** | Figma no los dibuja, pero existen y tienen mensajes. Aparecen en la lista como "Proyecto: nombre" o "Equipo: nombre" |
-| 4 | **Mi grupo, para el estudiante** | Tampoco está en su Figma y hoy es su única entrada al chat. Se queda, fijo arriba en la lista |
+| 4 | **Mis grupos, para el estudiante** | Tampoco están en su Figma y el del ciclo es hoy su única entrada al chat. Quedan fijos arriba: su grado y su ciclo |
 | 5 | **Casillas en "Nuevo chat"** | Parecen de varias personas, pero un chat es con una: se comportan como opción única. Para varias está el anuncio |
 | 6 | **Filtro "Rector" del docente** | "Directivos": incluye coordinación |
 | 7 | **Docente con docente** | Figma no lo ofrece. No se implementa |
@@ -52,13 +52,15 @@ Una sola clase, `Community\Support\ContactDirectory`, con `contacts(User $me, st
 - Una persona con dos roles (docente que es acudiente) puede hablar si **alguno** de sus roles lo permite.
 - Un docente sin asignaciones ni proyectos no ve a nadie: "Rectoría todavía no te ha asignado grados."
 
-**Chat de grupo:** hoy `ChatMessagePolicy::create()` deja entrar a cualquier docente en cualquier grupo (`TODO.md` #15), y
-esa misma regla la usa "Entregar sesión". No tocarla: agregar `participate(User, Group)`, usada solo por `/chat`, que exige
-que el docente tenga un grado de ese ciclo. Directivos: solo lectura, con `chat.moderate`.
+**Chats de grupo (ciclo y grado).** Estudiante: el de su ciclo y el de su grado. Docente: los grados que tiene asignados este
+año y los ciclos de esos grados. Directivos: todos, en solo lectura y con `chat.moderate`. Acudiente: ninguno.
+
+Hoy `ChatMessagePolicy::create()` deja entrar a cualquier docente en cualquier grupo (`TODO.md` #15), y "Entregar sesión" usa
+esa misma regla. No tocarla: agregar `participate(User, Group|SchoolGrade)`, usada solo por `/chat`.
 
 ## 4. Datos
 
-Migraciones solo aditivas, para cuatro tablas.
+Migraciones solo aditivas: cuatro tablas nuevas y un cambio en `chat_messages`.
 
 **`direct_conversations`**: uuid · `user_one_id` y `user_two_id` (el id menor siempre en `user_one_id`; único entre los
 dos; `restrictOnDelete`) · `last_message_at` · timestamps. Índices por cada usuario con `last_message_at`.
@@ -72,6 +74,21 @@ filas: **lo anterior cuenta como leído** (sin fila, se compara con la fecha de 
 nadie encuentre "40 sin leer" el primer día.
 
 **`chat_supervision_views`**: `user_id` · `readable_type` string(40) · `readable_id` · `viewed_at`. Solo se agregan filas.
+
+**`chat_messages` para los grados:** agregar `school_grade_id` nullable (`restrictOnDelete`, índice con `id`) y volver
+`group_id` nullable. Un mensaje de ciclo lleva solo `group_id`; uno de grado, **solo** `school_grade_id`. Así ninguna consulta
+de hoy, que filtra por `group_id`, muestra por error un mensaje de grado a todo el ciclo. `SendChatMessageAction` exige
+exactamente uno de los dos. Revisar lo que ya lee esa tabla:
+
+- `ChatMessagePolicy::view()` compara `group_id` con `===`: con los dos en nulo, un estudiante sin grupo vería mensajes de
+  cualquier grado. Comparar solo valores no nulos.
+- `RecalculateStudentProgressAction` (`chatParticipations` y `lastChatMessageAt`): contar los dos chats, o escribir en el del
+  grado no sumaría al avance. Los pesos no cambian.
+- `RecordChatMessageSent`: agregar `school_grade_id` al `payload`.
+- `GroupChatModeration` en `/academia`: sigue solo con los de ciclo. Los de grado se moderan desde `/chat`.
+
+**Apagar uno de los dos:** `config('innovartec.chat_groups')`, por defecto `['cycle', 'grade']`. Al quitar uno, desaparece de
+las listas y no admite mensajes, pero lo escrito no se borra.
 
 Dos personas que se escriben a la vez no deben crear dos conversaciones: `firstOrCreate` dentro de una transacción y, si
 choca con el índice único, volver a leer.
@@ -87,7 +104,7 @@ el adjunto de un mensaje oculto responde 404 salvo para quien modera.
 
 Devuelve filas iguales para las tres fuentes: clave, tipo, nombre, detalle, último mensaje, hora, sin leer.
 
-- Orden por último mensaje. "Mi grupo" va primero para el estudiante aunque no tenga mensajes.
+- Orden por último mensaje. Los grupos del estudiante van primero aunque no tengan mensajes.
 - **Número fijo de consultas**, sin importar cuántas conversaciones haya: último mensaje con subconsulta y no leídos con
   un conteo agrupado. Test con 3 y con 15 conversaciones que compare la cantidad.
 - 30 filas y "Ver más". El buscador filtra por nombre dentro de lo propio.
@@ -99,8 +116,9 @@ Devuelve filas iguales para las tres fuentes: clave, tipo, nombre, detalle, últ
 
 ## 6. La conversación
 
-- Rutas: `/chat` y `/chat/{tipo}/{clave}`, con `tipo` en `persona`, `grupo`, `proyecto`. La clave es siempre el **uuid**;
-  los grupos ya lo tienen. `/mi-grupo/chat` redirige a la del grupo propio, conservando el nombre `student.chat`.
+- Rutas: `/chat`, `/chat/persona/{uuid}`, `/chat/proyecto/{uuid}`, `/chat/ciclo/{uuid}` y `/chat/grado/{level}`. Los grados
+  no tienen uuid: se usa su nivel (0 a 9), que no es un id. `/mi-grupo/chat` redirige al del ciclo propio y conserva el nombre
+  `student.chat`.
 - Mensajes propios a la derecha en lila, ajenos a la izquierda en gris. En grupo y equipo, el nombre va encima.
 - Separador por día. 30 mensajes y "Ver anteriores".
 - **Tarjetas de rectoría** entre los mensajes, por fecha, solo en conversaciones entre un directivo y otra persona: las
@@ -121,7 +139,7 @@ dos lugares.
 ## 7. Nuevo chat
 
 - Ventana con píldoras por tipo de persona, buscador y un segundo filtro: grado para el personal, campo de pensamiento para
-  estudiantes y acudientes. La de grupos filtra por ciclo.
+  estudiantes y acudientes. La de grupos lista ciclos y grados, con filtro por ciclo.
 - Máximo 20 resultados. Cada búsqueda parte de `ContactDirectory::contacts()`: nunca de todos los usuarios.
 - Si la conversación ya existía, el mensaje se agrega a ella.
 - Estudiante: la ventana dice "¿A qué docente le quieres escribir?" y no tiene píldoras.
@@ -168,6 +186,9 @@ más amplia de lo necesario (`TODO.md` #32).
 - Cambio de grado: la conversación se lee, pero no se escribe.
 - Dos inicios a la vez entre las mismas personas: una sola conversación.
 - Supervisión: lee, no escribe, no marca leído, no ve docente ↔ acudiente y deja registro.
+- Grupos: un estudiante de 4° no ve ni escribe en 5°, aunque compartan ciclo; un mensaje de grado no sale en el del ciclo; un
+  estudiante sin grado ni grupo no ve ninguno; con un tipo apagado en `config`, no se lista ni admite mensajes.
+- Un mensaje en el chat del grado suma al avance igual que uno en el del ciclo.
 - No leídos en las tres fuentes; lo anterior a la migración no cuenta.
 - Campanita y correo: uno por tanda, y el correo no contiene el texto.
 - Contenido con `<script>` y link `javascript:`: se muestra como texto.
@@ -196,14 +217,12 @@ Un commit por paso. Si hay que parar, el corte limpio es después del 4: ya se p
 **Antes de producción:** asignar los grados a cada docente (E5). Sin eso, docentes, estudiantes y familias no se encuentran
 en el chat.
 
-## 13. Decisiones para Diego
+## 13. Decisiones confirmadas (Diego, 2027-01-01)
 
-Si no responde, se implementa la última columna.
-
-| # | Pregunta | Qué implementar |
+| # | Tema | Decisión |
 |---|---|---|
-| P1 | ¿El chat de grupo sigue por ciclo, o uno por grado como en Figma? | Por ciclo: conserva los mensajes y, con unos 15 estudiantes, uno por grado quedaría casi vacío |
-| P2 | ¿Rectoría puede leer las conversaciones entre docentes y acudientes? | No, solo donde participa un estudiante |
-| P3 | ¿Correo por mensajes nuevos? | Sí a acudientes y docentes, uno por tanda sin leer. A estudiantes, solo campanita |
-| P4 | ¿Los estudiantes de todos los grados pueden escribirles a sus docentes? | Sí, todos, siempre con supervisión |
-| P5 | ¿El estudiante ve el aviso de que rectoría puede leer? | Sí |
+| P1 | Chat de grupo | **Los dos por el momento:** uno por ciclo y otro por grado |
+| P2 | Conversaciones entre docentes y acudientes | Rectoría no las lee. Solo aquellas donde participa un estudiante |
+| P3 | Correo por mensajes nuevos | A acudientes y docentes, uno por tanda sin leer y sin el texto. A estudiantes, solo campanita |
+| P4 | Estudiantes que escriben a sus docentes | Todos los grados, siempre con supervisión |
+| P5 | Aviso al estudiante de que rectoría puede leer | Sí |
