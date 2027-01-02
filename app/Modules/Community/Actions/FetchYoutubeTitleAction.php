@@ -16,7 +16,15 @@ final class FetchYoutubeTitleAction
     public function execute(string $url): ?string
     {
         try {
-            $title = Http::timeout(3)->get('https://www.youtube.com/oembed', ['url' => $url, 'format' => 'json'])->json('title');
+            $request = Http::timeout(3);
+            // Solo para equipos cuyo PHP no trae certificados (Wamp). En el servidor va vacío.
+            $bundle = config('services.youtube.ca_bundle');
+
+            if ($bundle) {
+                $request = $request->withOptions(['verify' => $bundle]);
+            }
+
+            $title = $request->get('https://www.youtube.com/oembed', ['url' => $url, 'format' => 'json'])->json('title');
         } catch (Throwable) {
             return null;
         }
