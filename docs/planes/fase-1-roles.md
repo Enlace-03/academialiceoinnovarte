@@ -9,11 +9,10 @@ Se puede seguir sin leer la conversación que lo originó.
   `fase-1-entrega-3.md` (fusionada, PR #5), `fase-1-entrega-4.md` (fusionada, PR #6),
   `fase-1-entrega-5.md` (fusionada, PR #7), `fase-1-entrega-6.md` (fusionada, PR #8)
   `fase-1-entrega-7.md` (fusionada, PR #9), `fase-1-entrega-7b.md` (fusionada, PR #10)
-  y `fase-1-entrega-8.md` (lista para implementar)
-- **Entrega 8 implementada** en la rama `feat/fase-1-chat` (2027-01-02), pendiente de fusionar.
-- **Punto de partida de la entrega 8:** `main` con el PR #10 ya fusionado
+  `fase-1-entrega-8.md` (fusionada, PR #11) y `fase-1-entrega-9.md` (lista para implementar)
+- **Punto de partida de la entrega 9:** `main` con el PR #11 ya fusionado
 
-Cada entrega es una rama y un PR. Antes de empezar las entregas 9 y 10 hay que escribir su
+Cada entrega es una rama y un PR. Antes de empezar la entrega 10 hay que escribir su
 detalle (`fase-1-entrega-N.md`) con el mismo formato que la primera.
 
 ## 1. Qué hay en Figma
@@ -110,7 +109,7 @@ Al resolverse una decisión, pasarla a la tabla de arriba con su fecha.
 | Foros y mesas | En `forum_threads`: `kind` (`proyecto`, `abierto`, `mesa`), `project_id` pasa a nullable, categoría, descripción, audiencia (ciclo o grado), `closes_on` y `closed_at`. Reutiliza respuestas, "me gusta", fotos y moderación. Portadas, documentos y links en `community_attachments`. Detalle en `fase-1-entrega-7.md`, sección 3 | E7 |
 | Publicaciones de directivos | `staff_posts`: tipo (`publicacion`, `reunion_virtual`, `reunion_presencial`, `aviso`), fecha, lugar o enlace, cierre. `staff_post_replies`: respuestas. `staff_post_receipts`: asistencia y leído, una fila por persona. Una reunión crea también su evento, que es el que avisa | E7 |
 | Conversaciones | `direct_conversations` y `direct_messages` para persona a persona, `chat_reads` para los no leídos. Los anuncios **son** los `staff_posts` de la 7b. El chat de grupo y el de proyecto **no se migran**: `ListInboxAction` une las tres fuentes. Detalle en `fase-1-entrega-8.md` | E8 |
-| Agenda estudiantil | En `observations`: tipo (`felicitacion`, `recomendacion`, `recordatorio`, `llamado`), recomendaciones, enlace, adjunto, `shared_at`. `observation_reads`: quién leyó y confirmó. Las observaciones viejas quedan sin `shared_at` y **no** se muestran al estudiante | E9 |
+| Agenda estudiantil | En `observations`: tipo (`felicitacion`, `recomendacion`, `recordatorio`, `llamado`), recomendaciones, grado al enviar y `shared_at`. Adjuntos y link en `community_attachments`. `observation_reads`: quién leyó y confirmó. Las observaciones de `/academia` quedan sin `shared_at`: son internas y **no** las ven el estudiante ni el acudiente. Detalle en `fase-1-entrega-9.md` | E9 |
 
 ### Puntos delicados
 - **`project_id` nullable en foros:** `ForumThreadPolicy`, los listeners y los listados asumen que
